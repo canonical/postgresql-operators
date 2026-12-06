@@ -1,0 +1,200 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/0:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmpy1zk3453/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/1:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmpybnosflw/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/2:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmp6tzvltiz/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmpe601ra65/tmpp3ndk5dw ubuntu@postgresql/0:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmpk7rge9y2/tmp288ys3kl ubuntu@postgresql/1:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmp1s099mfq/tmpwxrf5dt5 ubuntu@postgresql/2:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql/0 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5l5usgh60ftiq3753l8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql/0 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql/0 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 start-continuous-writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- pkill --signal SIGKILL -f '/snap/charmed-postgresql/[0-9]*/usr/bin/patroni'
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- pkill --signal SIGKILL -f '/snap/charmed-postgresql/[0-9]*/usr/bin/patroni'
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- pkill --signal SIGKILL -f '/snap/charmed-postgresql/[0-9]*/usr/bin/patroni'
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju ssh --model testing postgresql/0 pgrep -f '/snap/charmed-postgresql/[0-9]*/usr/bin/patroni'
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju ssh --model testing postgresql/1 pgrep -f '/snap/charmed-postgresql/[0-9]*/usr/bin/patroni'
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju ssh --model testing postgresql/2 pgrep -f '/snap/charmed-postgresql/[0-9]*/usr/bin/patroni'
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/0:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmp3g4paqyh/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/2:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmp1ese7ver/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/1:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmpfbvslzdr/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmpp3yxm4rw/tmpm0l8yv1p ubuntu@postgresql/0:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmp2ekd96z7/tmp5xgdbc83 ubuntu@postgresql/1:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmpji45054z/tmpnrok3k8n ubuntu@postgresql/2:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql/0 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=60s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql/2] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-test-app] status: active (received database credentials of the first database)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-test-app/0] status: active (received database credentials of the first database)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql/0] status changed: active () -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5l5usgh60ftiq3753l8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju machines --model testing
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1455 Initial writes {'testing.postgresql-0': 27, 'testing.postgresql-1': 27, 'testing.postgresql-2': 27}
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5l5usgh60ftiq3753l8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju machines --model testing
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1464 Retry writes {'testing.postgresql-0': 29, 'testing.postgresql-1': 29, 'testing.postgresql-2': 29}
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju machines --model testing
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju machines --model testing
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju machines --model testing
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 stop-continuous-writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5l5usgh60ftiq3753l8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju machines --model testing
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1533 member: testing.postgresql-0, count: 38, max_number_written: 38, total_expected_writes: 38
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1533 member: testing.postgresql-1, count: 38, max_number_written: 38, total_expected_writes: 38
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1533 member: testing.postgresql-2, count: 38, max_number_written: 38, total_expected_writes: 38
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5l5usgh60ftiq3753l8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/0:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmpe5jcp2af/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/2:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmpyxqcfj79/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B ubuntu@postgresql/1:/etc/systemd/system/snap.charmed-postgresql.patroni.service /root/snap/juju/common/tmpwr8yrjbo/_temp
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmp37c2dkaa/tmpfhh4so1s ubuntu@postgresql/0:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmplf129yad/tmpmwoeoyof ubuntu@postgresql/2:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scp --model testing --no-host-key-checks -- -q -B /root/snap/juju/common/tmp5lkb23ub/tmp8mlu36ty ubuntu@postgresql/1:patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- mv /home/ubuntu/patroni.service /etc/systemd/system/snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- systemctl daemon-reload
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/0 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/2 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit postgresql/1 -- systemctl start snap.charmed-postgresql.patroni.service
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 clear-continuous-writes
