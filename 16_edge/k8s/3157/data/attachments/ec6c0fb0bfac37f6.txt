@@ -1,0 +1,138 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju deploy --model testing /root/snap/juju/common/tmpgyaokjgt/_temp.charm postgres-test-dup --base ubuntu@24.04 --config profile=testing --resource postgresql-image=ghcr.io/canonical/charmed-postgresql@sha256:83ebc9cfe2e4468da268ebef589cb32cf824228a897d09b4c16246ea97b7ef3d --trust
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:294 waiting for idle
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgres-test-dup] status: waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgres-test-dup/0] status: waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: maintenance (installing charm software) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: maintenance (installing charm software) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: active () -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: active (Primary) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: active () -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:316 get pvc for postgres-test-dup/0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1935 got pvc for archive storage: postgres-test-dup-archive-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1935 got pvc for data storage: postgres-test-dup-data-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1935 got pvc for logs storage: postgres-test-dup-logs-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.helpers:helpers.py:1935 got pvc for temp storage: postgres-test-dup-temp-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:321 scale to 0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scale-application --model testing postgres-test-dup 0
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgres-test-dup] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgres-test-dup/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: active (Primary) -> maintenance (stopping charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: maintenance (stopping charm software) -> maintenance ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: maintenance () -> maintenance (cleaning up prior to charm deletion)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: maintenance (cleaning up prior to charm deletion) -> terminated ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:325 load and change pv-name config for pvc postgres-test-dup-archive-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:325 load and change pv-name config for pvc postgres-test-dup-data-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:325 load and change pv-name config for pvc postgres-test-dup-logs-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:325 load and change pv-name config for pvc postgres-test-dup-temp-9932042f-postgres-test-dup-0
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:331 delete pvc postgres-test-dup-archive-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-archive-9932042f-postgres-test-dup-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:331 delete pvc postgres-test-dup-data-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-data-9932042f-postgres-test-dup-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:331 delete pvc postgres-test-dup-logs-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-logs-9932042f-postgres-test-dup-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:331 delete pvc postgres-test-dup-temp-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-temp-9932042f-postgres-test-dup-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:336 waiting for pvc postgres-test-dup-archive-9932042f-postgres-test-dup-0 to be deleted
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-archive-9932042f-postgres-test-dup-0 "HTTP/1.1 404 Not Found"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:336 waiting for pvc postgres-test-dup-data-9932042f-postgres-test-dup-0 to be deleted
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-data-9932042f-postgres-test-dup-0 "HTTP/1.1 404 Not Found"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:336 waiting for pvc postgres-test-dup-logs-9932042f-postgres-test-dup-0 to be deleted
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-logs-9932042f-postgres-test-dup-0 "HTTP/1.1 404 Not Found"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:336 waiting for pvc postgres-test-dup-temp-9932042f-postgres-test-dup-0 to be deleted
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-temp-9932042f-postgres-test-dup-0 "HTTP/1.1 404 Not Found"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:348 remove claimref from pv pvc-184c935e-46aa-4e61-aa9e-96465d33b367
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-184c935e-46aa-4e61-aa9e-96465d33b367 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:348 remove claimref from pv pvc-2e51adb1-dfc6-4145-b7dc-1c70f8372364
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-2e51adb1-dfc6-4145-b7dc-1c70f8372364 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:348 remove claimref from pv pvc-552e628a-e48b-4bfb-9f37-06ac4ff42a4e
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-552e628a-e48b-4bfb-9f37-06ac4ff42a4e "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:348 remove claimref from pv pvc-b43a77a9-d2fc-467f-92d7-09b6eb543cf6
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-b43a77a9-d2fc-467f-92d7-09b6eb543cf6 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:352 apply pvc postgres-test-dup-archive-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-archive-9932042f-postgres-test-dup-0?fieldManager=lightkube "HTTP/1.1 201 Created"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:352 apply pvc postgres-test-dup-data-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-data-9932042f-postgres-test-dup-0?fieldManager=lightkube "HTTP/1.1 201 Created"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:352 apply pvc postgres-test-dup-logs-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-logs-9932042f-postgres-test-dup-0?fieldManager=lightkube "HTTP/1.1 201 Created"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:352 apply pvc postgres-test-dup-temp-9932042f-postgres-test-dup-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgres-test-dup-temp-9932042f-postgres-test-dup-0?fieldManager=lightkube "HTTP/1.1 201 Created"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:355 scale to 1
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scale-application --model testing postgres-test-dup 1
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:358 waiting for duplicate application to be blocked
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgres-test-dup] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgres-test-dup/0] status: waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: maintenance (installing charm software) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: active () -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgres-test-dup/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:364 Application is not in blocked state. Checking logs...
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:367 checking operator password auth
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju ssh --model testing --container postgresql postgres-test-dup/0 cat '/var/lib/pg/logs/16/main/patroni_logs/patroni.log*'
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
