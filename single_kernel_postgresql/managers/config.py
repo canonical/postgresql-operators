@@ -768,9 +768,9 @@ class ConfigManager(BaseManager):
             "max_connections": max_connections,
         }
         if self.state.substrate == Substrates.VM:
-            # pg_cron is shipped only in snap revisions above 427. Check the
+            # pg_cron ships from revision 427 (arm64) and 428 (amd64). Check the
             # installed revision, which may still predate the charm's pinned snap.
-            pg_cron_available = int(cast("VMWorkload", self.workload).get_snap_revision()) > 427
+            pg_cron_available = int(cast("VMWorkload", self.workload).get_snap_revision()) >= 427
             confs.update({
                 "conf_path": str(self.workload.paths.patroni_conf),
                 "log_path": str(self.workload.paths.patroni_logs),
