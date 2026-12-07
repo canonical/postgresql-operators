@@ -1117,7 +1117,7 @@ def check_for_fix_log_message(juju: jubilant.Juju, unit_name: str) -> bool:
     )
 
     expected_message = (
-        "Fixed permissions on temp tablespace directory at /var/snap/charmed-postgresql/common/data/temp/16/main "
+        "Fixed permissions on temp tablespace directory at /var/snap/charmed-postgresql/common/data/temp/18/main "
         "(persistent storage), existing tablespace remains valid"
     )
 
@@ -2380,7 +2380,7 @@ def list_wal_files(juju: jubilant.Juju, app: str) -> dict[str, set[str]]:
     units = list(juju.status().apps[app].units)
     files = {}
     if juju.status().model.type != "caas":
-        command = "ls -1 /var/snap/charmed-postgresql/common/var/lib/postgresql/16/main/pg_wal/"
+        command = "ls -1 /var/snap/charmed-postgresql/common/var/lib/postgresql/18/main/pg_wal/"
         for unit in units:
             stdout = run_ha_command_on_unit(juju, unit, command)
             files[unit] = stdout.splitlines()

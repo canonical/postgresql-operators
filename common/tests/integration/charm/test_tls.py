@@ -39,7 +39,7 @@ DATABASE_UNITS = 3
 
 # VM: same path layout the library's VMPaths composes.
 VM_POSTGRESQL_DATA_DIR = (
-    f"{literals.BASE_SNAP_DIR}/{literals.SNAP_COMMON}/{literals.VM_DATA_PATH}/16/main"
+    f"{literals.BASE_SNAP_DIR}/{literals.SNAP_COMMON}/{literals.VM_DATA_PATH}/18/main"
 )
 VM_POSTGRESQL_LOGS_DIR = f"{literals.BASE_SNAP_DIR}/{literals.SNAP_COMMON}/{literals.VM_LOGS_PATH}"
 
@@ -188,7 +188,7 @@ def test_tls_enabled(juju: Juju, app_name: str, substrate: Substrates) -> None:
             run_command_on_unit(
                 juju,
                 primary,
-                "pkill --signal SIGKILL -f /snap/charmed-postgresql/current/usr/lib/postgresql/16/bin/postgres",
+                "pkill --signal SIGKILL -f /snap/charmed-postgresql/current/usr/lib/postgresql/18/bin/postgres",
                 substrate,
             )
             run_command_on_unit(
