@@ -38,7 +38,7 @@ def test_pg_cron_config_enables_plugin_discovery(harness, pg_config):
         assert "pg_cron" in harness.charm.database_manager.get_plugins()
 
 
-@pytest.mark.parametrize("revision", ["428", "500"])
+@pytest.mark.parametrize("revision", ["427", "428", "500"])
 @pytest.mark.parametrize("enabled", [False, True])
 def test_pg_cron_patroni_configuration(manager, pg_config, enabled, revision):
     config = pg_config.model_copy(update={"plugin_pg_cron_enable": enabled})
@@ -66,12 +66,12 @@ def test_pg_cron_patroni_configuration(manager, pg_config, enabled, revision):
         }
 
 
-@pytest.mark.parametrize("revision", ["426", "427"])
+@pytest.mark.parametrize("revision", ["425", "426"])
 @pytest.mark.parametrize("enabled", [False, True])
 def test_pg_cron_gated_when_snap_does_not_ship_it(
     substrate, manager, pg_config, enabled, revision
 ):
-    """Snap revisions up to 427 must not receive the pg_cron preload entry or cron.* GUCs."""
+    """Snap revisions before 427 must not receive the pg_cron preload entry or cron.* GUCs."""
     if substrate == "k8s":
         pytest.skip(
             "the K8s image is version-locked to the charm, so no snap revision skew exists"
