@@ -39,6 +39,7 @@ from single_kernel_postgresql.config.literals import (
     METRICS_PORT,
     MONITORING_PASSWORD_KEY,
     PGBACKREST_METRICS_PORT,
+    REPLICATION_CONFLICT_STATUS,
     SYSTEM_USERS,
     TLS_CA_BUNDLE_FILE,
     UNIT_SCOPE,
@@ -251,6 +252,8 @@ class PostgreSQLK8sCharm(AbstractPostgreSQLCharm):
             refresh = self.refresh_manager.refresh
         if refresh is not None and refresh.unit_status_higher_priority:
             return
+        if isinstance(status, ActiveStatus) and self.state.has_replication_conflict:
+            status = BlockedStatus(REPLICATION_CONFLICT_STATUS)
         if (
             isinstance(status, ActiveStatus)
             and refresh is not None

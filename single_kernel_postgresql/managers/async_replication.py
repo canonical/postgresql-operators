@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, cast
 from ops import (
     ActionEvent,
     Application,
+    BlockedStatus,
     MaintenanceStatus,
     ModelError,
     Relation,
@@ -52,6 +53,7 @@ from single_kernel_postgresql.config.literals import (
     ASYNC_SHARED_SECRET_ID_KEY,
     K8S_POSTGRESQL_SERVICE_NAME,
     PEER_RELATION,
+    REPLICATION_CONFLICT_STATUS,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
 )
@@ -559,6 +561,8 @@ class AsyncReplicationManager(BaseManager):
 
         This is used to update the standby units with the new primary information.
         """
+        if self.state.has_replication_conflict:
+            return
         relation = self.async_relation
         if relation is None:
             return
@@ -682,6 +686,10 @@ class AsyncReplicationManager(BaseManager):
 
     def promote_to_primary(self, event: ActionEvent) -> None:
         """Promote this cluster to the primary cluster."""
+        if self.state.has_replication_conflict:
+            self.set_unit_status(BlockedStatus(REPLICATION_CONFLICT_STATUS))
+            event.fail(REPLICATION_CONFLICT_STATUS)
+            return
         # Promotion reads the app status and writes the app databags: leader-only.
         if not self.state.model.unit.is_leader():
             event.fail(

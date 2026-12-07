@@ -33,6 +33,7 @@ from single_kernel_postgresql.config.literals import (
     LOGICAL_REPLICATION_OFFER_RELATION,
     LOGICAL_REPLICATION_RELATION,
     LOGICAL_REPLICATION_VALIDATION_ERROR_STATUS,
+    REPLICATION_CONFLICT_STATUS,
     SECRET_LABEL,
 )
 from single_kernel_postgresql.core.state import CharmState
@@ -138,6 +139,8 @@ class LogicalReplicationManager(BaseManager):
         """
         if scope != "unit":
             return super().get_statuses(scope, recompute)
+        if self.state.has_replication_conflict:
+            return [StatusObject(status="blocked", message=REPLICATION_CONFLICT_STATUS)]
         if self.state.application.data.get(VALIDATION_KEY) == "error":
             return [
                 StatusObject(

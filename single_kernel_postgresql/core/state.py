@@ -28,6 +28,8 @@ from single_kernel_postgresql.config.enums import Substrates
 from single_kernel_postgresql.config.literals import (
     APP_SCOPE,
     DATABASE,
+    LOGICAL_REPLICATION_OFFER_RELATION,
+    LOGICAL_REPLICATION_RELATION,
     PEER_RELATION,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
@@ -103,6 +105,17 @@ class CharmState(Object):
     def s3_relation(self) -> Relation | None:
         """Get the S3 parameters relation."""
         return self.model.get_relation(S3_RELATION_NAME)
+
+    @property
+    def has_replication_conflict(self) -> bool:
+        """Whether physical and logical replication relations coexist."""
+        return any(
+            self.model.relations.get(name)
+            for name in (REPLICATION_CONSUMER_RELATION, REPLICATION_OFFER_RELATION)
+        ) and any(
+            self.model.relations.get(name)
+            for name in (LOGICAL_REPLICATION_RELATION, LOGICAL_REPLICATION_OFFER_RELATION)
+        )
 
     # -- Core State Components
 
