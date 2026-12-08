@@ -856,6 +856,53 @@ def test_relation_changed_starts_the_standby_database_after_all_units_stopped(
     assert _peer_app_data(harness)["cluster_initialised"] == "True"
 
 
+def test_relation_changed_non_leader_starts_the_standby_database(substrate, harness, async_rel):
+    """Non-leaders start their database too once the standby leader is up.
+
+    _stop_database stops every unit's database during the standby conversion,
+    so _start_standby_database must start it back on every unit — non-leaders
+    included. The juju leader alone cannot serve as the live clone source for
+    the rest: Patroni's standby bootstrap neither retries a failed
+    pg_basebackup nor waits for peers to appear, so a leader-only start
+    wedges the whole cluster (proven on k8s: the leader released its lock
+    "as data dir empty" after one failed clone and stalled for good).
+    """
+    harness.set_leader(False)
+    peer_rel = harness.model.get_relation(PEER_RELATION)
+    with harness.hooks_disabled():
+        # A joining peer has no unit-promoted-cluster-counter yet: it is only set
+        # once the unit's database is running (in _handle_database_start).
+        for unit in {u.name for u in peer_rel.units} | {harness.charm.unit.name}:
+            harness.update_relation_data(_peer_rel_id(harness), unit, {"stopped": "True"})
+    with (
+        patch.object(PatroniManager, "get_standby_leader", return_value="postgresql-standby-0"),
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=True
+        ),
+        patch.object(PatroniManager, "start_patroni", return_value=True) as start_patroni,
+        patch.object(
+            type(harness.charm.workload),
+            "postgresql_service_registered",
+            return_value=True,
+            create=True,
+        ),
+        patch.object(type(harness.charm.workload), "start_service", create=True) as start_service,
+        patch.object(type(harness.charm.workload), "clear_data_directories"),
+        patch.object(type(harness.charm.workload), "init_storage"),
+        patch.object(harness.charm.async_replication_manager, "update_config") as update_config,
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    if substrate == "k8s":
+        start_service.assert_called_once_with(K8S_POSTGRESQL_SERVICE_NAME)
+        start_patroni.assert_not_called()
+    else:
+        start_patroni.assert_called_once()
+        start_service.assert_not_called()
+    update_config.assert_called()
+    assert _unit_peer_data(harness)["unit-promoted-cluster-counter"] == "1"
+
+
 def test_re_emit_skips_when_the_remote_has_no_units(harness):
     """Regression guard: a relation without units must not raise StopIteration."""
     _set_leader(harness)
