@@ -1,0 +1,24 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator/0 --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret://460b0726-a795-4147-86c7-eb6bb6458c15/r7loiudp58uumahaoh90 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator/0 --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/services/postgresql-primary "HTTP/1.1 200 OK"
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator/0 --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret://460b0726-a795-4147-86c7-eb6bb6458c15/r7loiudp58uumahaoh90 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator/0 --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/services/postgresql-primary "HTTP/1.1 200 OK"
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator2/0 --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret://460b0726-a795-4147-86c7-eb6bb6458c15/4si3efh7moge6n241de0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator2/0 --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/services/postgresql2-primary "HTTP/1.1 200 OK"
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator2/0 --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret://460b0726-a795-4147-86c7-eb6bb6458c15/4si3efh7moge6n241de0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator2/0 --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/services/postgresql2-primary "HTTP/1.1 200 OK"
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator3/0 --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret://460b0726-a795-4147-86c7-eb6bb6458c15/7simecmi04155efb7om0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator3/0 --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/services/postgresql3-primary "HTTP/1.1 200 OK"
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator3/0 --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret://460b0726-a795-4147-86c7-eb6bb6458c15/7simecmi04155efb7om0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing data-integrator3/0 --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/testing/services/postgresql3-primary "HTTP/1.1 200 OK"
