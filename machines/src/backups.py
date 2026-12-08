@@ -55,6 +55,10 @@ FAILED_TO_ACCESS_CREATE_BUCKET_ERROR_MESSAGE = (
 )
 FAILED_TO_INITIALIZE_STANZA_ERROR_MESSAGE = "failed to initialize stanza, check your S3 settings"
 CANNOT_RESTORE_PITR = "cannot restore PITR, juju debug-log for details"
+# ops passes each action result to the `action-set` hook tool as a single command-line argument, and the
+# kernel rejects the exec with "[Errno 7] Argument list too long" (E2BIG) once a single argument exceeds
+# MAX_ARG_STRLEN (131072 bytes). Keep headroom for the result key and the hook environment.
+MAX_ACTION_RESULT_BYTES = 120_000
 
 S3_BLOCK_MESSAGES = [
     ANOTHER_CLUSTER_REPOSITORY_ERROR_MESSAGE,
@@ -466,6 +470,38 @@ class PostgreSQLBackups(Object):
                 f"{backup_id:<20s} | {backup_action:<19s} | {backup_status:<8s} | {reference:<20s} | {lsn_start_stop:<23s} | {start:<20s} | {stop:<20s} | {backup_timeline:<8s} | {path:s}"
             )
         return "\n".join(backups)
+
+    def _truncate_backup_list_output(
+        self, formatted_list: str, max_bytes: int = MAX_ACTION_RESULT_BYTES
+    ) -> str:
+        """Cap the backup list output so it fits into a single `action-set` argument.
+
+        Backups are kept as long as the retention window (`delete-older-than-days` is effectively
+        unbounded by default), so the rendered table can grow past the kernel's per-argument limit
+        and fail the action with "[Errno 7] Argument list too long". Keep the header and the newest
+        rows, and state how many older rows were omitted.
+        """
+        if len(formatted_list.encode("utf-8")) <= max_bytes:
+            return formatted_list
+        lines = formatted_list.split("\n")
+        header_lines, rows = lines[:5], lines[5:]
+        notice_reserve = 512  # bytes kept aside for the truncation notice
+        used = sum(len(line.encode("utf-8")) + 1 for line in header_lines)
+        kept = []
+        omitted = len(rows)
+        for row in reversed(rows):
+            cost = len(row.encode("utf-8")) + 1
+            if used + cost + notice_reserve > max_bytes:
+                break
+            kept.append(row)
+            used += cost
+            omitted -= 1
+        kept.reverse()
+        notice = (
+            f"... {omitted} older backups omitted to fit the action result size limit; showing the "
+            f"{len(kept)} most recent. Run 'pgbackrest info' on a unit for the full list."
+        )
+        return "\n".join(header_lines + kept + [notice])
 
     def _generate_backup_list_output(self) -> str:
         """Generates a list of backups in a formatted table.
@@ -1098,7 +1134,7 @@ Stderr:
             return
 
         try:
-            formatted_list = self._generate_backup_list_output()
+            formatted_list = self._truncate_backup_list_output(self._generate_backup_list_output())
             event.set_results({"backups": formatted_list})
         except ListBackupsError as e:
             logger.exception(e)

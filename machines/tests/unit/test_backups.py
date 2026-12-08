@@ -15,6 +15,7 @@ from ops.testing import Harness
 from tenacity import RetryError, wait_fixed
 
 from backups import (
+    MAX_ACTION_RESULT_BYTES,
     STANDBY_CLUSTER_CREATE_BACKUP_ERROR_MESSAGE,
     STANDBY_CLUSTER_LIST_BACKUPS_ERROR_MESSAGE,
     STANDBY_CLUSTER_RESTORE_ERROR_MESSAGE,
@@ -1511,7 +1512,67 @@ def test_on_list_backups_action(harness):
     2023-01-01T09:00:00Z  | full         | failed: fake error
     2023-01-01T10:00:00Z  | full         | finished"""
         })
+
+
+def test_truncate_backup_list_output(harness):
+    """Small lists pass through unchanged; oversized lists keep the header and the newest rows."""
+    backup = harness.charm.backup
+    small_list = "bucket\npath\n\ncolumns\n-----\nrow-1\nrow-2"
+    assert backup._truncate_backup_list_output(small_list) == small_list
+
+    rows = [f"row-{index:05d}" + "y" * 100 for index in range(4000)]
+    oversized = "\n".join(["bucket", "path", "", "columns", "-----", *rows])
+    truncated = backup._truncate_backup_list_output(oversized)
+    truncated_lines = truncated.split("\n")
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+    assert truncated_lines[:5] == ["bucket", "path", "", "columns", "-----"]
+    assert truncated_lines[-2] == rows[-1]  # the newest row is kept, right before the notice
+    assert rows[0] not in truncated
+    assert f"{len(rows) - len(truncated_lines) + 6} older backups omitted" in truncated_lines[-1]
+
+
+def test_truncate_backup_list_output_counts_utf8_bytes(harness):
+    """The byte budget counts UTF-8 encoded bytes, not characters."""
+    backup = harness.charm.backup
+    rows = ["é" * 100 for _ in range(2000)]  # each row is 200 bytes when encoded
+    formatted_list = "\n".join(["bucket", "path", "", "columns", "-----", *rows])
+    truncated = backup._truncate_backup_list_output(formatted_list)
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+
+
+def test_truncate_backup_list_output_oversized_row(harness):
+    """A row larger than the whole budget is dropped instead of crashing."""
+    backup = harness.charm.backup
+    formatted_list = "\n".join(["bucket", "path", "", "columns", "-----", "z" * 200_000])
+    truncated = backup._truncate_backup_list_output(formatted_list)
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+    assert "1 older backups omitted" in truncated
+
+
+def test_on_list_backups_action_truncates_oversized_output(harness):
+    """The list-backups action reports a truncated list instead of failing with E2BIG."""
+    with (
+        patch(
+            "charm.PostgreSQLBackups._generate_backup_list_output"
+        ) as _generate_backup_list_output,
+        patch("charm.PostgreSQLBackups._is_standby_cluster") as _is_standby_cluster,
+        patch("charm.PostgreSQLBackups._are_backup_settings_ok") as _are_backup_settings_ok,
+    ):
+        _is_standby_cluster.return_value = False
+        _are_backup_settings_ok.return_value = (True, None)
+        header = "bucket\npath\n\ncolumns\n-----"
+        rows = [f"backup-{index:016d}" + "x" * 100 for index in range(2000)]
+        _generate_backup_list_output.return_value = "\n".join([header, *rows])
+        mock_event = MagicMock()
+        harness.charm.backup._on_list_backups_action(mock_event)
         mock_event.fail.assert_not_called()
+        mock_event.set_results.assert_called_once()
+        (results,) = mock_event.set_results.call_args.args
+        truncated = results["backups"]
+        assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+        assert rows[-1] in truncated
+        assert rows[0] not in truncated
+        assert "older backups omitted" in truncated
 
 
 def test_list_timelines(harness):
