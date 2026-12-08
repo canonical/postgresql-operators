@@ -67,6 +67,7 @@ from single_kernel_postgresql.utils.backup import (
     generate_fake_backup_id,
     get_nearest_timeline,
     parse_backup_id,
+    truncate_backup_list_output,
 )
 from single_kernel_postgresql.workload.base import (
     BaseWorkload,
@@ -1124,7 +1125,7 @@ Stderr:
         backup_list.sort(key=lambda x: x[0])
 
         s3_parameters, _ = self.state.s3_connection_info.retrieve_s3_parameters()
-        return format_backup_list(backup_list, s3_parameters)
+        return truncate_backup_list_output(format_backup_list(backup_list, s3_parameters))
 
     def get_backups(self, show_failed: bool, parse=True) -> dict[str, tuple[str, str]]:
         """Retrieve the list of backups.

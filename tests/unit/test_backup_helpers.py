@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timedelta
 
 import pytest
+from single_kernel_postgresql.config.literals import MAX_ACTION_RESULT_BYTES
 from single_kernel_postgresql.utils.backup import (
     extract_error_message,
     fetch_backup_from_id,
@@ -23,6 +24,7 @@ from single_kernel_postgresql.utils.backup import (
     is_psql_timestamp,
     parse_backup_id,
     parse_psql_timestamp,
+    truncate_backup_list_output,
 )
 
 # -- extract_error_message -----------------------------------------------------
@@ -131,6 +133,40 @@ def test_format_backup_list_renders_table():
     assert "Backups base path: /backups/backup/" in output
     assert "2024-01-01T10:10:10Z" in output
     assert "full backup" in output
+
+
+# -- truncate_backup_list_output ------------------------------------------------
+
+
+def test_truncate_backup_list_output_passes_small_lists_through():
+    small_list = "bucket\npath\n\ncolumns\n-----\nrow-1\nrow-2"
+    assert truncate_backup_list_output(small_list) == small_list
+
+
+def test_truncate_backup_list_output_keeps_header_and_newest_rows():
+    rows = [f"row-{index:05d}" + "y" * 100 for index in range(4000)]
+    oversized = "\n".join(["bucket", "path", "", "columns", "-----", *rows])
+    truncated = truncate_backup_list_output(oversized)
+    truncated_lines = truncated.split("\n")
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+    assert truncated_lines[:5] == ["bucket", "path", "", "columns", "-----"]
+    assert truncated_lines[-2] == rows[-1]  # the newest row is kept, right before the notice
+    assert rows[0] not in truncated
+    assert f"{len(rows) - len(truncated_lines) + 6} older backups omitted" in truncated_lines[-1]
+
+
+def test_truncate_backup_list_output_counts_utf8_bytes():
+    rows = ["é" * 100 for _ in range(2000)]  # each row is 200 bytes when encoded
+    formatted_list = "\n".join(["bucket", "path", "", "columns", "-----", *rows])
+    truncated = truncate_backup_list_output(formatted_list)
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+
+
+def test_truncate_backup_list_output_drops_oversized_row():
+    formatted_list = "\n".join(["bucket", "path", "", "columns", "-----", "z" * 200_000])
+    truncated = truncate_backup_list_output(formatted_list)
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+    assert "1 older backups omitted" in truncated
 
 
 # -- generate_fake_backup_id ----------------------------------------------------
