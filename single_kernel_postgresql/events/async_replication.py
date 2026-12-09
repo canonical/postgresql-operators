@@ -249,11 +249,14 @@ class PostgreSQLAsyncReplication(Object):
                 {"unit-address": self.manager.unit_ip}
             )
 
-            # Set the counter for new units.
+            # Set the counter for new units, unless _stop_database already marked
+            # this unit stopped when relation-changed ran before relation-joined
+            # (in which case _handle_database_start clears stopped and sets the
+            # counter together once Patroni finishes starting).
             highest_promoted_cluster_counter = (
                 self.manager.get_highest_promoted_cluster_counter_value()
             )
-            if highest_promoted_cluster_counter != "0":
+            if highest_promoted_cluster_counter != "0" and not self.state.peer.is_unit_stopped:
                 self.state.peer.data.update({
                     "unit-promoted-cluster-counter": highest_promoted_cluster_counter
                 })
