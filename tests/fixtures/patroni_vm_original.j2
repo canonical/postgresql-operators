@@ -134,7 +134,8 @@ bootstrap:
     standby_cluster:
       host: {{ primary_cluster_endpoint }}
       port: 5432
-      create_replica_methods: ["basebackup"]
+      create_replica_methods:
+        - clean_basebackup
   {% else %}
   initdb:
   - encoding: UTF8
@@ -146,6 +147,10 @@ postgresql:
   listen: {% for ip in listen_ips %}{{ ip }}{%- if not loop.last %},{% endif %}{% endfor %}:5432
   basebackup:
     - waldir: {{ wal_dir }}
+  create_replica_methods:
+    - clean_basebackup
+  clean_basebackup:
+    command: /bin/sh {{ conf_path }}/create_replica.sh
   connect_address: '{{ self_ip }}:5432'
   # Path to PostgreSQL binaries used in the database bootstrap process.
   bin_dir: /snap/charmed-postgresql/current/usr/lib/postgresql/{{ version }}/bin

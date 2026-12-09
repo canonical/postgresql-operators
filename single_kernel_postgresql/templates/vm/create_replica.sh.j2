@@ -1,0 +1,21 @@
+#!/bin/sh
+# Patroni replica-creation wrapper: referenced as postgresql.create_replica_methods ->
+# clean_basebackup, and by bootstrap.dcs.standby_cluster.create_replica_methods.
+#
+# An interrupted pg_basebackup can leave the versioned temp-tablespace directory and
+# the streamed-WAL directory populated while PGDATA is empty. Patroni only discovers
+# them through the PGDATA/pg_tblspc symlinks, which no longer exist in that state, so
+# every retry would fail with "directory ... exists but is not empty" forever. Clear
+# the leftovers before cloning, then run the same basebackup the built-in method runs.
+set -eu
+datadir=
+connstring=
+for argument in "$@"; do
+    case "$argument" in
+        --datadir=*) datadir=${argument#--datadir=} ;;
+        --connstring=*) connstring=${argument#--connstring=} ;;
+    esac
+done
+find {{ temp_dir }} -mindepth 1 -delete 2>/dev/null || true
+find {{ wal_dir }} -mindepth 1 -delete 2>/dev/null || true
+exec {{ pg_bin_dir }}/pg_basebackup --pgdata="$datadir" -X stream --waldir={{ wal_dir }} --dbname="$connstring"

@@ -163,7 +163,7 @@ def test_render_patroni_yml_file(substrate, config):
 
         config.render_patroni_yml_file()
 
-        _template.assert_called_once_with("template")
+        _template.assert_called_with("template")
         if substrate == Substrates.K8S:
             _template.return_value.render.assert_called_once_with(
                 substrate="k8s",
@@ -214,7 +214,15 @@ def test_render_patroni_yml_file(substrate, config):
             # Same path object the Pebble layer launches Patroni with — never a literal.
             assert _render_file.call_args.args[1] == str(config.workload.paths.patroni_config)
         else:
-            _template.return_value.render.assert_called_once_with(
+            # The replica-creation wrapper renders with its own context, after the
+            # Patroni config itself.
+            assert _template.return_value.render.call_count == 2
+            _template.return_value.render.assert_any_call(
+                pg_bin_dir="/snap/charmed-postgresql/current/usr/lib/postgresql/16/bin",
+                temp_dir="/var/snap/charmed-postgresql/common/data/temp/16/main",
+                wal_dir="/var/snap/charmed-postgresql/common/data/logs/16/main",
+            )
+            _template.return_value.render.assert_any_call(
                 substrate="vm",
                 connectivity=False,
                 enable_ldap=False,
@@ -264,12 +272,21 @@ def test_render_patroni_yml_file(substrate, config):
                 shared_preload_libraries="timescaledb,pgaudit,set_user,pg_stat_statements,pg_cron",
                 max_connections=100,
             )
-            _render_file.assert_called_once_with(
+            # The Patroni config and the replica-creation wrapper render together, so a
+            # clone never references a wrapper that is not on disk yet.
+            _render_file.assert_any_call(
                 substrate,
                 "/var/snap/charmed-postgresql/current/etc/patroni/patroni.yaml",
                 sentinel.template_output,
                 0o600,
             )
+            _render_file.assert_any_call(
+                substrate,
+                "/var/snap/charmed-postgresql/current/etc/patroni/create_replica.sh",
+                sentinel.template_output,
+                0o600,
+            )
+            assert _render_file.call_count == 2
 
 
 def _worker_config(**overrides) -> Mock:
@@ -1125,20 +1142,22 @@ def test_update_config_skips_render_and_reload_on_identical_params(
     A real configuration change is a genuine diff, so it re-renders and reloads.
     """
     config, render_file = guard_orchestrate
+    # On VM the replica-creation wrapper renders with the config it belongs to.
+    renders_per_flow = 2 if config.state.substrate == Substrates.VM else 1
     # First flow (bootstrap/first peer-changed): renders + reloads.
     assert config.update_config(postgresql_client) is True
-    assert render_file.call_count == 1
+    assert render_file.call_count == renders_per_flow
     assert config.handle_restart_need.call_count == 1
     assert config.apply_api_config.call_count == 1
     # Repeated peer-changed with identical params: nothing to apply.
     assert config.update_config(postgresql_client) is True
-    assert render_file.call_count == 1
+    assert render_file.call_count == renders_per_flow
     assert config.handle_restart_need.call_count == 1
     assert config.apply_api_config.call_count == 1
     # Genuine configuration change: re-render + reload.
     config._render_params["max_wal_size"] = "80GB"
     assert config.update_config(postgresql_client) is True
-    assert render_file.call_count == 2
+    assert render_file.call_count == renders_per_flow * 2
     assert config.handle_restart_need.call_count == 2
     assert config.apply_api_config.call_count == 2
 

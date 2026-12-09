@@ -167,7 +167,12 @@ bootstrap:
     standby_cluster:
       host: {{ primary_cluster_endpoint }}
       port: 5432
+      {%- if is_vm %}
+      create_replica_methods:
+        - clean_basebackup
+      {%- else %}
       create_replica_methods: ["basebackup"]
+      {%- endif %}
   {%- else %}
   initdb:
   {%- if not is_vm %}
@@ -195,6 +200,15 @@ postgresql:
   listen: '{{ listen_ips | join(',') if is_vm else "*" }}:5432'
   basebackup:
     - waldir: {{ wal_path }}
+  {%- if is_vm %}
+  # DPE-11873: clone through a wrapper that clears the versioned temp-tablespace and
+  # streamed-WAL leftovers an interrupted pg_basebackup leaves behind — with an empty
+  # PGDATA, Patroni's remove_data_directory cannot see them through pg_tblspc.
+  create_replica_methods:
+    - clean_basebackup
+  clean_basebackup:
+    command: /bin/sh {{ conf_path }}/create_replica.sh
+  {%- endif %}
   connect_address: '{{ node_addr }}:5432'
   # Path to PostgreSQL binaries used in the database bootstrap process.
   bin_dir: {{ pg_bin_dir }}
