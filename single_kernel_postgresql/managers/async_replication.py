@@ -52,9 +52,10 @@ from single_kernel_postgresql.config.literals import (
     APP_SCOPE,
     ASYNC_SHARED_SECRET_ID_KEY,
     K8S_POSTGRESQL_SERVICE_NAME,
+    LOGICAL_REPLICATION_OFFER_RELATION,
+    LOGICAL_REPLICATION_RELATION,
     PEER_RELATION,
     REPLICATION_CONFLICT_KEY,
-    REPLICATION_CONFLICT_STATUS,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
 )
@@ -558,10 +559,15 @@ class AsyncReplicationManager(BaseManager):
             return
 
     def update_replication_conflict(self) -> None:
-        """Publish the local conflict so the other cluster can reject promotion."""
+        """Publish only the local conflict to all direct replication partners."""
         if not self.state.model.unit.is_leader():
             return
-        for name in (REPLICATION_OFFER_RELATION, REPLICATION_CONSUMER_RELATION):
+        for name in (
+            REPLICATION_OFFER_RELATION,
+            REPLICATION_CONSUMER_RELATION,
+            LOGICAL_REPLICATION_OFFER_RELATION,
+            LOGICAL_REPLICATION_RELATION,
+        ):
             for relation in self.state.model.relations.get(name, []):
                 try:
                     data = relation.data[self.state.model.app]
@@ -574,7 +580,7 @@ class AsyncReplicationManager(BaseManager):
 
     @property
     def has_remote_replication_conflict(self) -> bool:
-        """Whether the other async cluster has conflicting replication relations."""
+        """Whether a direct replication partner reports conflicting relations."""
         return self.state.has_remote_replication_conflict
 
     def update_async_replication_data(self) -> None:
@@ -708,9 +714,9 @@ class AsyncReplicationManager(BaseManager):
 
     def promote_to_primary(self, event: ActionEvent) -> None:
         """Promote this cluster to the primary cluster."""
-        if self.state.is_replication_blocked:
-            self.set_unit_status(BlockedStatus(REPLICATION_CONFLICT_STATUS))
-            event.fail(REPLICATION_CONFLICT_STATUS)
+        if message := self.state.replication_conflict_message:
+            self.set_unit_status(BlockedStatus(message))
+            event.fail(message)
             return
         # Promotion reads the app status and writes the app databags: leader-only.
         if not self.state.model.unit.is_leader():

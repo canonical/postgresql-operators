@@ -34,7 +34,6 @@ from single_kernel_postgresql.config.literals import (
     MONITORING_PASSWORD_KEY,
     PEER_RELATION,
     PGBACKREST_METRICS_PORT,
-    REPLICATION_CONFLICT_STATUS,
     REPLICATION_OFFER_RELATION,
     REPLICATION_PASSWORD_KEY,
     SYSTEM_USERS,
@@ -348,8 +347,10 @@ class PostgreSQLVMCharm(AbstractPostgreSQLCharm):
 
         if refresh is not None and refresh.unit_status_higher_priority:
             return
-        if isinstance(status, ActiveStatus) and self.state.is_replication_blocked:
-            status = BlockedStatus(REPLICATION_CONFLICT_STATUS)
+        if isinstance(status, ActiveStatus) and (
+            message := self.state.replication_conflict_message
+        ):
+            status = BlockedStatus(message)
         if (
             isinstance(status, ActiveStatus)
             and refresh is not None

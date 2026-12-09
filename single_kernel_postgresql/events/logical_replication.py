@@ -31,6 +31,7 @@ from ops import (
 from single_kernel_postgresql.config.literals import (
     LOGICAL_REPLICATION_OFFER_RELATION,
     LOGICAL_REPLICATION_RELATION,
+    REMOTE_REPLICATION_CONFLICT_STATUS,
     REPLICATION_CONFLICT_STATUS,
     SECRET_LABEL,
 )
@@ -104,8 +105,8 @@ class PostgreSQLLogicalReplication(Object):
     def _replication_allowed(self) -> bool:
         """Block unsupported physical/logical replication combinations."""
         self.charm.async_replication_manager.update_replication_conflict()
-        if self.state.is_replication_blocked:
-            self.charm.set_unit_status(BlockedStatus(REPLICATION_CONFLICT_STATUS))
+        if message := self.state.replication_conflict_message:
+            self.charm.set_unit_status(BlockedStatus(message))
             return False
         return True
 
@@ -171,7 +172,10 @@ class PostgreSQLLogicalReplication(Object):
             return
         # This listener runs before the lifecycle update-status handler. Clear only
         # our own block so its normal health checks can resume after relation removal.
-        if self.charm.unit.status == BlockedStatus(REPLICATION_CONFLICT_STATUS):
+        if self.charm.unit.status in (
+            BlockedStatus(REPLICATION_CONFLICT_STATUS),
+            BlockedStatus(REMOTE_REPLICATION_CONFLICT_STATUS),
+        ):
             self.charm.set_default_unit_status()
         if not self.charm.unit.is_leader() or not self.charm.primary_endpoint:
             return

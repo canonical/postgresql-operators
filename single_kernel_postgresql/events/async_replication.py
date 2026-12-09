@@ -145,8 +145,8 @@ class PostgreSQLAsyncReplication(Object):
     def _replication_allowed(self) -> bool:
         """Block unsupported physical/logical replication combinations."""
         self.manager.update_replication_conflict()
-        if self.state.is_replication_blocked:
-            self.charm.set_unit_status(BlockedStatus(REPLICATION_CONFLICT_STATUS))
+        if message := self.state.replication_conflict_message:
+            self.charm.set_unit_status(BlockedStatus(message))
             return False
         return True
 
@@ -217,7 +217,7 @@ class PostgreSQLAsyncReplication(Object):
     def _on_create_replication(self, event: ActionEvent) -> None:
         """Set up asynchronous replication between two clusters."""
         if not self._replication_allowed():
-            event.fail(REPLICATION_CONFLICT_STATUS)
+            event.fail(self.state.replication_conflict_message or REPLICATION_CONFLICT_STATUS)
             return
         # Creating the replication writes the app databags: leader-only.
         if not self.state.model.unit.is_leader():

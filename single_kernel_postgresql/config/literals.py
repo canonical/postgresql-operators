@@ -153,12 +153,16 @@ ALL_CLIENT_RELATIONS = [DATABASE]
 # Async replication relations
 REPLICATION_CONSUMER_RELATION = "replication"
 REPLICATION_OFFER_RELATION = "replication-offer"
-REPLICATION_CONFLICT_KEY = "replication-conflict"
 
 # Logical replication relations
 LOGICAL_REPLICATION_OFFER_RELATION = "logical-replication-offer"
 LOGICAL_REPLICATION_RELATION = "logical-replication"
 LOGICAL_REPLICATION_VALIDATION_ERROR_STATUS = "Logical replication setup is invalid. Check logs"
+REPLICATION_CONFLICT_KEY = "replication-conflict"
+REMOTE_REPLICATION_CONFLICT_STATUS = (
+    "A remote cluster combines async physical and logical replication. "
+    "Resolve the replication conflict on that cluster."
+)
 REPLICATION_CONFLICT_STATUS = (
     "Async physical and logical replication cannot be combined. Remove one replication relation."
 )
