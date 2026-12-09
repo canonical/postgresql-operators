@@ -2,11 +2,12 @@
 # See LICENSE file for licensing details.
 """Focused tests for the migrated VM peer-relation-changed and config-changed flows."""
 
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
 import pytest
 from ops import BlockedStatus, MaintenanceStatus, WaitingStatus
 from single_kernel_postgresql.config.enums import Substrates
+from single_kernel_postgresql.core.state import CharmState
 from single_kernel_postgresql.utils.postgresql import PostgreSQLUpdateUserPasswordError
 from tenacity import RetryError
 
@@ -25,7 +26,7 @@ def handler(harness):
     handler.restore_manager = Mock()
     handler.charm.async_replication = Mock()
     handler.charm.watcher_handler = Mock()
-    # Default the cheap running-probe to "not running" so the peers hook still
+    # The cheap running-probe defaults to "not running" so the peers hook still
     # enqueues the start (pre-gate behavior); tests exercising the running-state
     # gate override this with return_value=True. Patching also keeps the suite
     # deterministic on hosts where snapd has no charmed-postgresql snap.
@@ -108,6 +109,29 @@ def test_on_peer_relation_changed_starts_patroni_before_the_member_gate(handler)
     with patch.object(handler.charm, "update_config"):
         handler._on_peer_relation_changed(event)
     handler.patroni_manager.start_patroni.assert_called_once()
+    membership.set_unit_status.assert_called_once_with(
+        WaitingStatus("awaiting for member to start")
+    )
+    event.defer.assert_called_once()
+
+
+def test_on_peer_relation_changed_skips_patroni_start_when_unit_stopped(handler, harness):
+    """A unit stopped by the async conversion must not get Patroni started here.
+
+    The standby leader may not exist yet during a failback conversion; starting
+    Patroni on the stopped unit bootstraps a raft group the leader's raft can
+    never merge with (DPE-12082). The async-replication flow owns the start.
+    """
+    membership = _mock_membership(handler)
+    handler.patroni_manager = Mock()
+    handler.patroni_manager.member_started = False
+    event = Mock()
+    peer_rel_id = harness.model.get_relation("database-peers").id
+    harness.update_relation_data(peer_rel_id, harness.charm.model.unit.name, {"stopped": "True"})
+    with patch.object(handler.charm, "update_config"):
+        handler._on_peer_relation_changed(event)
+    handler.patroni_manager.start_patroni.assert_not_called()
+    # The flow still defers gracefully instead of crashing.
     membership.set_unit_status.assert_called_once_with(
         WaitingStatus("awaiting for member to start")
     )
@@ -272,4 +296,244 @@ def test_on_config_changed_leader_runs_extensions_and_rotation(handler):
     ):
         handler._on_config_changed(event)
     reconcile.assert_called_once()
+    event.defer.assert_called_once()
+
+
+# -- DPE-12082 hook-gate fixes -------------------------------------------------
+
+UNIT_IP = "10.0.0.5"
+
+# Sentinel: the gate must see a remote (non-local) primary cluster app.
+_REMOTE_PRIMARY = object()
+
+
+def _gate_ctx(
+    handler,
+    *,
+    peer_relation,
+    counter="3",
+    highest="3",
+    stopped=False,
+    primary_cluster=_REMOTE_PRIMARY,
+    data_exists=True,
+):
+    """Bind the gate inputs on patched properties and return the exit context.
+
+    Patches CharmState.peer_relation (the source of both the raw relation and
+    the derived `state.peer`), the async counter/primary-cluster lookups, and
+    workload.exists so unit tests never depend on whether the data directory
+    exists on the test runner host. The seeded unit databag drives ip/counter
+    reads; `stopped` drives the conversion marker and `data_exists` what
+    workload.exists(workload.paths.data) reports. `primary_cluster` defaults
+    to a remote app (standby conversion in progress); pass None for a
+    standalone cluster or unreadable CMR, or `handler.state.model.app` for the
+    active promoted primary.
+    """
+    if peer_relation is not None and not isinstance(peer_relation.data, dict):
+        peer_relation.data = {}
+    if peer_relation is not None:
+        # members_ips reads the app databag; the gate reads the unit databag.
+        peer_relation.data.setdefault(handler.state.model.app, {})
+        peer_relation.data.setdefault(handler.state.model.unit, {})
+    peer = Mock()
+    peer.is_unit_stopped = stopped
+    peer.is_blocked_status = False
+    peer.data = peer_relation.data if peer_relation is not None else {}
+    handler.async_replication_manager = Mock()
+    handler.async_replication_manager.get_highest_promoted_cluster_counter_value.return_value = (
+        highest
+    )
+    handler.async_replication_manager.get_primary_cluster.return_value = (
+        Mock(name="remote-primary-app") if primary_cluster is _REMOTE_PRIMARY else primary_cluster
+    )
+    return (
+        patch.object(
+            CharmState,
+            "peer_relation",
+            new_callable=PropertyMock,
+            return_value=peer_relation,
+        ),
+        patch.object(CharmState, "peer", new_callable=PropertyMock, return_value=peer),
+        patch.object(handler.workload, "exists", return_value=data_exists),
+    )
+
+
+def _seed_member_databag(peer_relation, unit, *, counter=None, ip=None):
+    if peer_relation is not None and not isinstance(peer_relation.data, dict):
+        peer_relation.data = {}
+    databag = peer_relation.data.setdefault(unit, {})
+    if ip is not None:
+        databag.update({"ip": ip})
+    if counter is not None:
+        databag.update({"unit-promoted-cluster-counter": counter})
+
+
+def test_async_promotion_gated_when_unit_stopped(handler):
+    peer_relation = Mock()
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, stopped=True)
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is True
+
+
+def test_async_promotion_gated_false_without_peer_relation(handler):
+    ctx = _gate_ctx(handler, peer_relation=None)
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is False
+
+
+def test_async_promotion_gated_false_for_brand_new_scale_up_unit(handler, harness):
+    """A scale-up unit on an existing standby cluster is ungated until admitted.
+
+    With a remote primary cluster active, a unit whose _on_start has not yet
+    created paths.data is a brand-new scale-up unit even when config-changed
+    already wrote its ip (and the leader added it to members_ips): its initial
+    setup must proceed before async relation-joined writes its counter
+    (DPE-12082).
+    """
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, harness.charm.unit, ip=UNIT_IP)  # ip, NO counter
+    ctx = _gate_ctx(
+        handler, peer_relation=peer_relation, counter=None, highest="3", data_exists=False
+    )
+    with ctx[0], ctx[1], ctx[2]:
+        peer_relation.data[handler.state.model.app]["members_ips"] = f'["{UNIT_IP}"]'
+        assert handler._async_promotion_gated() is False
+
+
+def test_can_start_allows_brand_new_scale_up_unit_after_config_changed_writes_ip(handler, harness):
+    """_can_start must admit a brand-new scale-up unit whose ip arrived early.
+
+    Juju runs config-changed before start on scale-up, so the unit databag
+    already carries ip and the app databag already lists the unit in
+    members_ips when start runs; with no data directory and no promotion
+    counter the unit must be allowed to run _on_start (DPE-12082).
+    """
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, harness.charm.unit, ip=UNIT_IP)  # ip, NO counter
+    ctx = _gate_ctx(
+        handler, peer_relation=peer_relation, counter=None, highest="3", data_exists=False
+    )
+    handler.refresh_manager.refresh = None
+    with (
+        ctx[0],
+        ctx[1],
+        ctx[2],
+        patch.object(handler, "_check_detached_storage"),
+        patch.object(CharmState, "has_raft_keys", return_value=False),
+    ):
+        peer_relation.data[handler.state.model.app]["members_ips"] = f'["{UNIT_IP}"]'
+        assert handler._can_start(Mock()) is True
+
+
+def test_async_promotion_gated_true_on_initial_create_replication(handler, harness):
+    """Counter-gating stays armed during the initial create-replication conversion.
+
+    A standalone cluster converting to standby has existing units that carry an
+    ip (or membership) but no promotion counter yet: they must not self-heal or
+    resurrect Patroni while the conversion owns them (DPE-12082).
+    """
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, harness.charm.unit, ip=UNIT_IP)  # NO counter
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, counter=None, highest="1")
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is True
+
+
+def test_async_promotion_gated_false_for_standalone_cluster(handler, harness):
+    """A standalone cluster (no promoted primary) is never counter-gated.
+
+    get_primary_cluster() returns None when there is no async relation or the
+    CMR is transiently unreadable: with no primary cluster to wait for, even a
+    unit carrying an ip but no counter (highest='0' on a fresh deployment) must
+    stay ungated, else every fresh unit deadlocks in the awaiting-for-member
+    defer loop (DPE-12082).
+    """
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, harness.charm.unit, ip=UNIT_IP)  # NO counter
+    ctx = _gate_ctx(
+        handler, peer_relation=peer_relation, counter=None, highest="0", primary_cluster=None
+    )
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is False
+
+
+def test_async_promotion_gated_false_for_active_promoted_primary(handler, harness):
+    """The active newly promoted primary is never gated, even with a stale counter.
+
+    db2 promoted itself with force=true while db1 was powered off: its units
+    still carry their pre-promotion counter, but they are the PRIMARY cluster
+    now — update-status self-healing and clear_stale_promotion must keep
+    running on them for the entire dead-DC outage (DPE-12082).
+    """
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, harness.charm.unit, counter="1", ip=UNIT_IP)
+    ctx = _gate_ctx(
+        handler,
+        peer_relation=peer_relation,
+        counter="1",
+        highest="3",
+        primary_cluster=handler.state.model.app,
+    )
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is False
+
+
+def test_async_promotion_gated_true_when_unit_stopped_even_without_primary_cluster(handler):
+    """The conversion stop marker gates even when the CMR is unreadable.
+
+    is_unit_stopped is checked before the primary-cluster lookup: a stopped
+    unit must stay gated even while get_primary_cluster() transiently returns
+    None (DPE-12082).
+    """
+    peer_relation = Mock()
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, stopped=True, primary_cluster=None)
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is True
+
+
+def test_async_promotion_gated_true_for_stale_counter(handler, harness):
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, harness.charm.unit, counter="1", ip=UNIT_IP)
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, counter="1", highest="3")
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is True
+
+
+def test_async_promotion_gated_false_for_current_counter(handler, harness):
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, harness.charm.unit, counter="3", ip=UNIT_IP)
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, counter="3", highest="3")
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._async_promotion_gated() is False
+
+
+def test_can_run_on_update_status_gated_when_unit_stopped(handler):
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, handler.state.model.unit, counter="3")
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, counter="3", stopped=True)
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._can_run_on_update_status() is False
+
+
+def test_can_run_on_update_status_gated_on_pending_promotion(handler):
+    """Initialised unit that still owes its promotion generation: gated."""
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, handler.state.model.unit, counter="1", ip=UNIT_IP)
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, counter="1", highest="3")
+    with ctx[0], ctx[1], ctx[2]:
+        assert handler._can_run_on_update_status() is False
+
+
+def test_vm_peer_relation_changed_skips_start_on_pending_promotion(handler):
+    """The counter-gate extends the conversion-owned start skip (DPE-12082)."""
+    peer_relation = Mock()
+    _seed_member_databag(peer_relation, handler.state.model.unit, counter="1", ip=UNIT_IP)
+    _mock_membership(handler)
+    handler.patroni_manager = Mock()
+    handler.patroni_manager.member_started = False
+    event = Mock()
+    ctx = _gate_ctx(handler, peer_relation=peer_relation, counter="1", highest="3")
+    with ctx[0], ctx[1], ctx[2]:
+        handler._on_peer_relation_changed(event)
+    handler.patroni_manager.start_patroni.assert_not_called()
     event.defer.assert_called_once()

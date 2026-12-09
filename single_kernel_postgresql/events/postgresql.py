@@ -596,23 +596,7 @@ class PostgreSQLEventsHandler(Object):
             logger.debug("Early exit on_start: Unit blocked")
             return False
 
-        already_member = (
-            self.state.substrate == Substrates.VM
-            and self.state.unit_ip in self.state.application.members_ips
-        ) or (
-            self.state.substrate == Substrates.K8S
-            and self.state.endpoint in self.state.application.endpoints
-        )
-        if (
-            (primary_cluster := self.async_replication_manager.get_primary_cluster())
-            and self.state.model.app != primary_cluster
-            and self.state.peer_relation
-            and already_member
-            and self.state.peer_relation.data[self.state.model.unit].get(
-                "unit-promoted-cluster-counter"
-            )
-            != self.async_replication_manager.get_highest_promoted_cluster_counter_value()
-        ):
+        if self._async_promotion_gated():
             logger.info(
                 "Early exit on_start: Cluster replication switch detected. Waiting for replication to start"
             )
@@ -844,9 +828,41 @@ class PostgreSQLEventsHandler(Object):
             self.postgresql().drop_hba_triggers()
             self.state.application.data["refresh_remove_trigger"] = "True"
 
+    def _async_promotion_gated(self) -> bool:
+        """Whether self-healing work must wait for the standby conversion.
+
+        True when the unit carries the conversion stop marker, or when another
+        cluster is the promoted primary and this previously-initialised unit has
+        not yet processed that promotion generation (DPE-12082).
+        """
+        if self.state.peer.is_unit_stopped:
+            return True
+        primary_cluster = self.async_replication_manager.get_primary_cluster()
+        if primary_cluster is None or self.state.model.app == primary_cluster:
+            return False
+        if not self.state.peer_relation:
+            return False
+        unit_databag = self.state.peer_relation.data[self.state.model.unit]
+        unit_counter = unit_databag.get("unit-promoted-cluster-counter")
+        if not (bool(unit_counter) or self.workload.exists(self.workload.paths.data)):
+            # Brand-new scale-up unit on an existing standby cluster: config-changed
+            # writes unit_databag["ip"] (and peers can add unit_ip to members_ips)
+            # before _on_start creates paths.data or async relation-joined writes
+            # unit-promoted-cluster-counter.
+            return False
+        return (
+            unit_counter
+            != self.async_replication_manager.get_highest_promoted_cluster_counter_value()
+        )
+
     def _can_run_on_update_status(self) -> bool:
         """Gate the update-status work (port)."""
         if not self.state.application.is_cluster_initialised:
+            return False
+        if self._async_promotion_gated():
+            logger.debug(
+                "Early exit on_update_status: standby conversion or pending promotion owns this unit"
+            )
             return False
         if self.state.has_raft_keys():
             logger.debug("Early exit on_update_status: Raft recovery in progress")
@@ -1535,7 +1551,17 @@ class PostgreSQLEventsHandler(Object):
         # stopped service seconds later. The cheap snap running-probe is used here,
         # NOT member_started (which retries over the Patroni API for up to 60s).
         if not self.workload.is_patroni_running():
-            self.patroni_manager.start_patroni()
+            if self._async_promotion_gated():
+                # The standby conversion owns this start (DPE-12082): the gate
+                # covers a stopped unit and one still owing its promotion
+                # generation. Fall through to the member_started defer below so
+                # the hook re-runs once the conversion (or the admission)
+                # progresses.
+                logger.debug(
+                    "Early exit on_peer_relation_changed: standby conversion or pending promotion owns this unit"
+                )
+            else:
+                self.patroni_manager.start_patroni()
 
         # Assert the member is up and running before marking the unit as active.
         if not self.patroni_manager.member_started:
