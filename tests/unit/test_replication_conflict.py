@@ -10,6 +10,7 @@ from ops import ActiveStatus, BlockedStatus, MaintenanceStatus
 from single_kernel_postgresql.config.literals import (
     LOGICAL_REPLICATION_OFFER_RELATION,
     LOGICAL_REPLICATION_RELATION,
+    REPLICATION_CONFLICT_KEY,
     REPLICATION_CONFLICT_STATUS,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
@@ -44,6 +45,12 @@ def test_second_relation_blocks(harness, async_name, logical_name, async_first, 
     harness.add_relation_unit(relation_id, f"remote-{second}/0")
     assert harness.charm.state.has_replication_conflict
     assert harness.charm.unit.status == BLOCKED
+    async_id = next(
+        relation.id for name in ASYNC_RELATIONS for relation in harness.charm.model.relations[name]
+    )
+    assert harness.get_relation_data(async_id, harness.charm.app.name).get(
+        REPLICATION_CONFLICT_KEY
+    ) == ("true" if leader else None)
 
     # A normal status refresh must not erase the conflict.
     harness.charm.set_unit_status(ActiveStatus("Primary"))
@@ -146,6 +153,10 @@ def test_removing_either_relation_heals_on_heartbeat(harness, conflict, remove_a
     async_id, logical_id = conflict
     harness.charm.logical_replication.retry_validations()
     assert harness.charm.unit.status == BLOCKED
+    assert (
+        harness.get_relation_data(async_id, harness.charm.app.name)[REPLICATION_CONFLICT_KEY]
+        == "true"
+    )
 
     with harness.hooks_disabled():
         harness.remove_relation(async_id if remove_async else logical_id)
@@ -166,6 +177,10 @@ def test_removing_either_relation_heals_on_heartbeat(harness, conflict, remove_a
     ):
         harness.charm.on.update_status.emit()
     reset.assert_called_once_with()
+    if not remove_async:
+        assert REPLICATION_CONFLICT_KEY not in harness.get_relation_data(
+            async_id, harness.charm.app.name
+        )
     assert isinstance(harness.charm.unit.status, ActiveStatus)
     harness.charm.set_unit_status(ActiveStatus("Primary"))
     assert harness.charm.unit.status == ActiveStatus("Primary")
@@ -200,6 +215,59 @@ def test_topology_refresh_is_guarded(harness, conflict):
         harness.charm.logical_replication._on_cluster_topology_change(Mock())
     secret.assert_not_called()
     assert harness.charm.unit.status == BLOCKED
+
+
+@pytest.mark.parametrize("async_name", ASYNC_RELATIONS)
+@pytest.mark.parametrize("force", [True, False])
+def test_remote_conflict_blocks_promotion_without_changes(harness, async_name, force):
+    with harness.hooks_disabled():
+        harness.set_leader(True)
+        relation_id = _add_relation(harness, async_name)
+        harness.update_relation_data(
+            relation_id, f"remote-{async_name}", {REPLICATION_CONFLICT_KEY: "true"}
+        )
+        harness.update_relation_data(
+            relation_id, harness.charm.app.name, {"promoted-cluster-counter": "123"}
+        )
+    assert not harness.charm.state.has_replication_conflict
+    manager = harness.charm.async_replication_manager
+    assert manager.has_remote_replication_conflict
+    event = Mock(params={"scope": "cluster", "force": force})
+    before = dict(harness.get_relation_data(relation_id, harness.charm.app.name))
+    peer_before = dict(
+        harness.get_relation_data(harness.charm.state.peer_relation.id, harness.charm.app.name)
+    )
+    with (
+        patch.object(manager, "_handle_replication_change") as change,
+        patch.object(manager, "clear_stale_promotion") as clear,
+        patch.object(manager.patroni_manager, "promote_standby_cluster") as promote,
+    ):
+        harness.charm.postgresql_events_handler._on_promote_to_primary(event)
+    event.fail.assert_called_once_with(REPLICATION_CONFLICT_STATUS)
+    change.assert_not_called()
+    clear.assert_not_called()
+    promote.assert_not_called()
+    assert harness.get_relation_data(relation_id, harness.charm.app.name) == before
+    assert (
+        harness.get_relation_data(harness.charm.state.peer_relation.id, harness.charm.app.name)
+        == peer_before
+    )
+
+    # Once the remote cluster clears its marker the action reaches the normal checks again.
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            relation_id, f"remote-{async_name}", {REPLICATION_CONFLICT_KEY: ""}
+        )
+    assert not manager.has_remote_replication_conflict
+    event = Mock(params={"scope": "cluster", "force": force})
+    with (
+        patch.object(manager, "clear_stale_promotion"),
+        patch.object(manager, "get_primary_cluster", return_value=harness.charm.app),
+        patch.object(manager, "_handle_replication_change", return_value=False) as change,
+    ):
+        manager.promote_to_primary(event)
+    change.assert_called_once_with(event)
+    event.fail.assert_not_called()
 
 
 def test_refresh_priority_is_preserved(harness, conflict):

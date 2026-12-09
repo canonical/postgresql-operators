@@ -153,6 +153,7 @@ ALL_CLIENT_RELATIONS = [DATABASE]
 # Async replication relations
 REPLICATION_CONSUMER_RELATION = "replication"
 REPLICATION_OFFER_RELATION = "replication-offer"
+REPLICATION_CONFLICT_KEY = "replication-conflict"
 
 # Logical replication relations
 LOGICAL_REPLICATION_OFFER_RELATION = "logical-replication-offer"

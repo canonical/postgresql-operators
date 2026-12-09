@@ -53,6 +53,7 @@ from single_kernel_postgresql.config.literals import (
     ASYNC_SHARED_SECRET_ID_KEY,
     K8S_POSTGRESQL_SERVICE_NAME,
     PEER_RELATION,
+    REPLICATION_CONFLICT_KEY,
     REPLICATION_CONFLICT_STATUS,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
@@ -556,11 +557,37 @@ class AsyncReplicationManager(BaseManager):
         except RelationNotFoundError:
             return
 
+    def update_replication_conflict(self) -> None:
+        """Publish the local conflict so the other cluster can reject promotion."""
+        if not self.state.model.unit.is_leader():
+            return
+        for name in (REPLICATION_OFFER_RELATION, REPLICATION_CONSUMER_RELATION):
+            for relation in self.state.model.relations.get(name, []):
+                try:
+                    data = relation.data[self.state.model.app]
+                    if self.state.has_replication_conflict:
+                        data[REPLICATION_CONFLICT_KEY] = "true"
+                    else:
+                        data.pop(REPLICATION_CONFLICT_KEY, None)
+                except RelationNotFoundError:
+                    continue
+
+    @property
+    def has_remote_replication_conflict(self) -> bool:
+        """Whether the other async cluster has conflicting replication relations."""
+        relation = self.async_relation
+        return bool(
+            relation is not None
+            and relation.app is not None
+            and _safe_databag_get(relation.data[relation.app], REPLICATION_CONFLICT_KEY) == "true"
+        )
+
     def update_async_replication_data(self) -> None:
         """Updates the async-replication data, if the unit is the leader.
 
         This is used to update the standby units with the new primary information.
         """
+        self.update_replication_conflict()
         if self.state.has_replication_conflict:
             return
         relation = self.async_relation
@@ -686,7 +713,7 @@ class AsyncReplicationManager(BaseManager):
 
     def promote_to_primary(self, event: ActionEvent) -> None:
         """Promote this cluster to the primary cluster."""
-        if self.state.has_replication_conflict:
+        if self.state.has_replication_conflict or self.has_remote_replication_conflict:
             self.set_unit_status(BlockedStatus(REPLICATION_CONFLICT_STATUS))
             event.fail(REPLICATION_CONFLICT_STATUS)
             return

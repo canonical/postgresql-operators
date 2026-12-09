@@ -144,6 +144,7 @@ class PostgreSQLAsyncReplication(Object):
 
     def _replication_allowed(self) -> bool:
         """Block unsupported physical/logical replication combinations."""
+        self.manager.update_replication_conflict()
         if self.state.has_replication_conflict:
             self.charm.set_unit_status(BlockedStatus(REPLICATION_CONFLICT_STATUS))
             return False
