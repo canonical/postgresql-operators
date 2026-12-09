@@ -894,6 +894,17 @@ class AsyncReplicationManager(BaseManager):
             event.defer()
             return False
 
+        # Disable failover before any Patroni process exits: the leader's unpaused
+        # shutdown deletes the leader key and hands the cluster to a Sync Standby,
+        # which then auto-promotes and archives an orphaned timeline mid-teardown.
+        if not self.patroni_manager.pause_patroni():
+            logger.debug("Deferring on_async_relation_changed: patroni pause did not land.")
+            event.defer()
+            return False
+        # A paused Patroni exits without stopping PostgreSQL; stop it directly with a
+        # fast shutdown so the teardown can't hang on open client sessions.
+        cast("VMWorkload", self.workload).stop_postgresql()
+
         try:
             for attempt in Retrying(stop=stop_after_attempt(5), wait=wait_fixed(3)):
                 with attempt:

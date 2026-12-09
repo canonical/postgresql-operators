@@ -12,6 +12,7 @@ import glob
 import logging
 import os
 import re
+import time
 from contextlib import suppress
 from functools import cached_property
 from typing import Any, Literal, TypedDict
@@ -73,6 +74,9 @@ from single_kernel_postgresql.utils import (
 from single_kernel_postgresql.workload.base import BaseWorkload
 
 ORIGINAL_PATRONI_ON_FAILURE_CONDITION = "always"  # the Patroni default on-failure action
+# How long to wait for a requested pause to show up in the Patroni config before
+# giving up and proceeding anyway: the teardown must never wedge on it.
+PAUSE_VISIBILITY_TIMEOUT = 5
 
 logger = logging.getLogger(__name__)
 
@@ -596,6 +600,58 @@ class PatroniManager(BaseManager):
             error_message = "Failed to read last postgresql log file"
             logger.exception(error_message, exc_info=e)
             return ""
+
+    def pause_patroni(self) -> bool:
+        """Pause Patroni to disable automatic failover cluster-wide, best-effort.
+
+        A Patroni leader that exits unpaused deletes the leader key and hands the
+        cluster to a Sync Standby, which then auto-promotes and archives an orphaned
+        timeline — exactly what must not happen while a planned teardown stops every
+        unit asynchronously. Pausing before the snap service stops preserves the
+        leader key and blocks the failover race on every member.
+
+        Returns:
+            True when the teardown may proceed (the pause is visible, or the API is
+            unreachable and there is nothing more to try); False when the pause did
+            not land and the caller should retry before stopping anything.
+        """
+        try:
+            logger.debug("Pausing Patroni...")
+            response = requests.patch(
+                f"{self.state.patroni_url}/config",
+                verify=self.verify,
+                json={"pause": True},
+                auth=self._patroni_auth,
+                timeout=API_REQUEST_TIMEOUT,
+            )
+            if response.status_code != 200:
+                logger.warning("Failed to pause Patroni: received %s", response.status_code)
+                return False
+            # The PATCH commits to the DCS and wakes the local HA loop; the pause only
+            # guards this unit's own shutdown once that loop has cycled. Confirm it is
+            # visible before stopping anything, but never wedge the teardown on it.
+            deadline = time.monotonic() + PAUSE_VISIBILITY_TIMEOUT
+            while time.monotonic() < deadline:
+                config = requests.get(
+                    f"{self.state.patroni_url}/config",
+                    verify=self.verify,
+                    auth=self._patroni_auth,
+                    timeout=API_REQUEST_TIMEOUT,
+                )
+                if config.status_code == 200 and config.json().get("pause") is True:
+                    return True
+                time.sleep(1)
+            logger.warning(
+                "Patroni pause not visible after %s seconds; proceeding",
+                PAUSE_VISIBILITY_TIMEOUT,
+            )
+            return True
+        except (requests.exceptions.RequestException, OSError) as e:
+            # Anything that stops us from talking to the API — an unreachable API
+            # means Patroni itself is likely already down; an invalid CA bundle can
+            # happen mid TLS-enablement — degrades to best-effort.
+            logger.warning("Could not reach the Patroni API to pause: %s", e)
+            return True
 
     def stop_patroni(self) -> bool:
         """Stop Patroni service using systemd.
