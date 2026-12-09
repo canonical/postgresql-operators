@@ -371,7 +371,7 @@ def test_generate_backup_list_output_includes_header_and_row(harness, backup_man
     assert "full backup" in output
 
 
-def test_generate_backup_list_output_truncates_oversized_lists(harness, backup_manager):
+def test_generate_backup_list_output_truncates_oversized_lists(harness, backup_manager, substrate):
     _mock_run_cmd(
         backup_manager,
         stdout=json.dumps([
@@ -398,9 +398,20 @@ def test_generate_backup_list_output_truncates_oversized_lists(harness, backup_m
     )
     output = backup_manager.generate_backup_list_output()
     assert len(output.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
-    assert "older backups omitted" in output
+    lines = output.split("\n")
+    assert "older backups omitted" in lines[5]
+    assert "|" not in lines[5]
+    assert lines[-1].split()[0] == "2024-01-01T10:33:19Z"
     assert "20240101-103319F" in output  # the newest backup is kept
     assert "20240101-100000F" not in output  # the oldest backup is omitted
+    if substrate == "vm":
+        assert (
+            "Run 'sudo charmed-postgresql.pgbackrest "
+            "--config=/var/snap/charmed-postgresql/current/etc/pgbackrest/pgbackrest.conf "
+            "info' on a unit for the full list."
+        ) in lines[5]
+    else:
+        assert "Run 'pgbackrest info' in the 'postgresql' container for the full list." in lines[5]
 
 
 # -- S3 initialization flow -----------------------------------------------------------

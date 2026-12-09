@@ -150,9 +150,45 @@ def test_truncate_backup_list_output_keeps_header_and_newest_rows():
     truncated_lines = truncated.split("\n")
     assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
     assert truncated_lines[:5] == ["bucket", "path", "", "columns", "-----"]
-    assert truncated_lines[-2] == rows[-1]  # the newest row is kept, right before the notice
+    assert f"{len(rows) - len(truncated_lines) + 6} older backups omitted" in truncated_lines[5]
+    assert "|" not in truncated_lines[5]
+    assert truncated_lines[-1] == rows[-1]
     assert rows[0] not in truncated
-    assert f"{len(rows) - len(truncated_lines) + 6} older backups omitted" in truncated_lines[-1]
+
+
+def test_truncate_backup_list_output_embeds_long_custom_hint_within_budget():
+    rows = [f"row-{index:05d}" + "y" * 100 for index in range(4000)]
+    oversized = "\n".join(["bucket", "path", "", "columns", "-----", *rows])
+    custom_hint = "Run '" + "x" * 600 + "' for the full list."
+    truncated = truncate_backup_list_output(oversized, max_bytes=2000, full_list_hint=custom_hint)
+    truncated_lines = truncated.split("\n")
+    assert len(truncated.encode("utf-8")) <= 2000
+    assert custom_hint in truncated_lines[5]
+    assert "|" not in truncated_lines[5]
+    assert truncated_lines[-1] == rows[-1]
+
+
+def test_truncate_backup_list_output_preserves_non_five_line_header():
+    header = ["bucket", "path-line-1", "path-line-2", "extra", "", "columns", "-----"]
+    rows = [f"row-{index:05d}" + "y" * 100 for index in range(4000)]
+    oversized = "\n".join([*header, *rows])
+    truncated = truncate_backup_list_output(oversized)
+    truncated_lines = truncated.split("\n")
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+    assert truncated_lines[:7] == header
+    assert "older backups omitted" in truncated_lines[7]
+    assert truncated_lines[-1] == rows[-1]
+
+
+def test_truncate_backup_list_output_handles_missing_divider():
+    rows = [f"row-{index:05d}" + "y" * 100 for index in range(4000)]
+    oversized = "\n".join(rows)
+    truncated = truncate_backup_list_output(oversized)
+    truncated_lines = truncated.split("\n")
+    assert len(truncated.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+    assert "older backups omitted" in truncated_lines[0]
+    assert truncated_lines[-1] == rows[-1]
+    assert rows[0] not in truncated
 
 
 def test_truncate_backup_list_output_counts_utf8_bytes():

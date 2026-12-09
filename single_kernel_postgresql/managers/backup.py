@@ -38,6 +38,7 @@ from single_kernel_postgresql.config.literals import (
     BACKUP_ID_FORMAT,
     BACKUP_TYPE_OVERRIDES,
     BACKUP_USER,
+    CONTAINER_NAME,
     K8S_ROTATE_LOGS_SERVICE_NAME,
     PGBACKREST_ARCHIVE_TIMEOUT_ERROR_CODE,
     PGBACKREST_LOG_LEVEL_STDERR,
@@ -1062,6 +1063,17 @@ Stderr:
 
     # -- Backup listing -------------------------------------------------------------
 
+    def _full_backup_list_hint(self) -> str:
+        """Return the substrate-specific hint for viewing the untruncated backup list."""
+        config = self.workload.backup_config
+        if self.state.substrate == Substrates.VM:
+            command = f"sudo {config.executable} --config={config.configuration_file} info"
+            return f"Run '{command}' on a unit for the full list."
+        return (
+            f"Run '{config.executable} info' in the '{CONTAINER_NAME}' container "
+            "for the full list."
+        )
+
     def generate_backup_list_output(self) -> str:
         """Generates a list of backups in a formatted table.
 
@@ -1125,7 +1137,10 @@ Stderr:
         backup_list.sort(key=lambda x: x[0])
 
         s3_parameters, _ = self.state.s3_connection_info.retrieve_s3_parameters()
-        return truncate_backup_list_output(format_backup_list(backup_list, s3_parameters))
+        return truncate_backup_list_output(
+            format_backup_list(backup_list, s3_parameters),
+            full_list_hint=self._full_backup_list_hint(),
+        )
 
     def get_backups(self, show_failed: bool, parse=True) -> dict[str, tuple[str, str]]:
         """Retrieve the list of backups.

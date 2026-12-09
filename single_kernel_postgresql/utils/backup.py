@@ -191,36 +191,44 @@ def format_backup_list(backup_list, s3_parameters: dict) -> str:
 
 
 def truncate_backup_list_output(
-    formatted_list: str, max_bytes: int = MAX_ACTION_RESULT_BYTES
+    formatted_list: str,
+    max_bytes: int = MAX_ACTION_RESULT_BYTES,
+    full_list_hint: str = "Run 'pgbackrest info' for the full list.",
 ) -> str:
     """Cap the backup list output so it fits into a single `action-set` argument.
 
     Backups are kept as long as the retention window (`delete-older-than-days` is effectively
     unbounded by default), so the rendered table can grow past the kernel's per-argument limit and
     fail the action with "[Errno 7] Argument list too long". Keep the header and the newest rows,
-    and state how many older rows were omitted.
+    and insert a notice right after the table divider stating how many older rows were omitted.
     """
     if len(formatted_list.encode("utf-8")) <= max_bytes:
         return formatted_list
     lines = formatted_list.split("\n")
-    header_lines, rows = lines[:5], lines[5:]
-    notice_reserve = 512  # bytes kept aside for the truncation notice
-    used = sum(len(line.encode("utf-8")) + 1 for line in header_lines)
-    kept = []
-    omitted = len(rows)
+    divider = next((i for i, line in enumerate(lines) if line and not line.strip("-")), -1)
+    header_lines, rows = lines[: divider + 1], lines[divider + 1 :]
+    total_rows = len(rows)
+    notice_budget = len(
+        (
+            f"... {total_rows} older backups omitted to fit the action result size limit; "
+            f"showing the {total_rows} most recent. {full_list_hint}"
+        ).encode()
+    )
+    used = sum(len(line.encode("utf-8")) + 1 for line in header_lines) + notice_budget
+    kept: list[str] = []
     for row in reversed(rows):
         cost = len(row.encode("utf-8")) + 1
-        if used + cost + notice_reserve > max_bytes:
+        if used + cost > max_bytes:
             break
         kept.append(row)
         used += cost
-        omitted -= 1
     kept.reverse()
+    omitted = total_rows - len(kept)
     notice = (
         f"... {omitted} older backups omitted to fit the action result size limit; showing the "
-        f"{len(kept)} most recent. Run 'pgbackrest info' on a unit for the full list."
+        f"{len(kept)} most recent. {full_list_hint}"
     )
-    return "\n".join(header_lines + kept + [notice])
+    return "\n".join([*header_lines, notice, *kept])
 
 
 def generate_fake_backup_id(backup_type: str, backup_labels: Iterable[str]) -> str:
