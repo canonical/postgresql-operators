@@ -347,6 +347,37 @@ def test_relation_joined_publishes_the_unit_address_and_counter(substrate, harne
     assert _unit_peer_data(harness)["unit-promoted-cluster-counter"] == "4"
 
 
+def test_relation_joined_does_not_preseed_counter_when_unit_stopped(substrate, harness, async_rel):
+    """relation-joined must not pre-seed the counter while the unit is stopped.
+
+    On CMR scale-up of an existing standby cluster, relation-changed can run
+    after _on_start created paths.data and before relation-joined, entering
+    _stop_database() which marks the unit stopped while the standby start is
+    in flight. Pre-seeding unit-promoted-cluster-counter here would make every
+    later relation-changed hook exit via _handle_late_joiner() before
+    _handle_database_start() can clear the orphaned stop marker (DPE-12082).
+    """
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.unit.name, {"stopped": "True"}
+        )
+    relation = harness.model.get_relation(REPLICATION_OFFER_RELATION)
+    with patch.object(
+        AsyncReplicationManager, "unit_ip", new_callable=PropertyMock, return_value=UNIT_IP
+    ):
+        _set_primary_cluster(harness, async_rel, "4")
+        # the VM charm observes relation_joined, the K8s charm relation_created
+        join_event = "relation_joined" if substrate == "vm" else "relation_created"
+        getattr(harness.charm.on[REPLICATION_OFFER_RELATION], join_event).emit(
+            relation, app=relation.app
+        )
+
+    assert harness.get_relation_data(async_rel, harness.charm.unit.name) == {
+        "unit-address": UNIT_IP
+    }
+    assert "unit-promoted-cluster-counter" not in _unit_peer_data(harness)
+
+
 def test_relation_joined_survives_a_torn_relation(substrate, harness, async_rel):
     """A torn relation cached on the handler must not crash the joined hook."""
     stale = harness.model.get_relation(REPLICATION_OFFER_RELATION)
