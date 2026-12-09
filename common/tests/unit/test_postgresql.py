@@ -386,6 +386,7 @@ def test_validate_group_map(harness):
 
 def test_set_up_database_with_temp_tablespace_and_missing_owner_role(harness, substrate):
     with (
+        patch("single_kernel_postgresql.utils.postgresql.PostgreSQL.set_up_login_trigger"),
         patch(
             "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
         ) as _connect_to_database,
@@ -461,6 +462,7 @@ def test_set_up_database_with_temp_tablespace_and_missing_owner_role(harness, su
 
 def test_set_up_database_owner_mismatch_triggers_rename_and_fix(harness, substrate):
     with (
+        patch("single_kernel_postgresql.utils.postgresql.PostgreSQL.set_up_login_trigger"),
         patch(
             "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
         ) as _connect_to_database,
@@ -510,6 +512,7 @@ def test_set_up_database_owner_mismatch_triggers_rename_and_fix(harness, substra
 
 def test_set_up_database_permissions_mismatch_triggers_rename_and_fix(harness, substrate):
     with (
+        patch("single_kernel_postgresql.utils.postgresql.PostgreSQL.set_up_login_trigger"),
         patch(
             "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
         ) as _connect_to_database,
@@ -558,6 +561,7 @@ def test_set_up_database_permissions_mismatch_triggers_rename_and_fix(harness, s
 def test_set_up_database_persistent_storage_no_rename(harness, substrate):
     """Test that persistent storage permissions fix doesn't rename tablespace."""
     with (
+        patch("single_kernel_postgresql.utils.postgresql.PostgreSQL.set_up_login_trigger"),
         patch(
             "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
         ) as _connect_to_database,
@@ -610,6 +614,9 @@ def test_set_up_database_persistent_storage_no_rename(harness, substrate):
 def test_set_up_database_no_temp_and_existing_owner_role(harness):
     with (
         patch(
+            "single_kernel_postgresql.utils.postgresql.PostgreSQL.set_up_login_trigger"
+        ) as set_up_login_trigger,
+        patch(
             "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
         ) as _connect_to_database,
         patch(
@@ -624,6 +631,7 @@ def test_set_up_database_no_temp_and_existing_owner_role(harness):
         harness.charm.postgresql.set_up_database()
 
         _create_user.assert_not_called()
+        set_up_login_trigger.assert_called_once_with()
 
         execute = _connect_to_database.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value.execute
         system_users = harness.charm.postgresql.system_users
@@ -635,6 +643,80 @@ def test_set_up_database_no_temp_and_existing_owner_role(harness):
                 for u in system_users
             ],
         ])
+
+
+def test_set_up_login_trigger(harness):
+    with (
+        patch.object(
+            PostgreSQL, "_get_existing_databases", return_value=["template1", "postgres", "app"]
+        ),
+        patch.object(PostgreSQL, "_connect_to_database") as connect,
+    ):
+        postgresql = harness.charm.postgresql
+        # Repeated reconciliation must reinstall the same trigger, not create duplicates.
+        postgresql.set_up_login_trigger()
+        postgresql.set_up_login_trigger()
+
+        assert (
+            connect.call_args_list
+            == [call(database=database) for database in ["template1", "postgres", "app"]] * 2
+        )
+        cursor = (
+            connect.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+        )
+        statements = [args[0].string for args, _ in cursor.execute.call_args_list]
+        assert len(statements) == 12
+        function = statements[0]
+        assert "RETURNS event_trigger LANGUAGE plpgsql SECURITY INVOKER" in function
+        assert "cur_user TEXT := session_user" in function
+        assert "b.rolname IN (db_admin_role, 'charmed_admin')" in function
+        assert "ELSIF EXISTS" in function
+        assert "b.rolname = 'charmed_databases_owner'" in function
+        assert "SET ROLE %I" in function
+        assert "EXCEPTION WHEN OTHERS" in function
+        replacement = SQL("""DROP EVENT TRIGGER IF EXISTS charmed_login;
+CREATE EVENT TRIGGER charmed_login ON login
+EXECUTE FUNCTION public.charmed_login();""").string
+        assert statements == [function, replacement] * 6
+
+
+@pytest.mark.parametrize("failure", ["list", "connect", "function", "trigger"])
+def test_set_up_login_trigger_propagates_errors(harness, failure):
+    error = psycopg2.Error("login trigger setup failed")
+    with (
+        patch.object(
+            PostgreSQL, "_get_existing_databases", return_value=["template1"]
+        ) as databases,
+        patch.object(PostgreSQL, "_connect_to_database") as connect,
+    ):
+        connection = connect.return_value.__enter__.return_value
+        cursor = connection.cursor.return_value.__enter__.return_value
+        if failure == "list":
+            databases.side_effect = error
+        elif failure == "connect":
+            connect.side_effect = error
+        elif failure == "function":
+            cursor.execute.side_effect = error
+        else:
+            cursor.execute.side_effect = [None, error]
+
+        with pytest.raises(psycopg2.Error) as raised:
+            harness.charm.postgresql.set_up_login_trigger()
+
+        assert raised.value is error
+        if failure in ["function", "trigger"]:
+            connection.close.assert_called_once_with()
+
+
+def test_set_up_database_wraps_login_trigger_error(harness):
+    with (
+        patch.object(PostgreSQL, "_connect_to_database"),
+        patch.object(PostgreSQL, "set_up_login_trigger", side_effect=psycopg2.Error),
+        patch.object(PostgreSQL, "set_up_predefined_catalog_roles_function") as catalog_roles,
+    ):
+        with pytest.raises(PostgreSQLDatabasesSetupError):
+            harness.charm.postgresql.set_up_database()
+        catalog_roles.assert_not_called()
 
 
 def test_set_up_database_raises_wrapped_error(harness):
@@ -893,6 +975,7 @@ def test_create_user():
 
 def test_set_up_database_owner_and_permissions_match_no_rename_or_fix(harness):
     with (
+        patch("single_kernel_postgresql.utils.postgresql.PostgreSQL.set_up_login_trigger"),
         patch(
             "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
         ) as _connect_to_database,
@@ -942,6 +1025,7 @@ def test_set_up_database_k8s_skips_change_owner_and_chmod(harness, substrate):
         pytest.skip("Test only applicable for K8S substrate")
 
     with (
+        patch("single_kernel_postgresql.utils.postgresql.PostgreSQL.set_up_login_trigger"),
         patch(
             "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
         ) as _connect_to_database,
