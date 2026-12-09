@@ -291,7 +291,13 @@ def test_postgresql_locales(juju: Juju, app_name: str, substrate: Substrates) ->
         ).stdout
         locales = raw_locales.splitlines()
         locales.append("C")
-        expected_locales = get_args(SNAP_LOCALES)
+        expected_locales = (
+            *get_args(SNAP_LOCALES),
+            "en_SE.utf8",
+            "ltg_LV.utf8",
+            "mdf_RU",
+            "scn_IT",
+        )
     else:
         raw_locales = juju.ssh(unit_name, "locale -a", container="postgresql")
         locales = raw_locales.splitlines()

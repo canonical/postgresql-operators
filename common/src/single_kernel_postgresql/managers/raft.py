@@ -132,7 +132,7 @@ class RaftManager(BaseManager):
                 with attempt:
                     health_status = self.patroni_manager.get_patroni_health()
                     if (
-                        health_status["role"] not in ["leader", "master"]
+                        health_status["role"] not in ["leader", "primary"]
                         or health_status["state"] != "running"
                     ):
                         raise RaftNotPromotedError()
