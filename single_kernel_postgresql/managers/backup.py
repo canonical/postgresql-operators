@@ -1074,7 +1074,8 @@ Stderr:
             )
             raise ListBackupsError(f"Failed to list backups with error: {extracted_error}")
 
-        backups = json.loads(result.stdout)[0]["backup"]
+        repository_info = json.loads(result.stdout)[0]
+        backups = repository_info["backup"]
         for backup in backups:
             backup_id, backup_type = parse_backup_id(backup["label"])
             backup_action = f"{backup_type} backup"
@@ -1108,7 +1109,7 @@ Stderr:
                 backup_path,
             ))
 
-        for timeline, (_, timeline_id) in self.get_timelines().items():
+        for timeline, (_, timeline_id) in self.get_timelines(repository_info).items():
             backup_list.append((
                 timeline,
                 "restore",
@@ -1163,17 +1164,42 @@ Stderr:
             if show_failed or not backup["error"]
         })
 
-    def get_timelines(self) -> dict[str, tuple[str, str]]:
+    def get_timelines(self, stanza: dict | None = None) -> dict[str, tuple[str, str]]:
         """Lists the timelines from the pgBackRest stanza.
+
+        Args:
+            stanza: a stanza entry as reported by ``pgbackrest info --output=json``.
+                Callers that already hold the info result pass it here to avoid a
+                redundant pgBackRest invocation.
 
         Returns:
             a dict of timelines: id => (stanza, timeline) or an empty dict if there is no timelines in the S3 bucket.
         """
+        if stanza is None:
+            info_result = self._execute_pgbackrest(["info", "--output=json"], timeout=30)
+            if self.state.substrate == Substrates.VM and info_result.return_code != 0:
+                extracted_error = extract_error_message(
+                    info_result.stderr, str(self.workload.backup_config.logs_path)
+                )
+                raise ListBackupsError(f"Failed to list backups with error: {extracted_error}")
+            stanza = (
+                next(iter(json.loads(info_result.stdout)), None) if info_result.stdout else None
+            )
+        archives = (stanza or {}).get("archive") or []
+        if not archives:
+            return dict[str, tuple[str, str]]()
+
+        # The current database's archive directory is reported as the "id" of the
+        # last archive entry: the info JSON history arrays are ordered
+        # oldest-to-newest. Timeline history files are direct children of that
+        # directory, so listing it without --recurse yields them in one directory
+        # listing instead of walking every WAL segment of every timeline in the
+        # repository (DPE-12089).
+        archive_id = archives[-1]["id"]
         result = self._execute_pgbackrest(
             [
                 "repo-ls",
-                "archive",
-                "--recurse",
+                f"archive/{self.stanza_name}/{archive_id}",
                 "--filter",
                 "\\.history$",
                 "--output=json",
@@ -1190,15 +1216,12 @@ Stderr:
         timelines = dict[str, tuple[str, str]]()
         if repository:
             for timeline, timeline_object in repository:
-                if not timeline.endswith("backup.history"):
-                    # 0 is the stanza -1 is the timeline file
-                    path = timeline.split("/")
-                    timelines[
-                        datetime.strftime(
-                            datetime.fromtimestamp(timeline_object["time"], UTC),
-                            BACKUP_ID_FORMAT,
-                        )
-                    ] = (path[0], path[-1].split(".")[0].lstrip("0"))
+                timelines[
+                    datetime.strftime(
+                        datetime.fromtimestamp(timeline_object["time"], UTC),
+                        BACKUP_ID_FORMAT,
+                    )
+                ] = (self.stanza_name, timeline.split(".")[0].lstrip("0"))
         return timelines
 
     def get_nearest_timeline(self, timestamp: str) -> tuple[str, str] | None:

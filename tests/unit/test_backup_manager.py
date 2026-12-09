@@ -14,6 +14,7 @@ bracketing, and the S3 initialization flow — no tautological asserts.
 
 import json
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock, PropertyMock, patch
 
@@ -22,7 +23,11 @@ from data_platform_helpers.advanced_statuses import StatusObject
 from ops import BlockedStatus
 from ops.pebble import ExecError
 from single_kernel_postgresql.config.exceptions import ListBackupsError
-from single_kernel_postgresql.config.literals import PEER_RELATION, S3_RELATION_NAME
+from single_kernel_postgresql.config.literals import (
+    BACKUP_ID_FORMAT,
+    PEER_RELATION,
+    S3_RELATION_NAME,
+)
 from single_kernel_postgresql.config.statuses import GeneralStatuses
 from single_kernel_postgresql.managers.backup import (
     PGBACKREST_CHECK_TIMEOUT,
@@ -158,6 +163,79 @@ def test_execute_pgbackrest_server_ping_runs_without_config(backup_manager, subs
     backup_manager._execute_pgbackrest(["server-ping", "1.2.3.4"], with_config=False)
     command = backup_manager.workload.run_cmd.call_args.args[0]
     assert "--config" not in command
+
+
+# -- get_timelines ----------------------------------------------------------------
+
+
+def _info_result(backup_manager: BackupManager) -> str:
+    """A pgbackrest info payload whose stanza reports the 16-1 archive directory."""
+    return json.dumps([
+        {
+            "name": backup_manager.stanza_name,
+            "db": [{"id": 1, "system-id": 6569239123849665679, "version": "16", "repo-key": 1}],
+            "archive": [
+                {"id": "16-1", "database": {"id": 1, "repo-key": 1}, "min": None, "max": None}
+            ],
+        }
+    ])
+
+
+def test_get_timelines_lists_only_the_current_archive_id_directory(backup_manager):
+    """Timelines come from a non-recursive listing of archive/{stanza}/{archive-id} (DPE-12089)."""
+    backup_manager.workload.run_cmd.side_effect = [
+        CommandResult(0, _info_result(backup_manager), ""),
+        CommandResult(
+            0,
+            json.dumps({"00000002.history": {"type": "file", "size": 51, "time": 1709164800}}),
+            "",
+        ),
+    ]
+
+    timelines = backup_manager.get_timelines()
+
+    repo_ls_call = backup_manager.workload.run_cmd.call_args_list[1]
+    repo_ls_cmd = repo_ls_call.args[0]
+    assert f"archive/{backup_manager.stanza_name}/16-1" in repo_ls_cmd
+    assert "--recurse" not in repo_ls_cmd
+    assert "--filter" in repo_ls_cmd and "\\.history$" in repo_ls_cmd
+    assert "--output=json" in repo_ls_cmd
+    assert repo_ls_call.kwargs == {"timeout": 30}
+    assert timelines == {
+        datetime.strftime(datetime.fromtimestamp(1709164800, UTC), BACKUP_ID_FORMAT): (
+            backup_manager.stanza_name,
+            "2",
+        )
+    }
+
+
+def test_get_timelines_skips_the_info_call_when_stanza_is_passed(backup_manager):
+    """A caller holding the info result must not pay a second info invocation."""
+    backup_manager.workload.run_cmd.return_value = CommandResult(
+        0, json.dumps({"00000001.history": {"type": "file", "size": 51, "time": 1709164800}}), ""
+    )
+
+    timelines = backup_manager.get_timelines({"archive": [{"id": "16-1", "database": {"id": 1}}]})
+
+    assert backup_manager.workload.run_cmd.call_count == 1
+    command = backup_manager.workload.run_cmd.call_args.args[0]
+    assert f"archive/{backup_manager.stanza_name}/16-1" in command
+    assert timelines == {
+        datetime.strftime(datetime.fromtimestamp(1709164800, UTC), BACKUP_ID_FORMAT): (
+            backup_manager.stanza_name,
+            "1",
+        )
+    }
+
+
+def test_get_timelines_returns_empty_without_archive_info(backup_manager):
+    """No archive entry in the info result means no timelines and no repo-ls call."""
+    backup_manager.workload.run_cmd.return_value = CommandResult(
+        0, json.dumps([{"name": backup_manager.stanza_name, "db": [], "archive": []}]), ""
+    )
+
+    assert backup_manager.get_timelines() == {}
+    assert backup_manager.workload.run_cmd.call_count == 1
 
 
 # -- stanza lifecycle -------------------------------------------------------------
