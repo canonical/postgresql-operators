@@ -255,16 +255,19 @@ class PostgreSQLAsyncReplication(Object):
 
     def _on_async_relation_joined(self, event) -> None:
         """Publish this unit address in the relation data."""
+        # Ops can replay a deferred join during relation-broken, after the relation is gone.
+        if not event.relation.active:
+            return
+        relation = self.manager.async_relation
+        if relation is None:
+            return
         if not self._replication_allowed():
             event.defer()
             return
-        # A cached relation can be torn down between events; a write to it must
-        # defer to the next hook instead of crashing (same guard as the manager).
+        # A relation can disappear between the active check and the databag write.
         try:
             # store unit address in relation data
-            self.manager.async_relation.data[self.state.model.unit].update(  # type: ignore
-                {"unit-address": self.manager.unit_ip}
-            )
+            relation.data[self.state.model.unit].update({"unit-address": self.manager.unit_ip})
 
             # Set the counter for new units.
             highest_promoted_cluster_counter = (
@@ -334,6 +337,8 @@ class PostgreSQLAsyncReplication(Object):
 
     def _on_async_relation_changed(self, event: RelationChangedEvent) -> None:
         """Update the Patroni configuration if one of the clusters was already promoted."""
+        if not event.relation.active:
+            return
         if not self._replication_allowed():
             event.defer()
             return

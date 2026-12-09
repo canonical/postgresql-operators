@@ -349,6 +349,91 @@ def test_remote_conflict_blocks_all_units_until_cleared(harness, relation_name, 
     assert harness.charm.unit.status == ActiveStatus()
 
 
+@pytest.mark.parametrize("relation_name", ASYNC_RELATIONS + LOGICAL_RELATIONS)
+@pytest.mark.parametrize("leader", [True, False])
+def test_removed_relations_discard_deferred_joins_and_changes(
+    harness, substrate, relation_name, leader
+):
+    with harness.hooks_disabled():
+        harness.set_leader(leader)
+        relation_id = _add_relation(harness, relation_name)
+        other_name = (
+            LOGICAL_REPLICATION_RELATION
+            if relation_name in ASYNC_RELATIONS
+            else REPLICATION_OFFER_RELATION
+        )
+        remaining_id = _add_relation(harness, other_name)
+    relation = harness.model.get_relation(relation_name, relation_id)
+    remote_unit = next(iter(relation.units))
+    events = harness.charm.on[relation_name]
+    join = (
+        events.relation_created
+        if substrate == "k8s" and relation_name in ASYNC_RELATIONS
+        else events.relation_joined
+    )
+    join.emit(relation, app=relation.app, unit=remote_unit)
+    events.relation_changed.emit(relation, app=relation.app, unit=remote_unit)
+    assert harness.charm.unit.status == BLOCKED
+    deferred_paths = {
+        notice[0]
+        for notice in harness.charm.framework._storage.notices()
+        if relation_name.replace("-", "_") in notice[0]
+    }
+    assert len(deferred_paths) == 2
+
+    with harness.hooks_disabled():
+        harness.remove_relation(relation_id)
+    assert not harness.model.get_relation(relation_name, relation_id).active
+    assert not harness.charm.state.has_replication_conflict
+    manager = harness.charm.async_replication_manager
+    logical = harness.charm.logical_replication_manager
+    with (
+        patch.object(manager, "_stop_database") as stop,
+        patch.object(manager, "_clear_pgdata") as clear,
+        patch.object(logical, "get_offer_secret") as secret,
+        patch.object(logical, "process_offer") as publish,
+        patch.object(logical, "reconcile_subscriptions") as subscribe,
+    ):
+        # Ops replays deferred events before dispatching relation-broken.
+        harness.charm.framework.reemit()
+    for operation in (stop, clear, secret, publish, subscribe):
+        operation.assert_not_called()
+    assert not deferred_paths.intersection(
+        notice[0] for notice in harness.charm.framework._storage.notices()
+    )
+
+    with (
+        patch.object(type(harness.charm), "primary_endpoint", PropertyMock(return_value="host")),
+        patch.object(manager.patroni_manager, "get_standby_leader", return_value=None),
+        patch.object(logical, "drop_subscriptions"),
+        patch.object(logical, "clean_up_published_resources"),
+        patch.object(logical, "retry_validations"),
+        patch.object(
+            harness.charm,
+            "set_default_unit_status",
+            side_effect=lambda: harness.charm.set_unit_status(ActiveStatus()),
+        ),
+    ):
+        events.relation_broken.emit(relation, app=relation.app)
+        harness.charm.logical_replication.retry_validations()
+    assert harness.charm.unit.status == ActiveStatus()
+    assert REPLICATION_CONFLICT_KEY not in harness.get_relation_data(
+        remaining_id, harness.charm.app.name
+    )
+
+
+def test_async_join_skips_an_unusable_relation(harness, conflict):
+    manager = harness.charm.async_replication_manager
+    event = Mock()
+    with (
+        patch.object(type(manager), "async_relation", PropertyMock(return_value=None)),
+        patch.object(type(manager), "unit_ip", PropertyMock()) as address,
+    ):
+        harness.charm.async_replication._on_async_relation_joined(event)
+    address.assert_not_called()
+    event.defer.assert_not_called()
+
+
 def test_local_conflict_message_takes_priority(harness, conflict):
     async_id, logical_id = conflict
     with harness.hooks_disabled():

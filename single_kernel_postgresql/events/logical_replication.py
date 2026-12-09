@@ -188,6 +188,9 @@ class PostgreSQLLogicalReplication(Object):
     # region Relations — subscription side
 
     def _on_relation_joined(self, event: RelationJoinedEvent) -> None:
+        # Deferred joins/changes can be replayed after their relation has been removed.
+        if not event.relation.active:
+            return
         if not self._replication_allowed():
             event.defer()
             return
@@ -293,6 +296,8 @@ class PostgreSQLLogicalReplication(Object):
     # endregion
 
     def _relation_changed_checks(self, event: RelationChangedEvent) -> bool:
+        if not event.relation.active:
+            return False
         if not self._replication_allowed():
             event.defer()
             return False
@@ -317,6 +322,8 @@ class PostgreSQLLogicalReplication(Object):
     # region Relations — offer side
 
     def _on_offer_relation_joined(self, event: RelationJoinedEvent) -> None:
+        if not event.relation.active:
+            return
         if not self._replication_allowed():
             event.defer()
             return
@@ -342,6 +349,8 @@ class PostgreSQLLogicalReplication(Object):
         event.relation.data[self.model.app]["secret-id"] = secret_id
 
     def _on_offer_relation_changed(self, event: RelationChangedEvent) -> None:
+        if not event.relation.active:
+            return
         if not self._replication_allowed():
             event.defer()
             return
