@@ -270,6 +270,76 @@ def test_remote_conflict_blocks_promotion_without_changes(harness, async_name, f
     event.fail.assert_not_called()
 
 
+@pytest.mark.parametrize("async_name", ASYNC_RELATIONS)
+@pytest.mark.parametrize("leader", [True, False])
+def test_remote_conflict_blocks_all_units_until_cleared(harness, async_name, leader):
+    with harness.hooks_disabled():
+        harness.set_leader(leader)
+        relation_id = _add_relation(harness, async_name)
+    manager = harness.charm.async_replication_manager
+    with (
+        patch.object(manager, "_configure_primary_cluster") as configure,
+        patch.object(manager, "_stop_database") as stop,
+        patch.object(manager, "_clear_pgdata") as clear,
+    ):
+        # Every unit receives the remote app databag, not just the Juju leader.
+        harness.update_relation_data(
+            relation_id, f"remote-{async_name}", {REPLICATION_CONFLICT_KEY: "true"}
+        )
+    for operation in (configure, stop, clear):
+        operation.assert_not_called()
+    assert not harness.charm.state.has_replication_conflict
+    assert harness.charm.state.is_replication_blocked
+    assert harness.charm.unit.status == BLOCKED
+
+    # Neither healthy status writes nor a heartbeat may erase the remote block.
+    harness.charm.set_unit_status(ActiveStatus("Standby"))
+    assert harness.charm.unit.status == BLOCKED
+    with (
+        patch.object(harness.charm.logical_replication_manager, "retry_validations") as retry,
+        patch.object(
+            harness.charm.postgresql_events_handler,
+            "_can_run_on_update_status",
+            return_value=False,
+        ),
+        patch.object(harness.charm.postgresql_events_handler, "_on_update_status_k8s"),
+    ):
+        harness.charm.on.update_status.emit()
+    retry.assert_not_called()
+    assert harness.charm.unit.status == BLOCKED
+    statuses = harness.charm.logical_replication_manager.get_statuses("unit")
+    assert [(status.status, status.message) for status in statuses] == [
+        ("blocked", REPLICATION_CONFLICT_STATUS)
+    ]
+    # Do not echo the remote marker, or both clusters would stay blocked forever.
+    assert REPLICATION_CONFLICT_KEY not in harness.get_relation_data(
+        relation_id, harness.charm.app.name
+    )
+
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            relation_id, f"remote-{async_name}", {REPLICATION_CONFLICT_KEY: ""}
+        )
+    with (
+        patch.object(
+            harness.charm,
+            "set_default_unit_status",
+            side_effect=lambda: harness.charm.set_unit_status(ActiveStatus()),
+        ) as reset,
+        patch.object(harness.charm.logical_replication_manager, "retry_validations"),
+        patch.object(
+            harness.charm.postgresql_events_handler,
+            "_can_run_on_update_status",
+            return_value=False,
+        ),
+        patch.object(harness.charm.postgresql_events_handler, "_on_update_status_k8s"),
+    ):
+        harness.charm.on.update_status.emit()
+    reset.assert_called_once_with()
+    assert not harness.charm.state.is_replication_blocked
+    assert harness.charm.unit.status == ActiveStatus()
+
+
 def test_refresh_priority_is_preserved(harness, conflict):
     refresh = Mock(unit_status_higher_priority=MaintenanceStatus("Refreshing"))
     harness.charm.unit.status = MaintenanceStatus("Refreshing")

@@ -348,7 +348,7 @@ class PostgreSQLVMCharm(AbstractPostgreSQLCharm):
 
         if refresh is not None and refresh.unit_status_higher_priority:
             return
-        if isinstance(status, ActiveStatus) and self.state.has_replication_conflict:
+        if isinstance(status, ActiveStatus) and self.state.is_replication_blocked:
             status = BlockedStatus(REPLICATION_CONFLICT_STATUS)
         if (
             isinstance(status, ActiveStatus)

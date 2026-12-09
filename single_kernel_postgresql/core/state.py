@@ -31,6 +31,7 @@ from single_kernel_postgresql.config.literals import (
     LOGICAL_REPLICATION_OFFER_RELATION,
     LOGICAL_REPLICATION_RELATION,
     PEER_RELATION,
+    REPLICATION_CONFLICT_KEY,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
     S3_RELATION_NAME,
@@ -116,6 +117,26 @@ class CharmState(Object):
             self.model.relations.get(name)
             for name in (LOGICAL_REPLICATION_RELATION, LOGICAL_REPLICATION_OFFER_RELATION)
         )
+
+    @property
+    def has_remote_replication_conflict(self) -> bool:
+        """Whether another async cluster reports conflicting replication relations."""
+        for name in (REPLICATION_CONSUMER_RELATION, REPLICATION_OFFER_RELATION):
+            for relation in self.model.relations.get(name, []):
+                try:
+                    if (
+                        relation.app is not None
+                        and relation.data[relation.app].get(REPLICATION_CONFLICT_KEY) == "true"
+                    ):
+                        return True
+                except (ModelError, RelationNotFoundError):
+                    continue
+        return False
+
+    @property
+    def is_replication_blocked(self) -> bool:
+        """Whether a local or remote conflict blocks replication for this unit."""
+        return self.has_replication_conflict or self.has_remote_replication_conflict
 
     # -- Core State Components
 

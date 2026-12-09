@@ -139,7 +139,7 @@ class LogicalReplicationManager(BaseManager):
         """
         if scope != "unit":
             return super().get_statuses(scope, recompute)
-        if self.state.has_replication_conflict:
+        if self.state.is_replication_blocked:
             return [StatusObject(status="blocked", message=REPLICATION_CONFLICT_STATUS)]
         if self.state.application.data.get(VALIDATION_KEY) == "error":
             return [

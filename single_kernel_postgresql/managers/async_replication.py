@@ -575,12 +575,7 @@ class AsyncReplicationManager(BaseManager):
     @property
     def has_remote_replication_conflict(self) -> bool:
         """Whether the other async cluster has conflicting replication relations."""
-        relation = self.async_relation
-        return bool(
-            relation is not None
-            and relation.app is not None
-            and _safe_databag_get(relation.data[relation.app], REPLICATION_CONFLICT_KEY) == "true"
-        )
+        return self.state.has_remote_replication_conflict
 
     def update_async_replication_data(self) -> None:
         """Updates the async-replication data, if the unit is the leader.
@@ -588,7 +583,7 @@ class AsyncReplicationManager(BaseManager):
         This is used to update the standby units with the new primary information.
         """
         self.update_replication_conflict()
-        if self.state.has_replication_conflict:
+        if self.state.is_replication_blocked:
             return
         relation = self.async_relation
         if relation is None:
@@ -713,7 +708,7 @@ class AsyncReplicationManager(BaseManager):
 
     def promote_to_primary(self, event: ActionEvent) -> None:
         """Promote this cluster to the primary cluster."""
-        if self.state.has_replication_conflict or self.has_remote_replication_conflict:
+        if self.state.is_replication_blocked:
             self.set_unit_status(BlockedStatus(REPLICATION_CONFLICT_STATUS))
             event.fail(REPLICATION_CONFLICT_STATUS)
             return
