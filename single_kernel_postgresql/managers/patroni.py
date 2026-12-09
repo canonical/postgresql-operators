@@ -606,7 +606,9 @@ class PatroniManager(BaseManager):
         try:
             logger.debug("Stopping Patroni...")
             snap_name = charm_refresh.snap_name()
-            snap.stop(snap_name, services=["patroni"])
+            # Disable: a plain stop lets snapd auto-start Patroni on reboot,
+            # before the charm gates run (DPE-12082).
+            snap.stop(snap_name, services=["patroni"], disable=True)
             self._invalidate_cluster_status_cache()
             return service_states(snap_name).get("patroni") is False
         except snap.Error as e:
@@ -765,9 +767,20 @@ class PatroniManager(BaseManager):
 
         Returns:
             Whether the service restarted successfully.
+
+        Note:
+            On VM, if Patroni is not running, restart_patroni() delegates to
+            start_patroni() (enable=True): snap restart would start a disabled
+            service without re-enabling it.
         """
         try:
             logger.debug("Restarting Patroni...")
+            if self.state.substrate == Substrates.VM and not self.workload.is_patroni_running():
+                # snap restart starts a disabled service WITHOUT re-enabling it
+                # (DPE-12082): recovering a not-running VM service must go
+                # through the enabling start path instead.
+                logger.debug("Patroni not running: delegating restart to start_patroni")
+                return self.start_patroni()
             snap.restart("charmed-postgresql", services=["patroni"])
             self._invalidate_cluster_status_cache()
             return service_states("charmed-postgresql").get("patroni", False)
