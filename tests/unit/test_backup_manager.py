@@ -215,7 +215,10 @@ def test_get_timelines_skips_the_info_call_when_stanza_is_passed(backup_manager)
         0, json.dumps({"00000001.history": {"type": "file", "size": 51, "time": 1709164800}}), ""
     )
 
-    timelines = backup_manager.get_timelines({"archive": [{"id": "16-1", "database": {"id": 1}}]})
+    timelines = backup_manager.get_timelines({
+        "name": backup_manager.stanza_name,
+        "archive": [{"id": "16-1", "database": {"id": 1}}],
+    })
 
     assert backup_manager.workload.run_cmd.call_count == 1
     command = backup_manager.workload.run_cmd.call_args.args[0]
@@ -226,6 +229,104 @@ def test_get_timelines_skips_the_info_call_when_stanza_is_passed(backup_manager)
             "1",
         )
     }
+
+
+def test_get_timelines_uses_foreign_stanza_name_from_info(backup_manager):
+    """Cross-cluster repositories must list and report the stanza name from info, not local."""
+    foreign_stanza = "other-model.other-cluster"
+    assert backup_manager.stanza_name != foreign_stanza
+    info_payload = json.dumps([
+        {
+            "name": foreign_stanza,
+            "archive": [{"id": "16-1", "database": {"id": 1}, "min": None, "max": None}],
+        }
+    ])
+    backup_manager.workload.run_cmd.side_effect = [
+        CommandResult(0, info_payload, ""),
+        CommandResult(
+            0,
+            json.dumps({"00000002.history": {"type": "file", "size": 51, "time": 1709164800}}),
+            "",
+        ),
+    ]
+
+    timelines = backup_manager.get_timelines()
+
+    repo_ls_cmd = backup_manager.workload.run_cmd.call_args_list[1].args[0]
+    assert f"archive/{foreign_stanza}/16-1" in repo_ls_cmd
+    assert f"archive/{backup_manager.stanza_name}/16-1" not in repo_ls_cmd
+    expected_ts = datetime.strftime(datetime.fromtimestamp(1709164800, UTC), BACKUP_ID_FORMAT)
+    assert timelines == {expected_ts: (foreign_stanza, "2")}
+
+
+@pytest.mark.parametrize(
+    ("stanza", "expected_pattern", "forbidden_substring"),
+    [
+        pytest.param(
+            {
+                "name": "[invalid]",
+                "archive": [],
+                "backup": [],
+                "db": [],
+                "repo": [
+                    {
+                        "cipher": "none",
+                        "key": 1,
+                        "status": {
+                            "code": 99,
+                            "message": (
+                                "[ProtocolError] HTTP request failed with 403 (Forbidden):\n"
+                                "*** Path/Query ***:\nGET /bucket"
+                            ),
+                        },
+                    }
+                ],
+                "status": {"code": 99, "message": "other"},
+            },
+            r"\[ProtocolError\] HTTP request failed with 403 \(Forbidden\):",
+            "*** Path/Query ***",
+            id="repo-level-error",
+        ),
+        pytest.param(
+            {
+                "name": "test-model.postgresql",
+                "archive": [],
+                "backup": [],
+                "db": [],
+                "repo": [
+                    {
+                        "cipher": "none",
+                        "key": 1,
+                        "status": {
+                            "code": 99,
+                            "message": "[FileMissingError] unable to load info file",
+                        },
+                    }
+                ],
+                "status": {"code": 99, "message": "other"},
+            },
+            r"\[FileMissingError\] unable to load info file",
+            None,
+            id="stanza-level-error",
+        ),
+    ],
+)
+@pytest.mark.parametrize("pass_stanza", [False, True], ids=["fetch-info", "passed-stanza"])
+def test_get_timelines_raises_on_pgbackrest_info_error(
+    backup_manager, stanza, expected_pattern, forbidden_substring, pass_stanza
+):
+    """An errored pgbackrest info stanza must raise ListBackupsError, not return empty."""
+    backup_manager.workload.run_cmd.return_value = CommandResult(0, json.dumps([stanza]), "")
+
+    with pytest.raises(ListBackupsError, match=expected_pattern) as exc_info:
+        if pass_stanza:
+            backup_manager.get_timelines(stanza)
+        else:
+            backup_manager.get_timelines()
+
+    if forbidden_substring is not None:
+        assert forbidden_substring not in str(exc_info.value)
+    assert backup_manager.workload.run_cmd.call_count == (0 if pass_stanza else 1)
 
 
 def test_get_timelines_returns_empty_without_archive_info(backup_manager):

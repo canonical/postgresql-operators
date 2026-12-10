@@ -89,6 +89,7 @@ type IsStandbyClusterFunction = Callable[[], bool]
 # Bridge: VM-only async-replication concept. When the callable is omitted (K8s),
 # the cluster is never a standby cluster.
 STANZA_CREATE_CONNECTION_TIMEOUT_ERROR_CODE = 49
+PGBACKREST_INFO_OTHER_ERROR_CODE = 99
 
 # Bounded pgBackRest exec timeouts: healthy stanza-create/check run in seconds
 # (2-4 s observed); these caps keep a hung-peer attempt well inside a hook
@@ -115,6 +116,27 @@ def calculate_backup_process_max(cpu_cores: int, is_primary: bool) -> int:
     ``min(8, max(1, cores // 2))``.
     """
     return min(8, max(1, cpu_cores // (4 if is_primary else 2)))
+
+
+def _raise_if_stanza_info_errored(stanza: dict) -> None:
+    """Raise ListBackupsError when a pgbackrest info stanza reports a repository error."""
+    status = stanza.get("status") or {}
+    if (
+        stanza.get("name") != "[invalid]"
+        and status.get("code") != PGBACKREST_INFO_OTHER_ERROR_CODE
+    ):
+        return
+
+    detail = status.get("message") or "invalid stanza"
+    for repo in stanza.get("repo") or ():
+        repo_status = repo.get("status") or {}
+        if repo_status.get("code") != PGBACKREST_INFO_OTHER_ERROR_CODE:
+            continue
+        if message := repo_status.get("message"):
+            detail = message
+            break
+
+    raise ListBackupsError(f"Failed to list repository with error: {detail.splitlines()[0]}")
 
 
 class BackupManager(BaseManager):
@@ -1185,21 +1207,25 @@ Stderr:
             stanza = (
                 next(iter(json.loads(info_result.stdout)), None) if info_result.stdout else None
             )
-        archives = (stanza or {}).get("archive") or []
-        if not archives:
-            return dict[str, tuple[str, str]]()
+        if stanza is None:
+            return {}
+        _raise_if_stanza_info_errored(stanza)
 
-        # The current database's archive directory is reported as the "id" of the
-        # last archive entry: the info JSON history arrays are ordered
-        # oldest-to-newest. Timeline history files are direct children of that
-        # directory, so listing it without --recurse yields them in one directory
-        # listing instead of walking every WAL segment of every timeline in the
-        # repository (DPE-12089).
+        archives = stanza.get("archive") or []
+        if not archives:
+            return {}
+
+        # List only the current archive-id directory (the last entry in the
+        # oldest-to-newest info history array) without --recurse so we fetch
+        # timeline .history files in one call instead of walking every WAL
+        # segment (DPE-12089). Use stanza["name"] rather than self.stanza_name
+        # so foreign-cluster repositories list and report their own stanza.
+        stanza_name = stanza["name"]
         archive_id = archives[-1]["id"]
         result = self._execute_pgbackrest(
             [
                 "repo-ls",
-                f"archive/{self.stanza_name}/{archive_id}",
+                f"archive/{stanza_name}/{archive_id}",
                 "--filter",
                 "\\.history$",
                 "--output=json",
@@ -1212,17 +1238,14 @@ Stderr:
             )
             raise ListBackupsError(f"Failed to list repository with error: {extracted_error}")
 
-        repository = json.loads(result.stdout).items() if result.stdout else None
-        timelines = dict[str, tuple[str, str]]()
-        if repository:
-            for timeline, timeline_object in repository:
-                timelines[
-                    datetime.strftime(
-                        datetime.fromtimestamp(timeline_object["time"], UTC),
-                        BACKUP_ID_FORMAT,
-                    )
-                ] = (self.stanza_name, timeline.split(".")[0].lstrip("0"))
-        return timelines
+        repository = json.loads(result.stdout) if result.stdout else {}
+        return {
+            datetime.strftime(
+                datetime.fromtimestamp(timeline_object["time"], UTC),
+                BACKUP_ID_FORMAT,
+            ): (stanza_name, timeline.split(".")[0].lstrip("0"))
+            for timeline, timeline_object in repository.items()
+        }
 
     def get_nearest_timeline(self, timestamp: str) -> tuple[str, str] | None:
         """Finds the nearest timeline or backup prior to the specified timeline.
