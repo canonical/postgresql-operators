@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, Mock, PropertyMock, patch
 import pytest
 from ops import ActiveStatus, BlockedStatus, MaintenanceStatus, ModelError, WaitingStatus
 from ops.testing import ActionFailed
+from single_kernel_postgresql.config.enums import Substrates
 from single_kernel_postgresql.config.literals import (
     K8S_POSTGRESQL_SERVICE_NAME,
     PEER_RELATION,
@@ -76,6 +77,55 @@ def _add_consumer_relation(harness):
         harness.add_relation_unit(rel_id, f"{REMOTE_APP}/0")
     harness.update_relation_data(rel_id, f"{REMOTE_APP}/0", {"unit-address": REMOTE_UNIT_ADDRESS})
     return rel_id
+
+
+def test_standby_leader_bootstrap_restart_is_bounded(harness, async_rel, substrate):
+    """The converting K8s leader restarts Patroni to retry the bootstrap, at most three times."""
+    if substrate != Substrates.K8S:
+        pytest.skip("the standby-bootstrap retry is K8s-only")
+    _set_primary_cluster(harness, async_rel, "1")
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.unit.name, {"stopped": "True"}
+        )
+    manager = harness.charm.async_replication_manager
+    event = Mock()
+    old_ts = str(int(datetime.now(UTC).timestamp()) - 600)
+    with (
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=False
+        ),
+        patch.object(type(harness.charm.workload), "restart_service") as restart_service,
+        patch.object(type(harness.charm.workload), "exists", return_value=False),
+    ):
+        # First failure: defer only; arm the retry clock without restarting.
+        manager._handle_database_start(event)
+        restart_service.assert_not_called()
+        assert _unit_peer_data(harness).get("standby-bootstrap-restarts") is None
+        assert _unit_peer_data(harness).get("standby-bootstrap-restart-at") is not None
+
+        # After the spacing window: each retry is counted, up to the limit.
+        for expected_count in (1, 2, 3):
+            harness.update_relation_data(
+                _peer_rel_id(harness),
+                harness.charm.unit.name,
+                {
+                    "standby-bootstrap-restarts": str(expected_count - 1),
+                    "standby-bootstrap-restart-at": old_ts,
+                },
+            )
+            manager._handle_database_start(event)
+            assert restart_service.call_count == expected_count
+            assert _unit_peer_data(harness)["standby-bootstrap-restarts"] == str(expected_count)
+
+        # Bounded: the limit stops further restarts.
+        harness.update_relation_data(
+            _peer_rel_id(harness),
+            harness.charm.unit.name,
+            {"standby-bootstrap-restarts": "3", "standby-bootstrap-restart-at": old_ts},
+        )
+        manager._handle_database_start(event)
+        assert restart_service.call_count == 3
 
 
 def _set_primary_cluster(harness, rel_id, counter):
