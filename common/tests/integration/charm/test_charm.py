@@ -301,7 +301,13 @@ def test_postgresql_locales(juju: Juju, app_name: str, substrate: Substrates) ->
     else:
         raw_locales = juju.ssh(unit_name, "locale -a", container="postgresql")
         locales = raw_locales.splitlines()
-        expected_locales = get_args(K8S_LOCALES)
+        expected_locales = (
+            *get_args(K8S_LOCALES),
+            "en_SE.utf8",
+            "ltg_LV.utf8",
+            "mdf_RU",
+            "scn_IT",
+        )
     locales.sort()
 
     # Juju 2 has an extra empty element
