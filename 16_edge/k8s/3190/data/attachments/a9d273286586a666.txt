@@ -1,0 +1,87 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.high_availability.conftest:conftest.py:125 Clearing continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 clear-continuous-writes --wait 120s
+[32mINFO    [0m tests.integration.charm.high_availability.conftest:conftest.py:128 Starting continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 start-continuous-writes
+[32mINFO    [0m root:test_upgrade.py:99 Ensure continuous writes are incrementing
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/1 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:drbag1420nhqsf2gne4g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:drbag1420nhqsf2gne4g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:drbag1420nhqsf2gne4g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:drbag1420nhqsf2gne4g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:drbag1420nhqsf2gne4g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:drbag1420nhqsf2gne4g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/1 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m root:helpers.py:707 Refresh the charm
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju refresh --model testing postgresql-k8s --path /root/snap/juju/common/tmpl0_q_mlu/_temp.charm --resource postgresql-image=ghcr.io/canonical/charmed-postgresql@sha256:83ebc9cfe2e4468da268ebef589cb32cf824228a897d09b4c16246ea97b7ef3d
+[32mINFO    [0m root:helpers.py:709 Wait for refresh incompatibility check
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[1m[31mERROR   [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/2] status changed: maintenance (stopping charm software) -> error (hook failed: "stop")
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m root:helpers.py:731 Application refresh is blocked due to incompatibility
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmphlsbhc1_
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp4gbh27bk
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp0go7aos5
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpnsh0lysl
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpc28wcxew
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp93d1l28d
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp2tavt6l0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpketcqsuu
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp0_xbijjl
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpqvu8v6rt
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpr3ryleq1
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpjfsx05ky
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpg8pw_1mq
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpvxld90dv
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp1e6bvtg9
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpqp0eausc
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp_abk_zia
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpxmou329p
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmplpi2pgg4
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp1jpfbgm4
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp2iynrhhu
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpb0fac5_t
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpzr385342
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmps7k9nzny
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpuqt91m6z
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpky1xb3ni
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpi2a_9sr_
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpn1_qt_hw
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp10k156l6
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpkagvox_s
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpsflfhwof
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpzm2mq0bi
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpxvx782t3
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpwukz4d2c
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpjxbfo1ad
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpinbvjbp2
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp2if_854b
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpxy4qszf1
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpgcx42jkx
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpsd3dm5iq
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp_bwxizv_
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmp2h_osgdx
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpf5669tp4
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpcj8wvezz
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s/2 force-refresh-start --wait 300s --params /root/snap/juju/common/tmpsovxjfsc
+[32mINFO    [0m tests.integration.charm.high_availability.conftest:conftest.py:139 Clearing continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 clear-continuous-writes --wait 120s
