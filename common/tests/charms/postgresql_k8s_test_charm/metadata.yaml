@@ -41,7 +41,7 @@ resources:
   postgresql-image:
     type: oci-image
     description: OCI image for PostgreSQL
-    upstream-source: ghcr.io/canonical/charmed-postgresql@sha256:bb17731bd3f836979adf2f2072f6f7e5b01e27e46439315ca816470bfd6cec74  # 18-test (charmed-postgresql-rock 18-26.04-test)
+    upstream-source: ghcr.io/canonical/charmed-postgresql@sha256:8ace39bbed0f41076c9f80d01cf7be9ae0f5a74ce85fbf3b064aae651301ff9d  # 18-test (charmed-postgresql-rock 18-26.04-test)
 
 peers:
   database-peers:
