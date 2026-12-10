@@ -16,7 +16,7 @@ from tests.integration.charm.helpers import (
     DATA_INTEGRATOR_APP_NAME,
     build_connection_string,
 )
-from tests.integration.helpers.juju import fast_forward, wait_for_apps_status
+from tests.integration.helpers.juju import fast_forward, retry_if_cli_error, wait_for_apps_status
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +97,9 @@ def test_relations(
         juju.wait(
             wait_for_apps_status(jubilant.all_blocked, DATA_INTEGRATOR_APP_NAME), timeout=600
         )
-        juju.integrate(DATA_INTEGRATOR_APP_NAME, app_name)
+        # The controller may still be tearing the previous relation down; retry
+        # while it reports "dying, but not yet removed".
+        retry_if_cli_error(lambda: juju.integrate(DATA_INTEGRATOR_APP_NAME, app_name))
         juju.wait(wait_for_apps_status(jubilant.all_active, *app_names), timeout=600)
 
         for database in [
