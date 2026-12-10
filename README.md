@@ -8,9 +8,9 @@ This repository contains the Charmed PostgreSQL VM and K8s operators, each in it
 ## Charmed PostgreSQL VM Operator
 
 [![CharmHub Badge](https://charmhub.io/postgresql/badge.svg?channel=14%2Fstable)](https://charmhub.io/postgresql?channel=14%2Fstable)
-[![Release](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/release.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/release.yaml?query=branch%3A14%2Fedge)
-[![Tests](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/ci.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/ci.yaml?query=branch%3A14%2Fedge)
-[![Scan](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/tiobe_scan_14.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/tiobe_scan_14.yaml)
+[![Release](https://github.com/canonical/postgresql-operators/actions/workflows/release.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-operators/actions/workflows/release.yaml?query=branch%3A14%2Fedge)
+[![Tests](https://github.com/canonical/postgresql-operators/actions/workflows/ci.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-operators/actions/workflows/ci.yaml?query=branch%3A14%2Fedge)
+[![Scan](https://github.com/canonical/postgresql-operators/actions/workflows/tiobe_scan_charms_weekly.yaml/badge.svg)](https://github.com/canonical/postgresql-operators/actions/workflows/tiobe_scan_charms_weekly.yaml)
 
 
 This repository contains a charmed operator for deploying [PostgreSQL](https://www.postgresql.org/about/) on virtual machines via the [Juju orchestration engine](https://juju.is/).
@@ -168,7 +168,7 @@ juju remove-relation postgresql self-signed-certificates
 
 ### Security
 
-Security issues in the Charmed PostgreSQL Operator can be reported through [private security reports](https://github.com/canonical/postgresql-single-kernel-library/security/advisories/new) on GitHub.
+Security issues in the Charmed PostgreSQL Operator can be reported through [private security reports](https://github.com/canonical/postgresql-operators/security/advisories/new) on GitHub.
 For more information, see the [Security policy](SECURITY.md).
 
 ### Contributing
@@ -176,7 +176,7 @@ For more information, see the [Security policy](SECURITY.md).
 * For best practices on how to write and contribute to charms, see the [Juju SDK docs](https://juju.is/docs/sdk/how-to)
 * For more specific developer guidance for contributions to Charmed PostgreSQL, see the file [CONTRIBUTING.md](CONTRIBUTING.md)
 * Report security issues for the Charmed PostgreSQL Operator through [LaunchPad](https://wiki.ubuntu.com/DebuggingSecurity#How%20to%20File).
-* Report technical issues, bug reports and feature requests through the [GitHub Issues tab](https://github.com/canonical/postgresql-single-kernel-library/issues).
+* Report technical issues, bug reports and feature requests through the [GitHub Issues tab](https://github.com/canonical/postgresql-operators/issues).
 
 ### Licensing and trademark
 
@@ -186,9 +186,9 @@ PostgreSQL is a trademark or registered trademark of PostgreSQL Global Developme
 
 ## Charmed PostgreSQL K8s operator
 [![CharmHub Badge](https://charmhub.io/postgresql-k8s/badge.svg?channel=14%2Fstable)](https://charmhub.io/postgresql-k8s?channel=14%2Fstable)
-[![Release](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/release.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/release.yaml?query=branch%3A14%2Fedge)
-[![Tests](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/ci.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/ci.yaml?query=branch%3A14%2Fedge)
-[![Scan](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/tiobe_scan_14.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-single-kernel-library/actions/workflows/tiobe_scan_14.yaml)
+[![Release](https://github.com/canonical/postgresql-operators/actions/workflows/release.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-operators/actions/workflows/release.yaml?query=branch%3A14%2Fedge)
+[![Tests](https://github.com/canonical/postgresql-operators/actions/workflows/ci.yaml/badge.svg?branch=14%2Fedge)](https://github.com/canonical/postgresql-operators/actions/workflows/ci.yaml?query=branch%3A14%2Fedge)
+[![Scan](https://github.com/canonical/postgresql-operators/actions/workflows/tiobe_scan_charms_weekly.yaml/badge.svg)](https://github.com/canonical/postgresql-operators/actions/workflows/tiobe_scan_charms_weekly.yaml)
 
 This repository contains a charmed operator for deploying [PostgreSQL](https://www.postgresql.org/about/) on Kubernetes via the [Juju orchestration engine](https://juju.is/).
 
@@ -284,7 +284,7 @@ This charm uses pinned and tested version of the [charmed-postgresql](https://gi
 
 ### Security
 
-Security issues in the Charmed PostgreSQL K8s Operator can be reported through [private security reports](https://github.com/canonical/postgresql-single-kernel-library/security/advisories/new) on GitHub.
+Security issues in the Charmed PostgreSQL K8s Operator can be reported through [private security reports](https://github.com/canonical/postgresql-operators/security/advisories/new) on GitHub.
 For more information, see the [Security policy](SECURITY.md).
 
 ### Contributing
