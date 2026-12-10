@@ -17,10 +17,16 @@ on:
 
 jobs:
   lib-check:
-    name: Check libraries
+    name: Check libraries | ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - kubernetes
+          - machines
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: ${{ github.event.pull_request.head.repo.full_name == 'canonical/postgresql-operator' }}
+    if: ${{ github.event.pull_request.head.repo.full_name == 'canonical/postgresql-operators' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -30,8 +36,11 @@ jobs:
       - name: Check libs
         uses: canonical/charming-actions/check-libraries@2.7.0
         with:
+          charm-path: ${{ matrix.path }}
           credentials: ''  # `charmcraft fetch-lib` no longer requires authentication; but action still requires input
           github-token: "${{ secrets.GITHUB_TOKEN }}"
+          label-success: "Libraries: OK (${{ matrix.path }})"
+          label-fail: "Libraries: Out of sync (${{ matrix.path }})"
     permissions:
       pull-requests: write  # Add label to prs
     cache-mode: none
