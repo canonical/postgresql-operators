@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, cast
 from ops import (
     ActionEvent,
     Application,
+    BlockedStatus,
     MaintenanceStatus,
     ModelError,
     Relation,
@@ -51,7 +52,10 @@ from single_kernel_postgresql.config.literals import (
     APP_SCOPE,
     ASYNC_SHARED_SECRET_ID_KEY,
     K8S_POSTGRESQL_SERVICE_NAME,
+    LOGICAL_REPLICATION_OFFER_RELATION,
+    LOGICAL_REPLICATION_RELATION,
     PEER_RELATION,
+    REPLICATION_CONFLICT_KEY,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
 )
@@ -554,11 +558,39 @@ class AsyncReplicationManager(BaseManager):
         except RelationNotFoundError:
             return
 
+    def update_replication_conflict(self) -> None:
+        """Publish only the local conflict to all direct replication partners."""
+        if not self.state.model.unit.is_leader():
+            return
+        for name in (
+            REPLICATION_OFFER_RELATION,
+            REPLICATION_CONSUMER_RELATION,
+            LOGICAL_REPLICATION_OFFER_RELATION,
+            LOGICAL_REPLICATION_RELATION,
+        ):
+            for relation in self.state.model.relations.get(name, []):
+                try:
+                    data = relation.data[self.state.model.app]
+                    if self.state.has_replication_conflict:
+                        data[REPLICATION_CONFLICT_KEY] = "true"
+                    else:
+                        data.pop(REPLICATION_CONFLICT_KEY, None)
+                except RelationNotFoundError:
+                    continue
+
+    @property
+    def has_remote_replication_conflict(self) -> bool:
+        """Whether a direct replication partner reports conflicting relations."""
+        return self.state.has_remote_replication_conflict
+
     def update_async_replication_data(self) -> None:
         """Updates the async-replication data, if the unit is the leader.
 
         This is used to update the standby units with the new primary information.
         """
+        self.update_replication_conflict()
+        if self.state.is_replication_blocked:
+            return
         relation = self.async_relation
         if relation is None:
             return
@@ -682,6 +714,10 @@ class AsyncReplicationManager(BaseManager):
 
     def promote_to_primary(self, event: ActionEvent) -> None:
         """Promote this cluster to the primary cluster."""
+        if message := self.state.replication_conflict_message:
+            self.set_unit_status(BlockedStatus(message))
+            event.fail(message)
+            return
         # Promotion reads the app status and writes the app databags: leader-only.
         if not self.state.model.unit.is_leader():
             event.fail(

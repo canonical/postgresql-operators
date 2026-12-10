@@ -17,6 +17,7 @@ import logging
 
 from ops import (
     ActiveStatus,
+    BlockedStatus,
     EventBase,
     LeaderElectedEvent,
     Object,
@@ -30,6 +31,8 @@ from ops import (
 from single_kernel_postgresql.config.literals import (
     LOGICAL_REPLICATION_OFFER_RELATION,
     LOGICAL_REPLICATION_RELATION,
+    REMOTE_REPLICATION_CONFLICT_STATUS,
+    REPLICATION_CONFLICT_STATUS,
     SECRET_LABEL,
 )
 from single_kernel_postgresql.core.state import CharmState
@@ -99,6 +102,14 @@ class PostgreSQLLogicalReplication(Object):
                 self.charm.on.cluster_topology_change, self._on_cluster_topology_change
             )
 
+    def _replication_allowed(self) -> bool:
+        """Block unsupported physical/logical replication combinations."""
+        self.charm.async_replication_manager.update_replication_conflict()
+        if message := self.state.replication_conflict_message:
+            self.charm.set_unit_status(BlockedStatus(message))
+            return False
+        return True
+
     # -- Public surface the composition root and the charms consume
 
     def replication_slots(self) -> dict[str, str]:
@@ -110,6 +121,9 @@ class PostgreSQLLogicalReplication(Object):
 
     def apply_changed_config(self, event: EventBase) -> bool:
         """Validate & apply (relation) logical-replication-subscription-request config parameter."""
+        if not self._replication_allowed():
+            event.defer()
+            return False
         if not self.charm.unit.is_leader():
             return True
         if not self.charm.primary_endpoint:
@@ -154,6 +168,15 @@ class PostgreSQLLogicalReplication(Object):
         For subscribers - try to validate & apply subscription request.
         For publishers - try to validate & process all the offer relations.
         """
+        if not self._replication_allowed():
+            return
+        # This listener runs before the lifecycle update-status handler. Clear only
+        # our own block so its normal health checks can resume after relation removal.
+        if self.charm.unit.status in (
+            BlockedStatus(REPLICATION_CONFLICT_STATUS),
+            BlockedStatus(REMOTE_REPLICATION_CONFLICT_STATUS),
+        ):
+            self.charm.set_default_unit_status()
         if not self.charm.unit.is_leader() or not self.charm.primary_endpoint:
             return
         self.manager.retry_validations()
@@ -165,6 +188,12 @@ class PostgreSQLLogicalReplication(Object):
     # region Relations — subscription side
 
     def _on_relation_joined(self, event: RelationJoinedEvent) -> None:
+        # Deferred joins/changes can be replayed after their relation has been removed.
+        if not event.relation.active:
+            return
+        if not self._replication_allowed():
+            event.defer()
+            return
         if not self.charm.unit.is_leader():
             logger.debug(
                 f"{LOGICAL_REPLICATION_RELATION} #{event.relation.id} join early exit due to unit not being a leader"
@@ -221,6 +250,9 @@ class PostgreSQLLogicalReplication(Object):
     # region Events
 
     def _on_secret_changed(self, event: SecretChangedEvent) -> None:
+        if not self._replication_allowed():
+            event.defer()
+            return
         if not self.charm.unit.is_leader():
             logger.debug(
                 "Logical replication secret change early exit due to unit not being a leader"
@@ -240,6 +272,8 @@ class PostgreSQLLogicalReplication(Object):
             self.manager.update_subscriptions_from_secret(relation)
 
     def _on_cluster_topology_change(self, event: LeaderElectedEvent | EventBase) -> None:
+        if not self._replication_allowed():
+            return
         if not self.charm.unit.is_leader():
             logger.debug(
                 "Logical replication topology change early exit due to unit not being a leader"
@@ -262,6 +296,11 @@ class PostgreSQLLogicalReplication(Object):
     # endregion
 
     def _relation_changed_checks(self, event: RelationChangedEvent) -> bool:
+        if not event.relation.active:
+            return False
+        if not self._replication_allowed():
+            event.defer()
+            return False
         if not self.charm.unit.is_leader():
             logger.debug(
                 f"{LOGICAL_REPLICATION_RELATION} #{event.relation.id} change early exit due to unit not being a leader"
@@ -283,6 +322,11 @@ class PostgreSQLLogicalReplication(Object):
     # region Relations — offer side
 
     def _on_offer_relation_joined(self, event: RelationJoinedEvent) -> None:
+        if not event.relation.active:
+            return
+        if not self._replication_allowed():
+            event.defer()
+            return
         if not self.charm.unit.is_leader():
             logger.debug(
                 f"{LOGICAL_REPLICATION_OFFER_RELATION} #{event.relation.id} join early exit due to unit not being a leader"
@@ -305,6 +349,11 @@ class PostgreSQLLogicalReplication(Object):
         event.relation.data[self.model.app]["secret-id"] = secret_id
 
     def _on_offer_relation_changed(self, event: RelationChangedEvent) -> None:
+        if not event.relation.active:
+            return
+        if not self._replication_allowed():
+            event.defer()
+            return
         if not self.charm.unit.is_leader():
             logger.debug(
                 f"{LOGICAL_REPLICATION_OFFER_RELATION} #{event.relation.id} change early exit due to unit not being a leader"

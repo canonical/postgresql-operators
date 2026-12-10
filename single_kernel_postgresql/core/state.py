@@ -28,7 +28,12 @@ from single_kernel_postgresql.config.enums import Substrates
 from single_kernel_postgresql.config.literals import (
     APP_SCOPE,
     DATABASE,
+    LOGICAL_REPLICATION_OFFER_RELATION,
+    LOGICAL_REPLICATION_RELATION,
     PEER_RELATION,
+    REMOTE_REPLICATION_CONFLICT_STATUS,
+    REPLICATION_CONFLICT_KEY,
+    REPLICATION_CONFLICT_STATUS,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
     S3_RELATION_NAME,
@@ -103,6 +108,51 @@ class CharmState(Object):
     def s3_relation(self) -> Relation | None:
         """Get the S3 parameters relation."""
         return self.model.get_relation(S3_RELATION_NAME)
+
+    @property
+    def has_replication_conflict(self) -> bool:
+        """Whether physical and logical replication relations coexist."""
+        return any(
+            self.model.relations.get(name)
+            for name in (REPLICATION_CONSUMER_RELATION, REPLICATION_OFFER_RELATION)
+        ) and any(
+            self.model.relations.get(name)
+            for name in (LOGICAL_REPLICATION_RELATION, LOGICAL_REPLICATION_OFFER_RELATION)
+        )
+
+    @property
+    def has_remote_replication_conflict(self) -> bool:
+        """Whether a direct replication partner reports a local replication conflict."""
+        for name in (
+            REPLICATION_CONSUMER_RELATION,
+            REPLICATION_OFFER_RELATION,
+            LOGICAL_REPLICATION_RELATION,
+            LOGICAL_REPLICATION_OFFER_RELATION,
+        ):
+            for relation in self.model.relations.get(name, []):
+                try:
+                    if (
+                        relation.app is not None
+                        and relation.data[relation.app].get(REPLICATION_CONFLICT_KEY) == "true"
+                    ):
+                        return True
+                except (ModelError, RelationNotFoundError):
+                    continue
+        return False
+
+    @property
+    def is_replication_blocked(self) -> bool:
+        """Whether a local or remote conflict blocks replication for this unit."""
+        return self.has_replication_conflict or self.has_remote_replication_conflict
+
+    @property
+    def replication_conflict_message(self) -> str | None:
+        """Return the local or remote conflict message, prioritising the local cause."""
+        if self.has_replication_conflict:
+            return REPLICATION_CONFLICT_STATUS
+        if self.has_remote_replication_conflict:
+            return REMOTE_REPLICATION_CONFLICT_STATUS
+        return None
 
     # -- Core State Components
 
