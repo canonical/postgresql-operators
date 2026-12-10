@@ -9,7 +9,6 @@ Responsible for managing the configuration of the PostgreSQL instance.
 import importlib.resources
 import json
 import logging
-import pathlib
 from collections.abc import Callable
 from functools import cached_property
 from hashlib import shake_128
@@ -43,7 +42,6 @@ from single_kernel_postgresql.config.literals import (
     PG_CRON_DATABASE,
     PGBACKREST_CONF_FILE,
     PLUGIN_OVERRIDES,
-    POSTGRESQL_SNAP_NAME,
     POSTGRESQL_STORAGE_PERMISSIONS,
     REPLICATION_USER,
     REWIND_USER,
@@ -78,16 +76,6 @@ logger = logging.getLogger(__name__)
 # Per-unit peer-databag flag: the durable invalid-config signal behind the
 # collect replay (see ConfigManager.get_statuses).
 CONFIGURATION_ERROR_KEY = "configuration-error"
-
-
-def _snap_provided_libraries() -> set[str]:
-    """Libraries shipped by the currently installed PostgreSQL snap."""
-    return {
-        path.stem
-        for path in pathlib.Path(f"/snap/{POSTGRESQL_SNAP_NAME}/current/usr/lib/postgresql").glob(
-            "*/lib/*.so"
-        )
-    }
 
 
 class ConfigManager(BaseManager):
@@ -530,8 +518,18 @@ class ConfigManager(BaseManager):
             logger.info("PostgreSQL restart required")
             self.request_restart()
 
-    def _member_started_gate(self, postgresql_client: PostgreSQLClient) -> bool | None:
+    def _patroni_started_gate(self, postgresql_client: PostgreSQLClient) -> bool | None:
         """Early-exit verdict when Patroni has not started yet, or None to continue."""
+        if not self.workload.is_patroni_running():
+            # If Patroni/PostgreSQL has not started yet and TLS relations was initialised,
+            # then mark TLS as enabled. This commonly happens when the charm is deployed
+            # in a bundle together with the TLS certificates operator. This flag is used to
+            # know when to call the Patroni API using HTTP or HTTPS.
+            self.state.peer.tls = self.is_tls_enabled
+            self.database_manager.update_endpoints(**self._client_relation_endpoint_inputs())
+            logger.debug("Early exit update_config: Workload not started yet")
+            return True
+
         if self.patroni_manager.member_started:
             return None
         if self.is_tls_enabled:
@@ -563,6 +561,10 @@ class ConfigManager(BaseManager):
             DeployedWithoutTrustError: on K8s when the app lacks cluster trust; the caller
                 is expected to catch this.
         """
+        if self.state.substrate == Substrates.VM and not self.state.unit_ip:
+            logger.debug("Skipping Patroni config update: waiting for unit IP")
+            return False
+
         # Snapshot resources once so parameter-building and the API patch agree. On K8s
         # these are lightkube reads; re-fetching per callee doubled the API calls and
         # could disagree mid-scaling.
@@ -610,17 +612,7 @@ class ConfigManager(BaseManager):
         if no_peers:
             return True
 
-        if not self.workload.is_patroni_running():
-            # If Patroni/PostgreSQL has not started yet and TLS relations was initialised,
-            # then mark TLS as enabled. This commonly happens when the charm is deployed
-            # in a bundle together with the TLS certificates operator. This flag is used to
-            # know when to call the Patroni API using HTTP or HTTPS.
-            self.state.peer.tls = self.is_tls_enabled
-            self.database_manager.update_endpoints(**self._client_relation_endpoint_inputs())
-            logger.debug("Early exit update_config: Workload not started yet")
-            return True
-
-        if (verdict := self._member_started_gate(postgresql_client)) is not None:
+        if (verdict := self._patroni_started_gate(postgresql_client)) is not None:
             return verdict
 
         # Identical rendered parameters → nothing to apply: skip the Patroni API
@@ -780,9 +772,9 @@ class ConfigManager(BaseManager):
             "max_connections": max_connections,
         }
         if self.state.substrate == Substrates.VM:
-            # The installed snap may predate a library the charm pins (e.g.
-            # pg_cron); only preload what the snap actually ships.
-            snap_libraries = _snap_provided_libraries()
+            # pg_cron ships from revision 427 (arm64) and 428 (amd64). Check the
+            # installed revision, which may still predate the charm's pinned snap.
+            pg_cron_available = int(cast("VMWorkload", self.workload).get_snap_revision()) >= 427
             confs.update({
                 "conf_path": str(self.workload.paths.patroni_conf),
                 "log_path": str(self.workload.paths.patroni_logs),
@@ -800,9 +792,11 @@ class ConfigManager(BaseManager):
                 "watcher_addr": watcher_raft_address.rsplit(":", 1)[0]
                 if watcher_raft_address
                 else None,
-                "pg_cron_available": "pg_cron" in snap_libraries,
+                "pg_cron_available": pg_cron_available,
                 "shared_preload_libraries": ",".join(
-                    library for library in SHARED_PRELOAD_LIBRARIES if library in snap_libraries
+                    library
+                    for library in SHARED_PRELOAD_LIBRARIES
+                    if library != "pg_cron" or pg_cron_available
                 ),
             })
             perms = 0o600

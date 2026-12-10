@@ -40,6 +40,7 @@ from single_kernel_postgresql.config.enums import Substrates
 from single_kernel_postgresql.config.exceptions import DeployedWithoutTrustError
 from single_kernel_postgresql.config.literals import (
     PEER_RELATION,
+    REPLICATION_CONFLICT_STATUS,
     REPLICATION_CONSUMER_RELATION,
     REPLICATION_OFFER_RELATION,
 )
@@ -141,6 +142,14 @@ class PostgreSQLAsyncReplication(Object):
         """Return the usable async-replication relation, or None."""
         return self.manager.async_relation
 
+    def _replication_allowed(self) -> bool:
+        """Block unsupported physical/logical replication combinations."""
+        self.manager.update_replication_conflict()
+        if message := self.state.replication_conflict_message:
+            self.charm.set_unit_status(BlockedStatus(message))
+            return False
+        return True
+
     # -- Public surface the charms consume
 
     def get_primary_cluster(self) -> Application | None:
@@ -169,6 +178,8 @@ class PostgreSQLAsyncReplication(Object):
 
     def update_async_replication_data(self) -> None:
         """Update the async-replication data (unit address and primary cluster data)."""
+        if not self._replication_allowed():
+            return
         self.manager.update_async_replication_data()
 
     def clear_stale_promotion(self) -> None:
@@ -205,6 +216,9 @@ class PostgreSQLAsyncReplication(Object):
 
     def _on_create_replication(self, event: ActionEvent) -> None:
         """Set up asynchronous replication between two clusters."""
+        if not self._replication_allowed():
+            event.fail(self.state.replication_conflict_message or REPLICATION_CONFLICT_STATUS)
+            return
         # Creating the replication writes the app databags: leader-only.
         if not self.state.model.unit.is_leader():
             event.fail("create-replication must be run on the Juju leader unit.")
@@ -239,15 +253,21 @@ class PostgreSQLAsyncReplication(Object):
 
     # -- Relation lifecycle
 
-    def _on_async_relation_joined(self, _) -> None:
+    def _on_async_relation_joined(self, event) -> None:
         """Publish this unit address in the relation data."""
-        # A cached relation can be torn down between events; a write to it must
-        # defer to the next hook instead of crashing (same guard as the manager).
+        # Ops can replay a deferred join during relation-broken, after the relation is gone.
+        if not event.relation.active:
+            return
+        relation = self.manager.async_relation
+        if relation is None:
+            return
+        if not self._replication_allowed():
+            event.defer()
+            return
+        # A relation can disappear between the active check and the databag write.
         try:
             # store unit address in relation data
-            self.manager.async_relation.data[self.state.model.unit].update(  # type: ignore
-                {"unit-address": self.manager.unit_ip}
-            )
+            relation.data[self.state.model.unit].update({"unit-address": self.manager.unit_ip})
 
             # Set the counter for new units.
             highest_promoted_cluster_counter = (
@@ -317,6 +337,15 @@ class PostgreSQLAsyncReplication(Object):
 
     def _on_async_relation_changed(self, event: RelationChangedEvent) -> None:
         """Update the Patroni configuration if one of the clusters was already promoted."""
+        if not event.relation.active:
+            return
+        if not self._replication_allowed():
+            event.defer()
+            return
+        self._handle_async_relation_changed(event)
+
+    def _handle_async_relation_changed(self, event: RelationChangedEvent) -> None:
+        """Reconcile the primary or standby once replication guards have passed."""
         if self.state.model.unit.is_leader():
             self.set_app_status()
             if self.watcher is not None:
@@ -358,6 +387,9 @@ class PostgreSQLAsyncReplication(Object):
 
     def _on_secret_changed(self, event: SecretChangedEvent) -> None:
         """Update the internal secret when the relation secret changes."""
+        if not self._replication_allowed():
+            event.defer()
+            return
         relation = self.manager.async_relation
         if relation is None:
             logger.debug("Early exit on_secret_changed: No relation found.")

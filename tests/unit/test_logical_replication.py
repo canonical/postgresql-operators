@@ -730,6 +730,7 @@ def test_secret_changed_updates_subscriptions(harness):
     model = Mock()
     model.get_secret.return_value = secret
     model.get_relation.return_value = harness.model.get_relation(PEER_RELATION)
+    model.relations = harness.model.relations
     model.app = harness.charm.app
     postgresql = Mock()
     event = Mock()

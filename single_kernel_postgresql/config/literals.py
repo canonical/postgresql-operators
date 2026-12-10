@@ -163,6 +163,14 @@ REPLICATION_OFFER_RELATION = "replication-offer"
 LOGICAL_REPLICATION_OFFER_RELATION = "logical-replication-offer"
 LOGICAL_REPLICATION_RELATION = "logical-replication"
 LOGICAL_REPLICATION_VALIDATION_ERROR_STATUS = "Logical replication setup is invalid. Check logs"
+REPLICATION_CONFLICT_KEY = "replication-conflict"
+REMOTE_REPLICATION_CONFLICT_STATUS = (
+    "A remote cluster combines async physical and logical replication. "
+    "Resolve the replication conflict on that cluster."
+)
+REPLICATION_CONFLICT_STATUS = (
+    "Async physical and logical replication cannot be combined. Remove one replication relation."
+)
 SECRET_LABEL = "logical-replication-relation"  # noqa: S105
 # Async replication peer-data key holding the id of the labelless shared cluster-credentials
 # secret the owner persists: referenced by id everywhere, never by label (DPE-10203).
