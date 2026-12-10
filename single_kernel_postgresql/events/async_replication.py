@@ -298,7 +298,15 @@ class PostgreSQLAsyncReplication(Object):
 
         self.state.peer.data.update({
             "stopped": "",
-            **({"standby-pgdata-cleared": ""} if k8s else {}),
+            **(
+                {
+                    "standby-pgdata-cleared": "",
+                    "standby-bootstrap-restarts": "",
+                    "standby-bootstrap-restart-at": "",
+                }
+                if k8s
+                else {}
+            ),
             "unit-promoted-cluster-counter": "",
         })
 

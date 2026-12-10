@@ -1022,6 +1022,12 @@ class AsyncReplicationManager(BaseManager):
         if restarts >= STANDBY_BOOTSTRAP_RESTART_LIMIT:
             logger.debug("Not restarting the standby bootstrap: retry limit reached")
             return
+        # A populated pgdata means a clone landed or is landing: restarting would
+        # abort it, and a non-starting database on a populated datadir is not a
+        # clone failure.
+        if self.workload.exists(self.workload.paths.data / "PG_VERSION"):
+            logger.debug("Not restarting the standby bootstrap: pgdata is populated")
+            return
         now = int(datetime.now(UTC).timestamp())
         last = self.state.peer.data.get("standby-bootstrap-restart-at")
         if not last:

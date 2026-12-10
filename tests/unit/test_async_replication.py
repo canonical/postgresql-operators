@@ -128,6 +128,57 @@ def test_standby_leader_bootstrap_restart_is_bounded(harness, async_rel, substra
         assert restart_service.call_count == 3
 
 
+def test_relation_broken_clears_the_bootstrap_retry_state(harness, async_rel, substrate):
+    """Relation teardown resets the bounded-retry state for the next conversion."""
+    if substrate != Substrates.K8S:
+        pytest.skip("the standby-bootstrap retry is K8s-only")
+    _set_primary_cluster(harness, async_rel, "1")
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            _peer_rel_id(harness),
+            harness.charm.unit.name,
+            {
+                "stopped": "True",
+                "standby-bootstrap-restarts": "3",
+                "standby-bootstrap-restart-at": "123",
+            },
+        )
+    with (
+        patch.object(PatroniManager, "get_standby_leader", return_value="postgresql-standby-0"),
+        patch.object(harness.charm, "update_config"),
+        patch.object(harness.charm.async_replication, "set_app_status"),
+    ):
+        _emit_broken(harness)
+    # Writing "" removes the key (the codebase's own stop-marker convention).
+    assert "standby-bootstrap-restarts" not in _unit_peer_data(harness)
+    assert "standby-bootstrap-restart-at" not in _unit_peer_data(harness)
+
+
+def test_standby_leader_bootstrap_restart_skips_when_pgdata_populated(
+    harness, async_rel, substrate
+):
+    """A populated pgdata means a clone landed or is landing; restarting would abort it."""
+    if substrate != Substrates.K8S:
+        pytest.skip("the standby-bootstrap retry is K8s-only")
+    _set_primary_cluster(harness, async_rel, "1")
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.unit.name, {"stopped": "True"}
+        )
+    manager = harness.charm.async_replication_manager
+    with (
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=False
+        ),
+        patch.object(type(harness.charm.workload), "restart_service") as restart_service,
+        patch.object(type(harness.charm.workload), "exists", return_value=True),
+    ):
+        manager._handle_database_start(Mock())
+    restart_service.assert_not_called()
+    assert _unit_peer_data(harness).get("standby-bootstrap-restarts") is None
+    assert _unit_peer_data(harness).get("standby-bootstrap-restart-at") is None
+
+
 def _set_primary_cluster(harness, rel_id, counter):
     """Make the remote cluster the primary without triggering the changed-event flow."""
     with harness.hooks_disabled():
