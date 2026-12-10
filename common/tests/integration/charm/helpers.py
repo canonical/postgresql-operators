@@ -67,7 +67,7 @@ SERVICE_NAME = "snap.charmed-postgresql.patroni.service"
 PATRONI_SERVICE_DEFAULT_PATH = f"/etc/systemd/system/{SERVICE_NAME}"
 RESTART_CONDITION = "no"
 ORIGINAL_RESTART_CONDITION = "always"
-PGDATA_PATH = "/var/lib/postgresql/16/main"
+PGDATA_PATH = "/var/lib/postgresql/18/main"
 
 # The resume-refresh action is a one-shot charm_refresh state-machine probe: it fails while
 # the charm-side pause has not opened the allow-gate yet ("Unit N is unhealthy. Refresh will
@@ -1906,7 +1906,7 @@ def check_system_id_mismatch(juju: jubilant.Juju, unit_name: str) -> bool:
     """Check the original system ID mismatch marker in Patroni logs."""
     log_str = f"CRITICAL: system ID mismatch, node {unit_name.replace('/', '-')} belongs to a different cluster"
     stdout = run_ha_command_on_unit(
-        juju, unit_name, "cat /var/lib/pg/logs/16/main/patroni_logs/patroni.log*"
+        juju, unit_name, "cat /var/lib/pg/logs/18/main/patroni_logs/patroni.log*"
     )
     return log_str in str(stdout)
 

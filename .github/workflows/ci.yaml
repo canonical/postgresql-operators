@@ -116,6 +116,7 @@ jobs:
       matrix:
         substrate:
           - vm
+          - k8s
     name: Build ${{ matrix.substrate }} test charm
     uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
     with:

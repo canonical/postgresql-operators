@@ -431,4 +431,4 @@ def test_vm_pgbackrest_logs_path():
 
 def test_k8s_pgbackrest_logs_path():
     paths = K8sPaths(pathops.LocalPath("/"), "16")
-    assert str(paths.pgbackrest_logs) == str(paths.logs / "16/main/pgbackrest_logs")
+    assert str(paths.pgbackrest_logs) == str(paths.logs / "18/main/pgbackrest_logs")

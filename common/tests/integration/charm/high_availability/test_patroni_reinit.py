@@ -46,7 +46,7 @@ VM_PG_CONTROL_PATH = f"{VM_POSTGRESQL_DATA_DIR}/global/pg_control"
 
 # K8s: paths inside the workload container.
 K8S_STORAGE_PATH = f"/{literals.K8S_DATA_PATH}"
-K8S_PG_CONTROL_PATH = f"{K8S_STORAGE_PATH}/16/main/global/pg_control"
+K8S_PG_CONTROL_PATH = f"{K8S_STORAGE_PATH}/18/main/global/pg_control"
 
 
 def _reinit_transiently_failed(exc: BaseException) -> bool:
