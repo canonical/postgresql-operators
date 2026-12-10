@@ -195,7 +195,7 @@ class K8sWorkload(BaseWorkload):
         return {
             "override": "replace",
             "summary": "pgbackrest metrics exporter",
-            "command": "/usr/bin/pgbackrest_exporter",
+            "command": "/usr/bin/prometheus-pgbackrest-exporter",
             "startup": "enabled",
             "after": [K8S_POSTGRESQL_SERVICE_NAME],
             "user": K8S_WORKLOAD_OS_USER,
@@ -452,7 +452,7 @@ class K8sWorkload(BaseWorkload):
         self.container.exec([
             "ln",
             "-sfn",
-            str(self.root / K8S_DATA_PATH / "16"),
+            str(self.root / K8S_DATA_PATH / "18"),
             str(self.root / K8S_DEBIAN_DATA_SYMLINK),
         ]).wait()
         self.container.exec([

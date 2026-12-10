@@ -48,7 +48,7 @@ VM_POSTGRESQL_DATA_DIR = (
 
 # K8s: paths inside the workload container.
 K8S_STORAGE_PATH = f"/{literals.K8S_DATA_PATH}"
-K8S_POSTGRESQL_DATA_DIR = f"{K8S_STORAGE_PATH}/16/main"
+K8S_POSTGRESQL_DATA_DIR = f"{K8S_STORAGE_PATH}/18/main"
 
 
 def _first_unit(juju: Juju, app_name: str) -> str:
