@@ -89,6 +89,7 @@ type IsStandbyClusterFunction = Callable[[], bool]
 # Bridge: VM-only async-replication concept. When the callable is omitted (K8s),
 # the cluster is never a standby cluster.
 STANZA_CREATE_CONNECTION_TIMEOUT_ERROR_CODE = 49
+PGBACKREST_INFO_OTHER_ERROR_CODE = 99
 
 # Bounded pgBackRest exec timeouts: healthy stanza-create/check run in seconds
 # (2-4 s observed); these caps keep a hung-peer attempt well inside a hook
@@ -115,6 +116,27 @@ def calculate_backup_process_max(cpu_cores: int, is_primary: bool) -> int:
     ``min(8, max(1, cores // 2))``.
     """
     return min(8, max(1, cpu_cores // (4 if is_primary else 2)))
+
+
+def _raise_if_stanza_info_errored(stanza: dict) -> None:
+    """Raise ListBackupsError when a pgbackrest info stanza reports a repository error."""
+    status = stanza.get("status") or {}
+    if (
+        stanza.get("name") != "[invalid]"
+        and status.get("code") != PGBACKREST_INFO_OTHER_ERROR_CODE
+    ):
+        return
+
+    detail = status.get("message") or "invalid stanza"
+    for repo in stanza.get("repo") or ():
+        repo_status = repo.get("status") or {}
+        if repo_status.get("code") != PGBACKREST_INFO_OTHER_ERROR_CODE:
+            continue
+        if message := repo_status.get("message"):
+            detail = message
+            break
+
+    raise ListBackupsError(f"Failed to list repository with error: {detail.splitlines()[0]}")
 
 
 class BackupManager(BaseManager):
@@ -1074,7 +1096,8 @@ Stderr:
             )
             raise ListBackupsError(f"Failed to list backups with error: {extracted_error}")
 
-        backups = json.loads(result.stdout)[0]["backup"]
+        repository_info = json.loads(result.stdout)[0]
+        backups = repository_info["backup"]
         for backup in backups:
             backup_id, backup_type = parse_backup_id(backup["label"])
             backup_action = f"{backup_type} backup"
@@ -1108,7 +1131,7 @@ Stderr:
                 backup_path,
             ))
 
-        for timeline, (_, timeline_id) in self.get_timelines().items():
+        for timeline, (_, timeline_id) in self.get_timelines(repository_info).items():
             backup_list.append((
                 timeline,
                 "restore",
@@ -1163,17 +1186,46 @@ Stderr:
             if show_failed or not backup["error"]
         })
 
-    def get_timelines(self) -> dict[str, tuple[str, str]]:
+    def get_timelines(self, stanza: dict | None = None) -> dict[str, tuple[str, str]]:
         """Lists the timelines from the pgBackRest stanza.
+
+        Args:
+            stanza: a stanza entry as reported by ``pgbackrest info --output=json``.
+                Callers that already hold the info result pass it here to avoid a
+                redundant pgBackRest invocation.
 
         Returns:
             a dict of timelines: id => (stanza, timeline) or an empty dict if there is no timelines in the S3 bucket.
         """
+        if stanza is None:
+            info_result = self._execute_pgbackrest(["info", "--output=json"], timeout=30)
+            if self.state.substrate == Substrates.VM and info_result.return_code != 0:
+                extracted_error = extract_error_message(
+                    info_result.stderr, str(self.workload.backup_config.logs_path)
+                )
+                raise ListBackupsError(f"Failed to list backups with error: {extracted_error}")
+            stanza = (
+                next(iter(json.loads(info_result.stdout)), None) if info_result.stdout else None
+            )
+        if stanza is None:
+            return {}
+        _raise_if_stanza_info_errored(stanza)
+
+        archives = stanza.get("archive") or []
+        if not archives:
+            return {}
+
+        # List only the current archive-id directory (the last entry in the
+        # oldest-to-newest info history array) without --recurse so we fetch
+        # timeline .history files in one call instead of walking every WAL
+        # segment (DPE-12089). Use stanza["name"] rather than self.stanza_name
+        # so foreign-cluster repositories list and report their own stanza.
+        stanza_name = stanza["name"]
+        archive_id = archives[-1]["id"]
         result = self._execute_pgbackrest(
             [
                 "repo-ls",
-                "archive",
-                "--recurse",
+                f"archive/{stanza_name}/{archive_id}",
                 "--filter",
                 "\\.history$",
                 "--output=json",
@@ -1186,20 +1238,14 @@ Stderr:
             )
             raise ListBackupsError(f"Failed to list repository with error: {extracted_error}")
 
-        repository = json.loads(result.stdout).items() if result.stdout else None
-        timelines = dict[str, tuple[str, str]]()
-        if repository:
-            for timeline, timeline_object in repository:
-                if not timeline.endswith("backup.history"):
-                    # 0 is the stanza -1 is the timeline file
-                    path = timeline.split("/")
-                    timelines[
-                        datetime.strftime(
-                            datetime.fromtimestamp(timeline_object["time"], UTC),
-                            BACKUP_ID_FORMAT,
-                        )
-                    ] = (path[0], path[-1].split(".")[0].lstrip("0"))
-        return timelines
+        repository = json.loads(result.stdout) if result.stdout else {}
+        return {
+            datetime.strftime(
+                datetime.fromtimestamp(timeline_object["time"], UTC),
+                BACKUP_ID_FORMAT,
+            ): (stanza_name, timeline.split(".")[0].lstrip("0"))
+            for timeline, timeline_object in repository.items()
+        }
 
     def get_nearest_timeline(self, timestamp: str) -> tuple[str, str] | None:
         """Finds the nearest timeline or backup prior to the specified timeline.
