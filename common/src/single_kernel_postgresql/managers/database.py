@@ -60,6 +60,7 @@ logger = logging.getLogger(__name__)
 NO_ACCESS_TO_SECRET_MSG = "Missing grant to requested entity secret"  # noqa: S105
 FORBIDDEN_USER_MSG = "Requesting an existing username"
 PREFIX_TOO_SHORT_MSG = "Prefix too short"
+EMPTY_DATABASE_MSG = "No database name was requested"
 # Per-unit peer-databag flag: the durable blocked-message for client-relation request
 # errors, re-surfaced by get_statuses so the collect replay survives ops' hook-end
 # recompute (the LogicalReplicationManager pattern; see ConfigManager.get_statuses).
@@ -315,6 +316,11 @@ class DatabaseManager(BaseManager):
     ) -> tuple[str, list[str]] | None:
         """Resolve the requested database(s), or block and return None."""
         database = request["database"] or ""
+        if not database:
+            # An empty request (e.g. the requirer cleared the field between the
+            # emit and a deferred replay) must not reach the unguarded name use.
+            self.block_on_request_error(EMPTY_DATABASE_MSG)
+            return None
         if database and database[-1] == "*":
             if len(database) < MINIMUM_PREFIX_REQUEST_LENGTH:
                 self.block_on_request_error(PREFIX_TOO_SHORT_MSG)
@@ -702,6 +708,13 @@ class DatabaseManager(BaseManager):
                 self.clear_request_error()
                 self.set_unit_status(ActiveStatus())
                 return
+        if self.state.peer.is_blocked_status and unit.status.message == EMPTY_DATABASE_MSG:
+            # An empty name is never observable in the databag: Juju deletes empty-string
+            # writes, so a cleared request's name is absent until the requirer re-adds it,
+            # which re-emits database_requested and can re-block. Clear on any reconciling
+            # event (successful re-request, or the relation going away).
+            self.clear_request_error()
+            self.set_unit_status(ActiveStatus())
         if self.state.peer.is_blocked_status and unit.status.message in [
             INVALID_EXTRA_USER_ROLE_BLOCKING_MESSAGE,
             NO_ACCESS_TO_SECRET_MSG,

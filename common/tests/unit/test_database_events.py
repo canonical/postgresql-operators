@@ -13,6 +13,7 @@ from single_kernel_postgresql.lib.charms.data_platform_libs.v0.data_interfaces i
     DatabaseRequestedEvent,
 )
 from single_kernel_postgresql.managers.database import (
+    EMPTY_DATABASE_MSG,
     FORBIDDEN_USER_MSG,
     NO_ACCESS_TO_SECRET_MSG,
 )
@@ -250,6 +251,40 @@ def test_database_requested_blocks_before_creating_when_the_prefix_is_too_short(
     assert harness.model.unit.status == BlockedStatus("Prefix too short")
     postgresql.create_database.assert_not_called()
     assert "username" not in harness.get_relation_data(rel_id, harness.charm.app.name)
+
+
+def test_database_requested_blocks_when_the_name_is_cleared_before_the_replay(
+    harness, events, postgresql
+):
+    """A request whose name vanished before the deferred replay blocks, not crashes (#481)."""
+    with cluster_ready(harness, postgresql, ready=False):
+        rel_id = request_database(harness)
+    with cluster_ready(harness, postgresql):
+        # Juju deletes empty values, so clearing the field removes the key.
+        harness.update_relation_data(rel_id, "application", {"database": ""})
+        harness.charm.framework.reemit()
+
+    assert harness.model.unit.status == BlockedStatus(EMPTY_DATABASE_MSG)
+    postgresql.create_database.assert_not_called()
+    assert "username" not in harness.get_relation_data(rel_id, harness.charm.app.name)
+
+
+def test_database_requested_completes_once_the_name_is_restored(harness, events, postgresql):
+    """A blocked empty request clears once the requirer names the database again."""
+    with cluster_ready(harness, postgresql, ready=False):
+        rel_id = request_database(harness)
+    with cluster_ready(harness, postgresql):
+        harness.update_relation_data(rel_id, "application", {"database": ""})
+        harness.charm.framework.reemit()
+
+        harness.update_relation_data(rel_id, "application", {"database": DATABASE})
+        harness.charm.framework.reemit()
+
+    postgresql.create_database.assert_called_with(DATABASE, plugins=["pgaudit"])
+    assert not isinstance(harness.model.unit.status, BlockedStatus)
+    data = harness.get_relation_data(rel_id, harness.charm.app.name)
+    assert data["database"] == DATABASE
+    assert data["password"] == "test-password"
 
 
 def test_database_requested_publishes_nothing_when_creation_fails(harness, events, postgresql):
