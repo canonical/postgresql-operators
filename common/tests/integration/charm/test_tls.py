@@ -44,7 +44,7 @@ VM_POSTGRESQL_DATA_DIR = (
 VM_POSTGRESQL_LOGS_DIR = f"{literals.BASE_SNAP_DIR}/{literals.SNAP_COMMON}/{literals.VM_LOGS_PATH}"
 
 # K8s: paths inside the workload container.
-K8S_POSTGRESQL_DATA_DIR = f"/{literals.K8S_DATA_PATH}/16/main"
+K8S_POSTGRESQL_DATA_DIR = f"/{literals.K8S_DATA_PATH}/18/main"
 K8S_POSTGRESQL_LOGS_DIR = f"/{literals.K8S_LOGS_STORAGE_PATH}/{literals.K8S_PG_LOGS_PATH}"
 
 REWIND_TLS_LOG = "connection authorized: user=rewind database=postgres SSL enabled"
@@ -148,7 +148,7 @@ def test_tls_enabled(juju: Juju, app_name: str, substrate: Substrates) -> None:
         else:
             promote_command = (
                 "su postgres -c"
-                f' "/usr/lib/postgresql/16/bin/pg_ctl -D {K8S_POSTGRESQL_DATA_DIR} promote"'
+                f' "/usr/lib/postgresql/18/bin/pg_ctl -D {K8S_POSTGRESQL_DATA_DIR} promote"'
             )
         for attempt in Retrying(
             stop=stop_after_delay(60 * 5), wait=wait_exponential(multiplier=1, min=2, max=30)

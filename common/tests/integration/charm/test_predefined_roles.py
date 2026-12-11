@@ -389,6 +389,12 @@ def test_operations(  # noqa: C901
                             cursor.execute(create_schema_statement)
                             logger.info(f"{message_prefix} can create tables")
                             cursor.execute(create_table_statement)
+                            cursor.execute(
+                                "SELECT tableowner FROM pg_tables "
+                                "WHERE schemaname = %s AND tablename = %s;",
+                                (schema_name, "test_table"),
+                            )
+                            assert cursor.fetchone()[0] == database_owner_user
                             logger.info(f"{message_prefix} can create tables in public schema")
                             cursor.execute(create_table_in_public_schema_statement)
                             logger.info(f"{message_prefix} can create view")

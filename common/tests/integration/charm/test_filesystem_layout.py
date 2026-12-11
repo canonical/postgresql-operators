@@ -16,10 +16,10 @@ from tests.integration.helpers.juju import get_unit_address, retry_if_cli_error
 logger = logging.getLogger(__name__)
 
 UNIT_IDS = [0, 1, 2]
-PGDATA_SYMLINK_PATH = "/var/lib/postgresql/16"
-POSTGRESQL_LOGS_TARGET_PATH = "/var/lib/pg/logs/16/main/pg_logs"
-PATRONI_LOGS_PATH = "/var/lib/pg/logs/16/main/patroni_logs"
-PGBACKREST_LOGS_PATH = "/var/lib/pg/logs/16/main/pgbackrest_logs"
+PGDATA_SYMLINK_PATH = "/var/lib/postgresql/18"
+POSTGRESQL_LOGS_TARGET_PATH = "/var/lib/pg/logs/18/main/pg_logs"
+PATRONI_LOGS_PATH = "/var/lib/pg/logs/18/main/patroni_logs"
+PGBACKREST_LOGS_PATH = "/var/lib/pg/logs/18/main/pgbackrest_logs"
 POSTGRESQL_LOGS_PATH = "/var/log/postgresql"
 STORAGE_PATH = "/var/lib/pg/data"
 
@@ -78,7 +78,7 @@ def test_pgdata_symlinks(juju: jubilant.Juju, unit_id: int, app_name: str):
     pgdata_symlink_check = juju.ssh(
         unit_name, "readlink", "-f", PGDATA_SYMLINK_PATH, container="postgresql"
     )
-    expected_target = f"{STORAGE_PATH}/16"
+    expected_target = f"{STORAGE_PATH}/18"
     assert pgdata_symlink_check.strip() == expected_target, (
         f"Expected pgdata symlink to point to {expected_target}, got {pgdata_symlink_check.strip()}"
     )
@@ -99,7 +99,7 @@ def test_pg_wal_symlink(juju: jubilant.Juju, unit_id: int, app_name: str):
 
     # Check pg_wal symlink exists and points to correct location
     pg_wal_symlink_path = f"{PGDATA_SYMLINK_PATH}/main/pg_wal"
-    expected_target = "/var/lib/pg/logs/16/main/pg_wal"
+    expected_target = "/var/lib/pg/logs/18/main/pg_wal"
     result = juju.ssh(unit_name, "readlink", "-f", pg_wal_symlink_path, container="postgresql")
     assert result.strip() == expected_target, (
         f"Expected pg_wal symlink to point to {expected_target}, got {result.strip()}"
