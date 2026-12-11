@@ -1,0 +1,68 @@
+# Copyright 2026 Canonical Ltd.
+# See LICENSE file for licensing details.
+
+name: TICS scan (charms)
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch to check out (e.g. 14/edge)
+        required: true
+        type: string
+      operator:
+        description: Charm directory to scan (kubernetes or machines)
+        required: true
+        type: string
+      project:
+        description: TICS project name (e.g. postgresql-operator-14)
+        required: true
+        type: string
+    secrets:
+      TICSAUTHTOKEN:
+        required: true
+
+jobs:
+  TICS:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: ${{ inputs.operator }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+          sparse-checkout: |
+            ${{ inputs.operator }}
+
+      - name: Create and activate virtual environment
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install flake8 poetry pylint pytest tox
+          poetry install --all-groups
+          echo PATH="$PATH" >> "$GITHUB_ENV"
+
+      - name: Run coverage tests
+        run: |
+          tox -e unit
+
+      - name: Move results to the necessary folder for TICS
+        run: |
+          mkdir -p .cover
+          mv coverage.xml .cover/cobertura.xml
+
+      - name: TICS GitHub Action
+        uses: tiobe/tics-github-action@v4
+        with:
+          mode: qserver
+          project: ${{ inputs.project }}
+          viewerUrl: https://canonical.tiobe.com/tiobeweb/TICS/api/cfg?name=default
+          branchdir: ${{ env.GITHUB_WORKSPACE }}
+          ticsAuthToken: ${{ secrets.TICSAUTHTOKEN }}  # zizmor: ignore[secrets-outside-env] Organization secret (does not support environments: https://github.com/orgs/community/discussions/15379)
+          installTics: true
+          calc: ALL
+    permissions: {}
+    cache-mode: none
