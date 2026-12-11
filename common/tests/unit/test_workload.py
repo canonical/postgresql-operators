@@ -2,7 +2,7 @@
 # See LICENSE file for licensing details.
 """Tests for the workload classes: resource discovery and snap installation."""
 
-from unittest.mock import Mock, call, mock_open, patch
+from unittest.mock import ANY, MagicMock, Mock, PropertyMock, call, mock_open, patch
 
 import pytest
 from charmlibs import snap
@@ -313,3 +313,76 @@ def test_vm_workload_present_propagates_query_errors(refresh_versions_dir, error
     ):
         _ = VMWorkload(".").workload_present
     assert caught.value is error
+
+
+def test_vm_stop_postgresql_runs_a_fast_pg_ctl(tmp_path):
+    """PostgreSQL is stopped with a fast shutdown, bypassing the (paused) Patroni."""
+    workload = VMWorkload(".")
+    data_dir = tmp_path / "data" / "16" / "main"
+    data_dir.mkdir(parents=True)
+    (data_dir / "postmaster.pid").write_text("1234\n")
+    paths = MagicMock()
+    paths.data = data_dir
+    completed = Mock(returncode=0, stdout=b"", stderr=b"")
+    with (
+        patch.object(VMWorkload, "paths", new_callable=PropertyMock, return_value=paths),
+        patch.object(VMWorkload, "get_postgresql_version", return_value="16.6"),
+        patch("pwd.getpwnam", return_value=MagicMock(pw_uid=1234, pw_gid=1234)),
+        patch("single_kernel_postgresql.workload.vm.run", return_value=completed) as run,
+    ):
+        workload.stop_postgresql()
+
+    run.assert_called_once_with(
+        [
+            "/snap/charmed-postgresql/current/usr/lib/postgresql/16/bin/pg_ctl",
+            "stop",
+            "-D",
+            str(data_dir),
+            "-m",
+            "fast",
+            "-w",
+            "-t",
+            "30",
+        ],
+        capture_output=True,
+        preexec_fn=ANY,
+        timeout=45,
+    )
+
+
+def test_vm_stop_postgresql_is_a_noop_without_a_running_postmaster(tmp_path):
+    workload = VMWorkload(".")
+    paths = MagicMock()
+    paths.data = tmp_path / "data" / "16" / "main"
+    with (
+        patch.object(VMWorkload, "paths", new_callable=PropertyMock, return_value=paths),
+        patch.object(VMWorkload, "get_postgresql_version", return_value="16.6"),
+        patch("single_kernel_postgresql.workload.vm.run") as run,
+    ):
+        workload.stop_postgresql()
+
+    run.assert_not_called()
+
+
+def test_vm_stop_postgresql_escalates_to_immediate_shutdown_when_fast_fails(tmp_path):
+    """A wedged fast shutdown must not hang the teardown: escalate to immediate."""
+    workload = VMWorkload(".")
+    data_dir = tmp_path / "data" / "16" / "main"
+    data_dir.mkdir(parents=True)
+    (data_dir / "postmaster.pid").write_text("1234\n")
+    paths = MagicMock()
+    paths.data = data_dir
+    fast_failed = Mock(returncode=1, stdout=b"", stderr=b"pg_ctl: shutdown did not complete")
+    immediate_ok = Mock(returncode=0, stdout=b"", stderr=b"")
+    with (
+        patch.object(VMWorkload, "paths", new_callable=PropertyMock, return_value=paths),
+        patch.object(VMWorkload, "get_postgresql_version", return_value="16.6"),
+        patch("pwd.getpwnam", return_value=MagicMock(pw_uid=1234, pw_gid=1234)),
+        patch(
+            "single_kernel_postgresql.workload.vm.run",
+            side_effect=[fast_failed, immediate_ok],
+        ) as run,
+    ):
+        workload.stop_postgresql()
+
+    assert [call.args[0][5] for call in run.call_args_list] == ["fast", "immediate"]

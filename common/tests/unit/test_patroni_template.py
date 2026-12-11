@@ -14,6 +14,7 @@ substrates instead of reproducing each charm's; mapping order is not part of the
 
 import importlib.resources
 import itertools
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -338,3 +339,98 @@ def test_k8s_paths_follow_the_workload_version(version):
         rendered["bootstrap"]["dcs"]["postgresql"]["parameters"]["log_directory"].split("/")[-3]
         == version
     )
+
+
+# replica bootstrap cleanup (DPE-11873)
+
+
+def _replica_script_source() -> str:
+    """Load the replica-creation wrapper as package data (proves it ships)."""
+    return (
+        importlib.resources
+        .files("single_kernel_postgresql.templates")
+        .joinpath("vm/create_replica.sh.j2")
+        .read_text()
+    )
+
+
+def test_vm_replicas_clone_through_the_cleanup_wrapper():
+    """Both intra-cluster replicas and the standby_cluster clone must run the wrapper."""
+    context = _base_context()
+    vm = _yaml_load(_MERGED_TEMPLATE.render(substrate="vm", **context))
+    command = f"/bin/sh {context['conf_path']}/create_replica.sh"
+    assert vm["postgresql"]["create_replica_methods"] == ["clean_basebackup"]
+    assert vm["postgresql"]["clean_basebackup"] == {"command": command}
+
+    context = _base_context() | {"primary_cluster_endpoint": "10.20.30.40"}
+    vm = _yaml_load(_MERGED_TEMPLATE.render(substrate="vm", **context))
+    standby = vm["bootstrap"]["dcs"]["standby_cluster"]
+    assert standby["create_replica_methods"] == ["clean_basebackup"]
+
+
+def test_k8s_replica_methods_are_unchanged():
+    """K8s keeps the built-in basebackup on both clone paths."""
+    context = _base_context()
+    k8s = _yaml_load(_MERGED_TEMPLATE.render(substrate="k8s", **context))
+    assert "create_replica_methods" not in k8s["postgresql"]
+    assert "clean_basebackup" not in k8s["postgresql"]
+
+    context = _base_context() | {"primary_cluster_endpoint": "10.20.30.40"}
+    k8s = _yaml_load(_MERGED_TEMPLATE.render(substrate="k8s", **context))
+    standby = k8s["bootstrap"]["dcs"]["standby_cluster"]
+    assert standby["create_replica_methods"] == ["basebackup"]
+
+
+def test_create_replica_script_clears_leftovers_and_clones(tmp_path):
+    """Clear the stale clone leftovers, then clone through pg_basebackup.
+
+    The wrapper empties the stale temp-tablespace and WAL leftovers, keeps the
+    directories themselves, translates Patroni's params to pg_basebackup flags and
+    drops the ones pg_basebackup would reject.
+    """
+    temp_dir = tmp_path / "temp" / "16" / "main"
+    wal_dir = tmp_path / "wal" / "16" / "main"
+    stale_tablespace = temp_dir / "PG_16_202307071"
+    stale_tablespace.mkdir(parents=True)
+    (stale_tablespace / "stale_interrupted_basebackup").write_text("x")
+    wal_dir.mkdir(parents=True)
+    (wal_dir / "000000010000000000000001.partial").write_text("x")
+
+    bin_dir = tmp_path / "pgbin"
+    bin_dir.mkdir()
+    received = tmp_path / "received.log"
+    pg_basebackup = bin_dir / "pg_basebackup"
+    pg_basebackup.write_text(f'printf "%s\\n" "$@" >> "{received}"\n')
+    pg_basebackup.chmod(0o755)
+
+    script = Template(_replica_script_source()).render(
+        pg_bin_dir=str(bin_dir),
+        temp_dir=str(temp_dir),
+        wal_dir=str(wal_dir),
+    )
+    script_path = tmp_path / "create_replica.sh"
+    script_path.write_text(script)
+
+    subprocess.run(
+        [
+            "/bin/sh",
+            str(script_path),
+            "--scope=patroni-cluster",
+            "--role=replica",
+            f"--datadir={tmp_path}/data/main",
+            "--connstring=host=10.20.30.40 user=replication",
+        ],
+        check=True,
+    )
+
+    assert not stale_tablespace.exists()
+    assert temp_dir.is_dir()
+    assert wal_dir.is_dir()
+    assert list(wal_dir.iterdir()) == []
+    args = received.read_text().splitlines()
+    assert f"--pgdata={tmp_path}/data/main" in args
+    assert f"--waldir={wal_dir}" in args
+    assert "--dbname=host=10.20.30.40 user=replication" in args
+    assert "-X" in args and "stream" in args
+    assert "--scope=patroni-cluster" not in args
+    assert "--role=replica" not in args

@@ -7,6 +7,7 @@ from unittest.mock import Mock, PropertyMock, call, patch
 
 import pytest
 from ops import ModelError, SecretNotFoundError
+from single_kernel_postgresql.config.enums import Substrates
 from single_kernel_postgresql.config.literals import (
     APP_SCOPE,
     ASYNC_SHARED_SECRET_ID_KEY,
@@ -571,3 +572,61 @@ def test_update_primary_cluster_data_survives_a_stale_relation(harness, manager)
 def test_get_shared_secret_returns_none_when_the_label_secret_is_missing(harness, manager):
     """A missing peer app secret must read as 'not created yet', not crash."""
     assert manager.get_shared_secret() is None
+
+
+# teardown stop protection
+
+
+def test_stop_patroni_with_retries_pauses_and_fast_stops_postgresql_first(
+    harness, manager, substrate
+):
+    """Tear down only after the pause landed, with a direct fast stop.
+
+    No member may exit unpaused: the leader's exit would hand the cluster to a
+    Sync Standby mid-teardown. PostgreSQL is fast-stopped directly because a paused
+    Patroni leaves it running for systemd to Smart-Shutdown.
+    """
+    if substrate == Substrates.K8S:
+        pytest.skip("VM only")
+    event = Mock()
+    order = []
+    with (
+        patch.object(
+            manager.patroni_manager,
+            "pause_patroni",
+            side_effect=lambda: order.append("pause") or True,
+        ),
+        patch.object(manager.workload, "stop_postgresql", side_effect=lambda: order.append("pg")),
+        patch.object(
+            manager.patroni_manager,
+            "stop_patroni",
+            side_effect=lambda: order.append("patroni") or True,
+        ),
+    ):
+        assert manager._stop_patroni_with_retries(event) is True
+
+    assert order == ["pause", "pg", "patroni"]
+    event.defer.assert_not_called()
+
+
+def test_stop_patroni_with_retries_defers_when_the_pause_does_not_land(
+    harness, manager, substrate
+):
+    """Defer when the pause does not land.
+
+    Stopping while the cluster could still fail over recreates the orphaned
+    timeline: retry the pause instead of tearing down unprotected.
+    """
+    if substrate == Substrates.K8S:
+        pytest.skip("VM only")
+    event = Mock()
+    with (
+        patch.object(manager.patroni_manager, "pause_patroni", return_value=False),
+        patch.object(manager.workload, "stop_postgresql") as stop_postgresql,
+        patch.object(manager.patroni_manager, "stop_patroni") as stop_patroni,
+    ):
+        assert manager._stop_patroni_with_retries(event) is False
+
+    event.defer.assert_called_once()
+    stop_patroni.assert_not_called()
+    stop_postgresql.assert_not_called()
