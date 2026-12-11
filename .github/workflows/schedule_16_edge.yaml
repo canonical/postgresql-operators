@@ -1,11 +1,11 @@
 # Copyright 2026 Canonical Ltd.
 # See LICENSE file for licensing details.
-name: Scheduled tests (14/edge)
+name: Scheduled run (16/edge)
 
 on:
   # GitHub will only trigger workflows `on: schedule` for workflow files in the default GitHub branch
   schedule:
-    - cron: '53 23 * * *'  # Daily at 23:53 UTC
+    - cron: '53 1 * * *'  # Daily at 01:53 UTC
 
 jobs:
   trigger:
@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Trigger workflow
-        run: gh workflow --repo '${{ github.repository }}' run ci.yaml --ref 14/edge
+        run: gh workflow --repo '${{ github.repository }}' run nightly.yaml --ref 16/edge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     permissions:

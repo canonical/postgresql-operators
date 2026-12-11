@@ -8,6 +8,10 @@ on:
           Use canonical/data-platform-workflows build_charm.yaml to build the charm(s)
         required: true
         type: string
+      path-to-charm-directory:
+        description: Charm directory to test, relative to the repository root (kubernetes or machines)
+        required: true
+        type: string
     secrets:
       AWS_ACCESS_KEY:
         required: true
@@ -17,10 +21,16 @@ on:
         required: true
       GCP_SECRET_KEY:
         required: true
+      UBUNTU_PRO_TOKEN:
+        required: true
+      LANDSCAPE_ACCOUNT_NAME:
+        required: true
+      LANDSCAPE_REGISTRATION_KEY:
+        required: true
 
 jobs:
   collect-integration-tests:
-    name: Collect integration test spread jobs
+    name: Collect spread jobs | ${{ inputs.path-to-charm-directory }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,6 +45,7 @@ jobs:
           pipx install tox poetry
       - name: Collect spread jobs
         id: collect-jobs
+        working-directory: ${{ inputs.path-to-charm-directory }}
         shell: python
         run: |
           import json
@@ -90,6 +101,7 @@ jobs:
               file.write(output)
       - name: Generate Allure default test results
         if: ${{ github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
+        working-directory: ${{ inputs.path-to-charm-directory }}
         run: tox run -e integration -- tests/integration --allure-default-dir=allure-default-results
       - name: Upload Allure default results
         # Default test results in case the integration tests time out or runner set up fails
@@ -97,8 +109,8 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
         uses: actions/upload-artifact@v7
         with:
-          name: allure-default-results-integration-test
-          path: allure-default-results/
+          name: allure-default-results-integration-test-${{ inputs.path-to-charm-directory }}
+          path: ${{ inputs.path-to-charm-directory }}/allure-default-results/
           if-no-files-found: error
     outputs:
       jobs: ${{ steps.collect-jobs.outputs.jobs }}
@@ -114,12 +126,13 @@ jobs:
     needs:
       - collect-integration-tests
     runs-on: ${{ matrix.job.runner }}
-    timeout-minutes: 222  # Sum of steps `timeout-minutes` + 5
+    timeout-minutes: 222  # Sum of steps `timeout-minutes` + 5 (including the kubernetes-only steps)
     environment:
       name: integration-test
       deployment: false
     steps:
       - name: Purge Docker
+        if: ${{ inputs.path-to-charm-directory == 'kubernetes' }}
         # GitHub-hosted Azure runners ship Docker pre-installed and active.
         # Canonical K8s requires "A system with no previous installations
         # of containerd/docker as this may cause conflicts"
@@ -134,6 +147,7 @@ jobs:
           sudo nft flush ruleset
           sudo ip link delete docker0 2>/dev/null || true
       - name: Remove podman CNI bridge config
+        if: ${{ inputs.path-to-charm-directory == 'kubernetes' }}
         # Ubuntu 24.04 runners ship podman with a CNI bridge config
         # (/etc/cni/net.d/87-podman-bridge.conflist) that sorts
         # lexicographically before Cilium's config (05-cilium.conflist).
@@ -165,40 +179,66 @@ jobs:
         with:
           pattern: ${{ inputs.artifact-prefix }}-*
           merge-multiple: true
+      - name: Make common/ available next to the spread project
+        run: sudo ln -s "$GITHUB_WORKSPACE/common" /root/common
       - name: Run spread job
         timeout-minutes: 180
         id: spread
         # TODO: replace with `charmcraft test` when
         # https://github.com/canonical/charmcraft/issues/2105 and
         # https://github.com/canonical/charmcraft/issues/2130 fixed
+        working-directory: ${{ inputs.path-to-charm-directory }}
         run: ~/go/bin/spread -vv -artifacts=artifacts "${VAR_SPREAD_JOB}"
         env:
           AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
           AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
           GCP_ACCESS_KEY: ${{ secrets.GCP_ACCESS_KEY }}
           GCP_SECRET_KEY: ${{ secrets.GCP_SECRET_KEY }}
+          # Ubuntu Pro and Landscape are only used by the machines charm tests
+          UBUNTU_PRO_TOKEN: ${{ inputs.path-to-charm-directory == 'machines' && secrets.UBUNTU_PRO_TOKEN || '' }}
+          LANDSCAPE_ACCOUNT_NAME: ${{ inputs.path-to-charm-directory == 'machines' && secrets.LANDSCAPE_ACCOUNT_NAME || '' }}
+          LANDSCAPE_REGISTRATION_KEY: ${{ inputs.path-to-charm-directory == 'machines' && secrets.LANDSCAPE_REGISTRATION_KEY || '' }}
           VAR_SPREAD_JOB: ${{ matrix.job.spread_job }}
           # Only set for test_terraform_deploy.py
           TERRAFORM_CHARM_SOURCE: ${{ matrix.job.terraform_charm_source }}
+      - name: Check spread name for Allure collection
+        id: check-spread-name
+        # `terraform_charm_source != 'charmhub'`: the "local" terraform job runs a superset of the
+        # "charmhub" one, with overlapping pytest test IDs
+        if: ${{ inputs.path-to-charm-directory == 'machines' && (success() || (failure() && steps.spread.outcome == 'failure')) && matrix.job.terraform_charm_source != 'charmhub' && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
+        run: |
+          if [[ '${{ matrix.job.spread_job }}' =~ ^github-ci:ubuntu-[0-9][0-9].04:[a-z_\/\.0-9]+:juju36$ ]]; then
+              echo "match=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Upload Allure results
         timeout-minutes: 3
         # Only upload results from one spread system & one spread variant
         # Allure can only process one result per pytest test ID. If parameterization is done via
         # spread instead of pytest, there will be overlapping pytest test IDs.
-        # `terraform_charm_source != 'charmhub'`: the "local" terraform job runs a superset of the
-        # "charmhub" one, with overlapping pytest test IDs
-        if: ${{ (success() || (failure() && steps.spread.outcome == 'failure')) && matrix.job.terraform_charm_source != 'charmhub' && startsWith(matrix.job.spread_job, 'github-ci:ubuntu-24.04:') && endsWith(matrix.job.spread_job, ':juju36') && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
+        # machines: selected by the check-spread-name step
+        # kubernetes: `terraform_charm_source != 'charmhub'`: the "local" terraform job runs a
+        # superset of the "charmhub" one, with overlapping pytest test IDs
+        if: ${{ (success() || (failure() && steps.spread.outcome == 'failure')) && (steps.check-spread-name.outputs.match == 'true' || (inputs.path-to-charm-directory == 'kubernetes' && matrix.job.terraform_charm_source != 'charmhub' && startsWith(matrix.job.spread_job, 'github-ci:ubuntu-24.04:') && endsWith(matrix.job.spread_job, ':juju36'))) && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
         uses: actions/upload-artifact@v7
         with:
-          name: allure-results-integration-test-${{ matrix.job.name_in_artifact }}
-          path: artifacts/${{ matrix.job.spread_job }}/allure-results/
+          name: allure-results-integration-test-${{ inputs.path-to-charm-directory }}-${{ matrix.job.name_in_artifact }}
+          path: ${{ inputs.path-to-charm-directory }}/artifacts/${{ matrix.job.spread_job }}/allure-results/
           if-no-files-found: error
       - timeout-minutes: 1
         if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
         run: snap list
+      - name: lxc image list
+        timeout-minutes: 1
+        if: ${{ inputs.path-to-charm-directory == 'machines' && (success() || (failure() && steps.spread.outcome == 'failure')) }}
+        # sudo needed since spread runs scripts as root
+        run: sudo lxc image list
       - name: Select model
         timeout-minutes: 1
-        if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
+        # `!contains(matrix.job.spread_job, 'juju29')` workaround for juju 2 error:
+        # "ERROR cannot acquire lock file to read controller concierge-microk8s: unable to open
+        # /tmp/juju-store-lock-3635383939333230: permission denied"
+        # Unable to workaround error with `sudo rm /tmp/juju-*`
+        if: ${{ !contains(matrix.job.spread_job, 'juju29') && (success() || (failure() && steps.spread.outcome == 'failure')) }}
         id: juju-switch
         run: |
           # sudo needed since spread runs scripts as root
@@ -207,22 +247,22 @@ jobs:
           mkdir ~/logs/
       - name: juju status
         timeout-minutes: 1
-        if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
-        run: sudo juju status --color --relations | tee ~/logs/juju-status.txt
+        if: ${{ !contains(matrix.job.spread_job, 'juju29') && (success() || (failure() && steps.spread.outcome == 'failure')) }}
+        run: sudo juju status --color --relations --storage | tee ~/logs/juju-status.txt
       - name: juju debug-log
         timeout-minutes: 3
-        if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
+        if: ${{ !contains(matrix.job.spread_job, 'juju29') && (success() || (failure() && steps.spread.outcome == 'failure')) }}
         run: sudo juju debug-log --color --replay --no-tail | tee ~/logs/juju-debug-log.txt
       - name: jhack tail
         timeout-minutes: 3
-        if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
+        if: ${{ !contains(matrix.job.spread_job, 'juju29') && (success() || (failure() && steps.spread.outcome == 'failure')) }}
         run: sudo jhack tail --printer raw --replay --no-watch | tee ~/logs/jhack-tail.txt
       - name: Upload logs
         timeout-minutes: 5
-        if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
+        if: ${{ !contains(matrix.job.spread_job, 'juju29') && (success() || (failure() && steps.spread.outcome == 'failure')) }}
         uses: actions/upload-artifact@v7
         with:
-          name: logs-integration-test-${{ matrix.job.name_in_artifact }}
+          name: logs-integration-test-${{ inputs.path-to-charm-directory }}-${{ matrix.job.name_in_artifact }}
           path: ~/logs/
           if-no-files-found: error
       - name: Disk usage
@@ -233,7 +273,7 @@ jobs:
     cache-mode: none
 
   allure-report:
-    name: Publish Allure report
+    name: Publish Allure report | ${{ inputs.path-to-charm-directory }}
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
     concurrency:
       group: github-pages
@@ -253,13 +293,15 @@ jobs:
               raise Exception(
                   "Allure Report generation assumes `workflow_dispatch` is triggered on a branch"
               )
-          output = f"branch={os.environ['VAR_REF_NAME'].replace('/', '_')}"
+          # One report directory per branch and charm
+          output = f"branch={os.environ['VAR_REF_NAME'].replace('/', '_')}-{os.environ['VAR_PATH']}"
           print(output)
           with open(os.environ["GITHUB_OUTPUT"], "a") as file:
               file.write(output)
         env:
           VAR_REF: ${{ github.ref }}
           VAR_REF_NAME: ${{ github.ref_name }}
+          VAR_PATH: ${{ inputs.path-to-charm-directory }}
       - name: Download Allure
         # Following instructions from https://allurereport.org/docs/install-for-linux/#install-from-a-deb-package
         run: gh release download --repo allure-framework/allure2 --pattern 'allure_*.deb'
@@ -290,12 +332,12 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: allure-default-results/
-          name: allure-default-results-integration-test
+          name: allure-default-results-integration-test-${{ inputs.path-to-charm-directory }}
       - name: Download test results
         uses: actions/download-artifact@v8
         with:
           path: allure-results/
-          pattern: allure-results-integration-test-*
+          pattern: allure-results-integration-test-${{ inputs.path-to-charm-directory }}-*
           merge-multiple: true
       - name: Combine Allure default results & actual results
         # For every test: if actual result available, use that. Otherwise, use default result

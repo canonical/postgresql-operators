@@ -1,7 +1,7 @@
 # Copyright 2026 Canonical Ltd.
 # See LICENSE file for licensing details.
 
-name: Weekly TICS scan (charms)
+name: Weekly TICS scan
 
 on:
   schedule:
@@ -21,7 +21,13 @@ jobs:
           - ref: 14/edge
             operator: machines
             project: postgresql-operator-14
-    uses: $/.github/workflows/tiobe_scan_charms.yaml
+          - ref: 16/edge
+            operator: kubernetes
+            project: postgresql-k8s-operator-16
+          - ref: 16/edge
+            operator: machines
+            project: postgresql-operator-16
+    uses: $/.github/workflows/tiobe_scan.yaml
     with:
       ref: ${{ matrix.ref }}
       operator: ${{ matrix.operator }}

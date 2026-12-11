@@ -2,7 +2,7 @@
 
 [![CharmHub Badge](https://charmhub.io/postgresql/badge.svg?channel=16%2Fstable)](https://charmhub.io/postgresql?channel=16%2Fstable)
 [![Release](https://github.com/canonical/postgresql-operator/actions/workflows/release.yaml/badge.svg?branch=16%2Fedge)](https://github.com/canonical/postgresql-operator/actions/workflows/release.yaml?query=branch%3A16%2Fedge)
-[![Tests](https://github.com/canonical/postgresql-operator/actions/workflows/ci.yaml/badge.svg?branch=16%2Fedge)](https://github.com/canonical/postgresql-operator/actions/workflows/ci.yaml?query=branch%3A16%2Fedge)
+[![Tests](https://github.com/canonical/postgresql-operators/actions/workflows/ci.yaml/badge.svg?branch=16%2Fedge)](https://github.com/canonical/postgresql-operators/actions/workflows/ci.yaml?query=branch%3A16%2Fedge)
 
 
 This repository contains a charmed operator for deploying [PostgreSQL](https://www.postgresql.org/about/) on virtual machines via the [Juju orchestration engine](https://juju.is/).
@@ -147,18 +147,18 @@ juju remove-relation postgresql self-signed-certificates
 
 ## Security
 
-Security issues in the Charmed PostgreSQL Operator can be reported through [private security reports](https://github.com/canonical/postgresql-operator/security/advisories/new) on GitHub.
-For more information, see the [Security policy](SECURITY.md).
+Security issues in the Charmed PostgreSQL Operator can be reported through [private security reports](https://github.com/canonical/postgresql-operators/security/advisories/new) on GitHub.
+For more information, see the [Security policy](../SECURITY.md).
 
 ## Contributing
 
 * For best practices on how to write and contribute to charms, see the [Juju SDK docs](https://juju.is/docs/sdk/how-to)
 * For more specific developer guidance for contributions to Charmed PostgreSQL, see the file [CONTRIBUTING.md](CONTRIBUTING.md)
 * Report security issues for the Charmed PostgreSQL Operator through [LaunchPad](https://wiki.ubuntu.com/DebuggingSecurity#How%20to%20File).
-* Report technical issues, bug reports and feature requests through the [GitHub Issues tab](https://github.com/canonical/postgresql-operator/issues).
+* Report technical issues, bug reports and feature requests through the [GitHub Issues tab](https://github.com/canonical/postgresql-operators/issues).
 
 ## Licensing and trademark
 
-The Charmed PostgreSQL Operator is distributed under the [Apache Software License, version 2.0](https://github.com/canonical/postgresql-operator/blob/main/LICENSE). It installs, operates and depends on [PostgreSQL](https://www.postgresql.org/ftp/source/), which is licensed under the [PostgreSQL License](https://www.postgresql.org/about/licence/), a liberal Open Source license similar to the BSD or MIT licenses.
+The Charmed PostgreSQL Operator is distributed under the [Apache Software License, version 2.0](LICENSE). It installs, operates and depends on [PostgreSQL](https://www.postgresql.org/ftp/source/), which is licensed under the [PostgreSQL License](https://www.postgresql.org/about/licence/), a liberal Open Source license similar to the BSD or MIT licenses.
 
 PostgreSQL is a trademark or registered trademark of PostgreSQL Global Development Group. Other trademarks are property of their respective owners.
