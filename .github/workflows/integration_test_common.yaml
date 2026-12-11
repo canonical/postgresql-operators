@@ -6,7 +6,7 @@ on:
           Prefix for the test charm package GitHub artifacts
 
           Built in ci.yaml with data-platform-workflows build_charm.yaml: one artifact per test
-          charm and platform (`<prefix>-tests-charms-postgresql_vm_test_charm--platform-ubuntu@24.04-amd64`, ...)
+          charm and platform (`<prefix>-common-tests-charms-postgresql_vm_test_charm--platform-ubuntu@24.04-amd64`, ...)
         required: true
         type: string
     secrets:
@@ -32,6 +32,9 @@ jobs:
     name: Collect integration test spread jobs
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: common
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -151,7 +154,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: allure-default-results-integration-test
-          path: allure-default-results/
+          path: common/allure-default-results/
           if-no-files-found: error
     outputs:
       jobs: ${{ steps.collect-jobs.outputs.jobs }}
@@ -171,6 +174,9 @@ jobs:
     environment:
       name: integration-test
       deployment: false
+    defaults:
+      run:
+        working-directory: common
     steps:
       - name: Checkout
         timeout-minutes: 3
@@ -227,11 +233,11 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           # All architectures: test_wrong_arch.py deploys the charm of the other architecture
-          pattern: ${{ inputs.artifact-prefix }}-tests-charms-postgresql_${{ matrix.job.substrate }}_test_charm--platform-*
+          pattern: ${{ inputs.artifact-prefix }}-common-tests-charms-postgresql_${{ matrix.job.substrate }}_test_charm--platform-*
           merge-multiple: true
           # The artifacts keep the path from the repository root, so the charms land in
-          # tests/charms/postgresql_<substrate>_test_charm/, where the `charm` fixture
-          # (tests/integration/charm/conftest.py) looks for them
+          # common/tests/charms/postgresql_<substrate>_test_charm/, where the `charm` fixture
+          # (common/tests/integration/charm/conftest.py) looks for them
           path: .
       - name: Run spread job
         timeout-minutes: 180
@@ -258,7 +264,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: allure-results-integration-test-${{ matrix.job.substrate }}-${{ matrix.job.name_in_artifact }}
-          path: artifacts/${{ matrix.job.spread_job }}/allure-results/
+          path: common/artifacts/${{ matrix.job.spread_job }}/allure-results/
           if-no-files-found: error
       - timeout-minutes: 1
         if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}

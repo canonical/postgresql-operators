@@ -434,13 +434,13 @@ def test_start_raft_observer(observer_manager, substrate):
             return
 
         # Get the expected content from a file.
-        with open("single_kernel_postgresql/templates/vm/raft-observer.service.j2") as file:
+        with open("src/single_kernel_postgresql/templates/vm/raft-observer.service.j2") as file:
             contents = file.read()
             template = Template(contents)
         expected_service = template.render(
             envvars={"ENV": "var"}, script="-m single_kernel_postgresql.scripts.raft_observer"
         )
-        with open("single_kernel_postgresql/templates/vm/raft-observer.timer.j2") as file:
+        with open("src/single_kernel_postgresql/templates/vm/raft-observer.timer.j2") as file:
             contents = file.read()
             template = Template(contents)
         expected_timer = template.render()

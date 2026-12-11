@@ -47,6 +47,7 @@ jobs:
         run: sudo snap install astral-uv --classic
       - name: "Export package information"
         id: export
+        working-directory: common
         run: |
           VERSION=$(uv version --short)
           if [ "$(git tag -l "${VERSION}")" ]; then
@@ -55,12 +56,13 @@ jobs:
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
       - name: "Build package"
+        working-directory: common
         run: uv build
       - name: "Store the distribution packages"
         uses: actions/upload-artifact@v7
         with:
           name: distfiles
-          path: dist/
+          path: common/dist/
     permissions: {}
     cache-mode: none
 
