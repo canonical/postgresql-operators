@@ -1549,24 +1549,7 @@ class PostgreSQLEventsHandler(Object):
         if not self._vm_peer_relation_changed_gates(event):
             return
 
-        # Start Patroni the first time peer data arrives in the relation, but only
-        # when it is not already running: an unconditional start on every event
-        # enqueues a snap start job that can land inside a deliberate stop of the
-        # service, canceling the stop ("Job ... canceled.") or re-activating the
-        # stopped service seconds later. The cheap snap running-probe is used here,
-        # NOT member_started (which retries over the Patroni API for up to 60s).
-        if not self.workload.is_patroni_running():
-            if self._async_promotion_gated():
-                # The standby conversion owns this start (DPE-12082): the gate
-                # covers a stopped unit and one still owing its promotion
-                # generation. Fall through to the member_started defer below so
-                # the hook re-runs once the conversion (or the admission)
-                # progresses.
-                logger.debug(
-                    "Early exit on_peer_relation_changed: standby conversion or pending promotion owns this unit"
-                )
-            else:
-                self.patroni_manager.start_patroni()
+        self._vm_maybe_start_patroni()
 
         # Assert the member is up and running before marking the unit as active.
         if not self.patroni_manager.member_started:
@@ -1599,6 +1582,26 @@ class PostgreSQLEventsHandler(Object):
             self.charm.async_replication.update_async_replication_data()
 
         self._vm_update_new_unit_status()
+
+    def _vm_maybe_start_patroni(self) -> None:
+        """Start Patroni the first time peer data arrives in the relation, unless gated."""
+        # Only when not already running: an unconditional start on every event
+        # enqueues a snap start job that can land inside a deliberate stop of the
+        # service, canceling the stop ("Job ... canceled.") or re-activating the
+        # stopped service seconds later. The cheap snap running-probe is used here,
+        # NOT member_started (which retries over the Patroni API for up to 60s).
+        if not self.workload.is_patroni_running():
+            if self._async_promotion_gated():
+                # The standby conversion owns this start (DPE-12082): the gate
+                # covers a stopped unit and one still owing its promotion
+                # generation. Fall through to the member_started defer so the
+                # hook re-runs once the conversion (or the admission)
+                # progresses.
+                logger.debug(
+                    "Early exit on_peer_relation_changed: standby conversion or pending promotion owns this unit"
+                )
+            else:
+                self.patroni_manager.start_patroni()
 
     def _vm_peer_relation_changed_gates(self, event: "HookEvent") -> bool:
         """Post-update_config early-exit gates for the VM peer-relation flow (port).
