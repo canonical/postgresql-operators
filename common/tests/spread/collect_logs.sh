@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Collect Juju and workload logs after the spread job (used by .github/workflows/integration_test.yaml,
+# Collect Juju and workload logs after the spread job (used by .github/workflows/integration_test_common.yaml,
 # one CI step per command). Like data-platform-workflows tee-log-for-all-models (v42.1.0), the
 # per-model commands run for every Juju model (no hardcoded model names), with one collapsible group
 # per model (or per unit/pod), so that the output can be read on the GitHub web UI. The output is also

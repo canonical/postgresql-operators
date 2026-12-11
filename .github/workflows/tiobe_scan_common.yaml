@@ -1,7 +1,7 @@
 # Copyright 2025 Canonical Ltd.
 # See LICENSE file for licensing details.
 
-name: Weekly TICS scan
+name: Weekly TICS scan (common)
 
 on:
   schedule:
@@ -11,11 +11,16 @@ on:
 jobs:
   TICS:
     runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: common
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+          sparse-checkout: |
+            common
 
       - name: Create and activate virtual environment
         run: |

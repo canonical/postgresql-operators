@@ -3,7 +3,7 @@ project: postgresql-single-kernel-library
 # Integration tests of the VM and K8s test charms (tests/charms/), run on GitHub Actions.
 # Each task runs on both backends: github-ci-vm (lxd) and github-ci-k8s (Canonical K8s).
 # The test charms are built beforehand (data-platform-workflows build_charm.yaml) and downloaded into
-# tests/charms/<charm>/ by .github/workflows/integration_test.yaml.
+# tests/charms/<charm>/ by .github/workflows/integration_test_common.yaml.
 backends:
   github-ci-vm:
     type: adhoc
@@ -38,6 +38,9 @@ backends:
       LANDSCAPE_REGISTRATION_KEY: '$(HOST: echo $LANDSCAPE_REGISTRATION_KEY)'
       TERRAFORM_CHARM_SOURCE: '$(HOST: echo $TERRAFORM_CHARM_SOURCE)'
       SUBSTRATE: vm
+      FLAKE0_MARKERS: "$(HOST: echo $FLAKE0_MARKERS)"
+      PYTEST_PLUGINS: "$(HOST: echo $PYTEST_PLUGINS)"
+      PYTHONPATH: "$(HOST: echo $PYTHONPATH)"
     systems:
       - ubuntu-24.04:
           username: runner
@@ -71,6 +74,9 @@ backends:
       GCP_SECRET_KEY: '$(HOST: echo $GCP_SECRET_KEY)'
       TERRAFORM_CHARM_SOURCE: '$(HOST: echo $TERRAFORM_CHARM_SOURCE)'
       SUBSTRATE: k8s
+      FLAKE0_MARKERS: "$(HOST: echo $FLAKE0_MARKERS)"
+      PYTEST_PLUGINS: "$(HOST: echo $PYTEST_PLUGINS)"
+      PYTHONPATH: "$(HOST: echo $PYTHONPATH)"
     systems:
       - ubuntu-24.04:
           username: runner

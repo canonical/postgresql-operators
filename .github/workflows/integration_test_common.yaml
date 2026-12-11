@@ -6,7 +6,7 @@ on:
           Prefix for the test charm package GitHub artifacts
 
           Built in ci.yaml with data-platform-workflows build_charm.yaml: one artifact per test
-          charm and platform (`<prefix>-tests-charms-postgresql_vm_test_charm--platform-ubuntu@24.04-amd64`, ...)
+          charm and platform (`<prefix>-common-tests-charms-postgresql_vm_test_charm--platform-ubuntu@24.04-amd64`, ...)
         required: true
         type: string
     secrets:
@@ -24,12 +24,17 @@ on:
         required: true
       LANDSCAPE_REGISTRATION_KEY:
         required: true
+      OPENROUTER_API_KEY:
+        required: false
 
 jobs:
   collect-integration-tests:
     name: Collect integration test spread jobs
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: common
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -149,7 +154,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: allure-default-results-integration-test
-          path: allure-default-results/
+          path: common/allure-default-results/
           if-no-files-found: error
     outputs:
       jobs: ${{ steps.collect-jobs.outputs.jobs }}
@@ -169,6 +174,9 @@ jobs:
     environment:
       name: integration-test
       deployment: false
+    defaults:
+      run:
+        working-directory: common
     steps:
       - name: Checkout
         timeout-minutes: 3
@@ -206,6 +214,13 @@ jobs:
           sudo rm -f /etc/cni/net.d/87-podman-bridge.conflist
       # TODO: remove when https://github.com/canonical/charmcraft/issues/2105 and
       # https://github.com/canonical/charmcraft/issues/2130 fixed
+      - name: Start telemetry for error classification
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: canonical/flake0/.github/actions/collect@v1.0
+        with:
+          phase: start
+          markers: true
       - name: Set up environment
         timeout-minutes: 15
         run: |
@@ -218,11 +233,11 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           # All architectures: test_wrong_arch.py deploys the charm of the other architecture
-          pattern: ${{ inputs.artifact-prefix }}-tests-charms-postgresql_${{ matrix.job.substrate }}_test_charm--platform-*
+          pattern: ${{ inputs.artifact-prefix }}-common-tests-charms-postgresql_${{ matrix.job.substrate }}_test_charm--platform-*
           merge-multiple: true
           # The artifacts keep the path from the repository root, so the charms land in
-          # tests/charms/postgresql_<substrate>_test_charm/, where the `charm` fixture
-          # (tests/integration/charm/conftest.py) looks for them
+          # common/tests/charms/postgresql_<substrate>_test_charm/, where the `charm` fixture
+          # (common/tests/integration/charm/conftest.py) looks for them
           path: .
       - name: Run spread job
         timeout-minutes: 180
@@ -249,7 +264,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: allure-results-integration-test-${{ matrix.job.substrate }}-${{ matrix.job.name_in_artifact }}
-          path: artifacts/${{ matrix.job.spread_job }}/allure-results/
+          path: common/artifacts/${{ matrix.job.spread_job }}/allure-results/
           if-no-files-found: error
       - timeout-minutes: 1
         if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
@@ -339,7 +354,47 @@ jobs:
         timeout-minutes: 1
         if: ${{ success() || (failure() && steps.spread.outcome == 'failure') }}
         run: df --human-readable
-    permissions: {}
+      - name: Stop telemetry for error classification
+        id: collect
+        if: always()
+        timeout-minutes: 5
+        continue-on-error: true
+        uses: canonical/flake0/.github/actions/collect@v1.0
+        with:
+          phase: stop
+          artifact-name: flake0-collect-${{ matrix.job.name_in_artifact }}-${{ github.run_attempt }}
+      - name: Render metrics dashboard
+        if: always()
+        timeout-minutes: 1
+        continue-on-error: true
+        uses: canonical/flake0/.github/actions/plot@v1.0
+        with:
+          bundle-path: ${{ steps.collect.outputs.bundle-path }}
+          artifact-name: flake0-plot-${{ matrix.job.name_in_artifact }}-${{ github.run_attempt }}
+      - name: Classify failure
+        id: classify
+        if: ${{ github.event_name == 'pull_request' && failure() && steps.spread.outcome == 'failure' && !github.event.pull_request.head.repo.fork }}
+        timeout-minutes: 25
+        continue-on-error: true
+        uses: canonical/flake0/.github/actions/classify@v1.0
+        with:
+          openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
+          bundle-path: ${{ steps.collect.outputs.bundle-path }}
+          job-name: ${{ matrix.job.name }}
+      - name: Add PR comment for failure classification
+        if: ${{ github.event_name == 'pull_request' && failure() && steps.classify.outcome != 'skipped' && !github.event.pull_request.head.repo.fork }}
+        timeout-minutes: 1
+        continue-on-error: true
+        uses: canonical/flake0/.github/actions/summarize@v1.0
+        with:
+          leg-id: ${{ matrix.job.name_in_artifact }}
+          job-name: ${{ matrix.job.name }}
+          verdict-path: ${{ steps.classify.outputs.verdict-path }}
+          job-id: ${{ job.check_run_id }}
+    permissions:
+      contents: read
+      actions: read # flake0 error classification needs to read the run history
+      pull-requests: write # flake0 error classification adds a PR comment if tests fail
     cache-mode: none
 
   allure-report:
