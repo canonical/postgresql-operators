@@ -23,6 +23,7 @@ from lightkube.resources.core_v1 import Endpoints, Node, Pod, Service
 from single_kernel_postgresql.config.exceptions import DeployedWithoutTrustError
 from single_kernel_postgresql.config.literals import K8S_POSTGRESQL_SERVICE_NAME
 from single_kernel_postgresql.config.statuses import GeneralStatuses
+from single_kernel_postgresql.core.k8s_client import kubernetes_client
 from single_kernel_postgresql.core.state import CharmState
 from single_kernel_postgresql.managers.base import BaseManager
 from single_kernel_postgresql.utils import (
@@ -55,7 +56,7 @@ class K8sManager(BaseManager):
 
     def _get_node_name_for_pod(self) -> str:
         """Return the node name for this unit's own pod."""
-        client = Client(trust_env=False)
+        client = kubernetes_client()
         pod = client.get(
             Pod,
             name=unit_name_to_pod_name(self.state.peer.unit_name),
@@ -67,7 +68,7 @@ class K8sManager(BaseManager):
 
     def delete_patroni_cluster_resources(self) -> None:
         """Delete the Patroni Endpoints and Services left by a previous cluster."""
-        client = Client(trust_env=False)
+        client = kubernetes_client()
         name = f"patroni-{self.state.model.app.name}"
         for values in itertools.product(
             [Endpoints, Service],
@@ -92,7 +93,7 @@ class K8sManager(BaseManager):
         Args:
             container_name: name of the container to get resources limits for.
         """
-        client = Client(trust_env=False)
+        client = kubernetes_client()
         pod = client.get(
             Pod,
             name=unit_name_to_pod_name(self.state.peer.unit_name),
@@ -106,13 +107,13 @@ class K8sManager(BaseManager):
 
     def get_node_allocable_memory(self) -> int:
         """Return the allocable memory in bytes for the current K8s node."""
-        client = Client(trust_env=False)
+        client = kubernetes_client()
         node = client.get(Node, name=self._get_node_name_for_pod())
         return any_memory_to_bytes(node.status.allocatable["memory"])  # type: ignore
 
     def get_node_cpu_cores(self) -> int:
         """Return the number of CPU cores for the current K8s node."""
-        client = Client(trust_env=False)
+        client = kubernetes_client()
         node = client.get(Node, name=self._get_node_name_for_pod())
         return any_cpu_to_cores(node.status.allocatable["cpu"])  # type: ignore
 
@@ -158,7 +159,7 @@ class K8sManager(BaseManager):
     # -- K8s resource management (port of the K8s charm's section A) ------------------
 
     def _client(self) -> Client:
-        return Client(trust_env=False)
+        return kubernetes_client()
 
     def create_services(self) -> None:
         """Create the kubernetes services for the primary and replicas endpoints (port)."""

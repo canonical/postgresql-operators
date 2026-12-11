@@ -263,7 +263,7 @@ def harness(substrate, test_charm_path):
             # Client-class patches in the k8s manager tests override this guard.
             stack.enter_context(
                 patch(
-                    "single_kernel_postgresql.managers.k8s.Client",
+                    "single_kernel_postgresql.core.k8s_client.Client",
                     return_value=MagicMock(),
                 )
             )

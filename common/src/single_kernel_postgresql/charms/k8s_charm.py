@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import psycopg2
-from lightkube import Client
 from lightkube.core.exceptions import ApiError
 from lightkube.resources.core_v1 import Endpoints
 from ops import ActiveStatus, BlockedStatus, ModelError, StatusBase
@@ -45,6 +44,7 @@ from single_kernel_postgresql.config.literals import (
     USER,
     USER_PASSWORD_KEY,
 )
+from single_kernel_postgresql.core.k8s_client import kubernetes_client
 from single_kernel_postgresql.lib.charms.grafana_k8s.v0.grafana_dashboard import (
     GrafanaDashboardProvider,
 )
@@ -481,7 +481,7 @@ class PostgreSQLK8sCharm(AbstractPostgreSQLCharm):
 
     def fix_leader_annotation(self) -> bool:
         """Fix the leader annotation if it's missing (port)."""
-        client = Client(trust_env=False)
+        client = kubernetes_client()
         try:
             endpoint = client.get(
                 Endpoints, name=self.state.application.cluster_name, namespace=self.model.name

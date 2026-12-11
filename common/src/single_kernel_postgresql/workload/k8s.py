@@ -17,7 +17,6 @@ from urllib.parse import urlparse
 
 from charmlibs import pathops
 from charmlibs.pathops import PathProtocol
-from lightkube import Client
 from lightkube.resources.core_v1 import Endpoints
 from ops import Container, ModelError
 from ops.pebble import (
@@ -63,6 +62,7 @@ from single_kernel_postgresql.config.literals import (
     REPLICATION_USER,
     USER,
 )
+from single_kernel_postgresql.core.k8s_client import kubernetes_client
 from single_kernel_postgresql.utils.postgresql import ACCESS_GROUP_IDENTITY
 from single_kernel_postgresql.workload.base import (
     BackupConfig,
@@ -366,7 +366,7 @@ class K8sWorkload(BaseWorkload):
         """
         if namespace is None:
             raise ValueError("the K8s cluster-info removal requires a namespace")
-        client = Client(trust_env=False)
+        client = kubernetes_client()
         client.delete(Endpoints, name=cluster_name, namespace=namespace)
         client.delete(Endpoints, name=f"{cluster_name}-config", namespace=namespace)
         return CommandResult(return_code=0)

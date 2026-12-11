@@ -65,7 +65,7 @@ def test_create_services_applies_primary_and_replicas(harness, k8s_manager):
     pod0.metadata.ownerReferences = [{"kind": "StatefulSet"}]
     client = Mock()
     client.get.return_value = pod0
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         k8s_manager.create_services()
     assert client.apply.call_count == 2
     applied_names = {call.kwargs["name"] for call in client.apply.call_args_list}
@@ -77,7 +77,7 @@ def test_create_services_applies_primary_and_replicas(harness, k8s_manager):
 
 def test_patch_pod_labels_patches_cluster_labels(harness, k8s_manager):
     client = Mock()
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         k8s_manager.patch_pod_labels("postgresql-k8s/0")
     client.patch.assert_called_once()
     labels = client.patch.call_args.kwargs["obj"]["metadata"]["labels"]
@@ -90,7 +90,7 @@ def test_k8s_client_is_proxy_blind(harness, k8s_manager):
     # directly from inside the pod — never through a hook-environment proxy —
     # mirroring trust_env=False in the httpx and requests Patroni paths.
     client = Mock()
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client) as _client:
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client) as _client:
         k8s_manager.patch_pod_labels("postgresql-k8s/0")
     assert _client.call_args.kwargs["trust_env"] is False
 
@@ -100,7 +100,7 @@ def test_check_headless_service_raises_on_missing(harness, k8s_manager):
     client = Mock()
     client.get.side_effect = api_error
     with (
-        patch("single_kernel_postgresql.managers.k8s.Client", return_value=client),
+        patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client),
         pytest.raises(RuntimeError),
     ):
         k8s_manager.check_headless_service()
@@ -123,7 +123,7 @@ def test_reparent_services_on_stop(harness, k8s_manager):
     client.get.return_value = pod0
     # The charm lists BOTH label sets per kind (4 sightings) and reparents on each.
     client.list.side_effect = [[svc], [svc], [svc], [svc]]
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         k8s_manager.reparent_services_on_stop()
     # The same Patroni-created resource is listed twice (Service + Endpoints) and
     # reparented on each sighting — faithful to the charm's double-listing flow.
@@ -135,7 +135,7 @@ def test_reparent_services_on_stop(harness, k8s_manager):
 
 def test_cleanup_old_cluster_resources_deletes_suffixes(harness, k8s_manager):
     client = Mock()
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         k8s_manager.cleanup_old_cluster_resources()
     deleted = {call.kwargs["name"] for call in client.delete.call_args_list}
     assert deleted == {
@@ -149,7 +149,7 @@ def test_cleanup_old_cluster_resources_blocks_without_trust(harness, k8s_manager
     error = ApiError(status=SimpleNamespace(code=403, message="Forbidden"))
     client.delete.side_effect = error
     with (
-        patch("single_kernel_postgresql.managers.k8s.Client", return_value=client),
+        patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client),
         patch.object(k8s_manager, "on_deployed_without_trust") as no_trust,
     ):
         k8s_manager.cleanup_old_cluster_resources()
@@ -163,7 +163,7 @@ def test_cleanup_old_cluster_resources_reraises_unexpected_api_errors(harness, k
     error = ApiError(status=SimpleNamespace(code=500, message="boom"))
     client.delete.side_effect = error
     with (
-        patch("single_kernel_postgresql.managers.k8s.Client", return_value=client),
+        patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client),
         pytest.raises(ApiError),
     ):
         k8s_manager.cleanup_old_cluster_resources()
