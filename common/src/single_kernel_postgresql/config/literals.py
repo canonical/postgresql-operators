@@ -139,6 +139,11 @@ CONTAINER_NAME = "postgresql"
 
 API_REQUEST_TIMEOUT = 5
 
+# ops passes each action result to the `action-set` hook tool as a single command-line argument, and
+# the kernel rejects the exec with "[Errno 7] Argument list too long" (E2BIG) once a single argument
+# exceeds MAX_ARG_STRLEN (131072 bytes). Keep headroom for the result key and the hook environment.
+MAX_ACTION_RESULT_BYTES = 120_000
+
 
 # --- Shared constants migrated from the charms ---
 
