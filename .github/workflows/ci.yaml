@@ -15,25 +15,6 @@ on:
   # Not used on 16/edge. Kept until 14/edge has its own nightly.yaml:
   # schedule_14_edge.yaml dispatches ci.yaml there
   workflow_dispatch:
-  # Triggered on push to branch "16/edge" by .github/workflows/release.yaml
-  workflow_call:
-    secrets:
-      AWS_ACCESS_KEY:
-        required: true
-      AWS_SECRET_KEY:
-        required: true
-      GCP_ACCESS_KEY:
-        required: true
-      GCP_SECRET_KEY:
-        required: true
-      UBUNTU_PRO_TOKEN:
-        required: true
-      LANDSCAPE_ACCOUNT_NAME:
-        required: true
-      LANDSCAPE_REGISTRATION_KEY:
-        required: true
-      OPENROUTER_API_KEY:
-        required: false
 
 jobs:
   lint-workflows:
