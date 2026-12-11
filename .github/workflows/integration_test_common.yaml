@@ -5,7 +5,7 @@ on:
         description: |
           Prefix for the test charm package GitHub artifacts
 
-          Built in ci.yaml with data-platform-workflows build_charm.yaml: one artifact per test
+          Built in ci.yaml and nightly.yaml with data-platform-workflows build_charm.yaml: one artifact per test
           charm and platform (`<prefix>-common-tests-charms-postgresql_vm_test_charm--platform-ubuntu@24.04-amd64`, ...)
         required: true
         type: string

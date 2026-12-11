@@ -1,0 +1,96 @@
+# Copyright 2025 Canonical Ltd.
+# See LICENSE file for licensing details.
+name: Nightly tests
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  # Triggered on schedule by .github/workflows/schedule_*.yaml on default branch
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build charm | ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - kubernetes
+          - machines
+    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
+    with:
+      path-to-charm-directory: ${{ matrix.path }}
+      # Temporary until canonical/charmcraftcache-hub lists this repository's machines and kubernetes charms
+      cache: false
+    permissions:
+      contents: read
+    cache-mode: none
+
+  integration-test:
+    name: Integration tests
+    needs:
+      - build
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - kubernetes
+          - machines
+    uses: $/.github/workflows/integration_test.yaml
+    with:
+      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
+      path-to-charm-directory: ${{ matrix.path }}
+    secrets:
+      AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
+      AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
+      GCP_ACCESS_KEY: ${{ secrets.GCP_ACCESS_KEY }}
+      GCP_SECRET_KEY: ${{ secrets.GCP_SECRET_KEY }}
+      UBUNTU_PRO_TOKEN: ${{ secrets.UBUNTU_PRO_TOKEN }}
+      LANDSCAPE_ACCOUNT_NAME: ${{ secrets.LANDSCAPE_ACCOUNT_NAME }}
+      LANDSCAPE_REGISTRATION_KEY: ${{ secrets.LANDSCAPE_REGISTRATION_KEY }}
+    permissions:
+      contents: write  # Needed for Allure Report
+    cache-mode: none
+
+  build-test-charms:
+    # The test charms install the library from common/ (pyproject.toml path
+    # dependency); build_charm.yaml packs with charmcraft monorepo support to make it available
+    strategy:
+      fail-fast: false
+      matrix:
+        substrate:
+          - vm
+          - k8s
+    name: Build ${{ matrix.substrate }} test charm
+    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
+    with:
+      artifact-prefix: test-charm
+      path-to-charm-directory: common/tests/charms/postgresql_${{ matrix.substrate }}_test_charm
+      # Temporary until canonical/charmcraftcache-hub lists this repository's test charms under common/
+      cache: false
+    permissions:
+      contents: read
+    cache-mode: none
+
+  integration-test-common:
+    name: Integration tests | common
+    needs:
+      - build-test-charms
+    uses: $/.github/workflows/integration_test_common.yaml
+    with:
+      artifact-prefix: ${{ needs.build-test-charms.outputs.artifact-prefix }}
+    secrets:
+      AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
+      AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
+      GCP_ACCESS_KEY: ${{ secrets.GCP_ACCESS_KEY }}
+      GCP_SECRET_KEY: ${{ secrets.GCP_SECRET_KEY }}
+      UBUNTU_PRO_TOKEN: ${{ secrets.UBUNTU_PRO_TOKEN }}
+      LANDSCAPE_ACCOUNT_NAME: ${{ secrets.LANDSCAPE_ACCOUNT_NAME }}
+      LANDSCAPE_REGISTRATION_KEY: ${{ secrets.LANDSCAPE_REGISTRATION_KEY }}
+    permissions:
+      contents: write  # Needed for Allure Report
+      pull-requests: write # flake0 error classification adds a PR comment if tests fail
+      actions: read # flake0 error classification needs to read the run history
+    cache-mode: none

@@ -1,6 +1,6 @@
 # Copyright 2025 Canonical Ltd.
 # See LICENSE file for licensing details.
-name: Tests
+name: Pull request
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -9,14 +9,11 @@ concurrency:
 on:
   pull_request:
     paths-ignore:
-      - '.gitignore'
-      - '.jujuignore'
-      - 'LICENSE'
+      - 'docs/**'
       - '**.md'
-      - .github/renovate.json5
-      - '.github/workflows/sync_docs.yaml'
-  schedule:
-    - cron: '53 0 * * *'  # Daily at 00:53 UTC
+      - '.github/renovate.json5'
+  # Not used on 16/edge. Kept until 14/edge has its own nightly.yaml:
+  # schedule_14_edge.yaml dispatches ci.yaml there
   workflow_dispatch:
   # Triggered on push to branch "16/edge" by .github/workflows/release.yaml
   workflow_call:
@@ -47,7 +44,14 @@ jobs:
     cache-mode: none
 
   lint:
-    name: Lint
+    name: Lint | ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - common
+          - kubernetes
+          - machines
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -55,18 +59,26 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Install tox & uv
+      - name: Install tox, poetry & uv
         run: |
           pipx install tox
+          pipx install poetry
           sudo snap install astral-uv --classic
       - name: tox run -e lint
-        working-directory: common
+        working-directory: ${{ matrix.path }}
         run: tox run -e lint
     permissions: {}
     cache-mode: none
 
   unit-test:
-    name: Unit test charm
+    name: Unit test | ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - common
+          - kubernetes
+          - machines
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -74,18 +86,26 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Install tox & uv
+      - name: Install tox, poetry & uv
         run: |
           pipx install tox
+          pipx install poetry
           sudo snap install astral-uv --classic
       - name: Run tests
-        working-directory: common
+        working-directory: ${{ matrix.path }}
         run: tox run -e unit
     permissions: {}
     cache-mode: none
 
   terraform-test:
-    name: Lint & unit test terraform modules
+    name: Lint & unit test terraform module | ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - common
+          - kubernetes
+          - machines
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -95,20 +115,21 @@ jobs:
           persist-credentials: false
       - name: Install Terraform
         run: sudo snap install terraform --classic
-      - name: Install tox & uv
+      - name: Install tox, poetry & uv
         run: |
           pipx install tox
+          pipx install poetry
           sudo snap install astral-uv --classic
       - name: Terraform lint (fmt/init/validate)
-        working-directory: common
+        working-directory: ${{ matrix.path }}
         run: tox run -e lint-terraform
       - name: Module & constraint-composition tests
-        working-directory: common
+        working-directory: ${{ matrix.path }}
         run: tox run -e terraform
     permissions: {}
     cache-mode: none
 
-  build:
+  build-test-charms:
     # The test charms install the library from common/ (pyproject.toml path
     # dependency); build_charm.yaml packs with charmcraft monorepo support to make it available
     strategy:
@@ -128,17 +149,17 @@ jobs:
       contents: read
     cache-mode: none
 
-  integration-test:
-    name: Integration test charm
+  integration-test-common:
+    name: Integration tests | common
     needs:
       - lint-workflows
       - lint
       - unit-test
       - terraform-test
-      - build
+      - build-test-charms
     uses: $/.github/workflows/integration_test_common.yaml
     with:
-      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
+      artifact-prefix: ${{ needs.build-test-charms.outputs.artifact-prefix }}
     secrets:
       AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
       AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
@@ -152,4 +173,51 @@ jobs:
       contents: write  # Needed for Allure Report
       pull-requests: write # flake0 error classification adds a PR comment if tests fail
       actions: read # flake0 error classification needs to read the run history
+    cache-mode: none
+
+  build:
+    name: Build charm | ${{ matrix.path }}
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - kubernetes
+          - machines
+    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
+    with:
+      path-to-charm-directory: ${{ matrix.path }}
+      # Temporary until canonical/charmcraftcache-hub lists this repository's machines and kubernetes charms
+      cache: false
+    permissions:
+      contents: read
+    cache-mode: none
+
+  integration-test:
+    name: Integration tests
+    needs:
+      - lint-workflows
+      - lint
+      - unit-test
+      - terraform-test
+      - build
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - kubernetes
+          - machines
+    uses: $/.github/workflows/integration_test.yaml
+    with:
+      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
+      path-to-charm-directory: ${{ matrix.path }}
+    secrets:
+      AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
+      AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
+      GCP_ACCESS_KEY: ${{ secrets.GCP_ACCESS_KEY }}
+      GCP_SECRET_KEY: ${{ secrets.GCP_SECRET_KEY }}
+      UBUNTU_PRO_TOKEN: ${{ secrets.UBUNTU_PRO_TOKEN }}
+      LANDSCAPE_ACCOUNT_NAME: ${{ secrets.LANDSCAPE_ACCOUNT_NAME }}
+      LANDSCAPE_REGISTRATION_KEY: ${{ secrets.LANDSCAPE_REGISTRATION_KEY }}
+    permissions:
+      contents: write  # Needed for Allure Report
     cache-mode: none
