@@ -362,7 +362,9 @@ def test_start_patroni(substrate, patroni):
         ),
     ):
         assert patroni.start_patroni()
-        start.assert_called_once_with("charmed-postgresql", services=[PATRONI_SERVICE])
+        start.assert_called_once_with(
+            "charmed-postgresql", services=[PATRONI_SERVICE], enable=True
+        )
         assert not patroni.start_patroni()
 
 
@@ -383,7 +385,7 @@ def test_stop_patroni(substrate, patroni, states, expected):
         ) as query,
     ):
         assert patroni.stop_patroni() is expected
-        stop.assert_called_once_with("custom-postgresql", services=[PATRONI_SERVICE])
+        stop.assert_called_once_with("custom-postgresql", services=[PATRONI_SERVICE], disable=True)
         query.assert_called_once_with("custom-postgresql")
         snap_name.assert_called_once_with()
 
@@ -404,6 +406,52 @@ def test_stop_patroni_handles_errors(substrate, patroni):
         query.side_effect = snap.ConnectionError("failed query")
         assert not patroni.stop_patroni()
         query.assert_called_once_with("charmed-postgresql")
+
+
+def test_restart_patroni_restarts_running_service(substrate, patroni):
+    """A running Patroni is restarted via snap.restart, dropping the status memo."""
+    if substrate == Substrates.K8S:
+        pytest.skip("VM only")
+
+    patroni.cached_cluster_status = [{"name": "postgresql-0"}]
+    with (
+        patch.object(patroni.workload, "is_patroni_running", return_value=True),
+        patch("single_kernel_postgresql.managers.patroni.snap.restart") as restart,
+        patch(
+            "single_kernel_postgresql.managers.patroni.service_states",
+            return_value={"patroni": True},
+        ),
+    ):
+        assert patroni.restart_patroni() is True
+    restart.assert_called_once_with("charmed-postgresql", services=[PATRONI_SERVICE])
+    assert "cached_cluster_status" not in patroni.__dict__
+
+
+def test_restart_patroni_delegates_to_start_patroni_when_not_running(substrate, patroni):
+    """A not-running Patroni is recovered through the enabling start path (VM).
+
+    snap restart starts a disabled service WITHOUT re-enabling it, so a
+    not-running service must be recovered via start_patroni (enable=True) —
+    the path that re-enables what stop_patroni(disable=True) disabled
+    (DPE-12082).
+    """
+    if substrate == Substrates.K8S:
+        pytest.skip("VM only")
+
+    patroni.cached_cluster_status = [{"name": "postgresql-0"}]
+    with (
+        patch.object(patroni.workload, "is_patroni_running", return_value=False),
+        patch("single_kernel_postgresql.workload.vm.snap.start") as start,
+        patch(
+            "single_kernel_postgresql.workload.vm.service_states",
+            return_value={"patroni": True},
+        ),
+        patch("single_kernel_postgresql.managers.patroni.snap.restart") as restart,
+    ):
+        assert patroni.restart_patroni() is True
+    start.assert_called_once_with("charmed-postgresql", services=[PATRONI_SERVICE], enable=True)
+    restart.assert_not_called()
+    assert "cached_cluster_status" not in patroni.__dict__
 
 
 def test_switchover(patroni):
@@ -1422,6 +1470,7 @@ def test_cluster_status_mutations_invalidate_the_cache(patroni):
                 "single_kernel_postgresql.managers.patroni.service_states",
                 return_value={"patroni": True},
             ),
+            patch.object(patroni.workload, "is_patroni_running", return_value=True),
         ):
             assert patroni.restart_patroni() is True
 
