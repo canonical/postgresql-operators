@@ -60,6 +60,7 @@ jobs:
           pipx install tox
           sudo snap install astral-uv --classic
       - name: tox run -e lint
+        working-directory: common
         run: tox run -e lint
     permissions: {}
     cache-mode: none
@@ -78,6 +79,7 @@ jobs:
           pipx install tox
           sudo snap install astral-uv --classic
       - name: Run tests
+        working-directory: common
         run: tox run -e unit
     permissions: {}
     cache-mode: none
@@ -98,14 +100,16 @@ jobs:
           pipx install tox
           sudo snap install astral-uv --classic
       - name: Terraform lint (fmt/init/validate)
+        working-directory: common
         run: tox run -e lint-terraform
       - name: Module & constraint-composition tests
+        working-directory: common
         run: tox run -e terraform
     permissions: {}
     cache-mode: none
 
   build:
-    # The test charms install the library from the repository root (pyproject.toml path
+    # The test charms install the library from common/ (pyproject.toml path
     # dependency); build_charm.yaml packs with charmcraft monorepo support to make it available
     strategy:
       fail-fast: false
@@ -117,7 +121,9 @@ jobs:
     uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
     with:
       artifact-prefix: test-charm
-      path-to-charm-directory: tests/charms/postgresql_${{ matrix.substrate }}_test_charm
+      path-to-charm-directory: common/tests/charms/postgresql_${{ matrix.substrate }}_test_charm
+      # Temporary until canonical/charmcraftcache-hub lists this repository's test charms under common/
+      cache: false
     permissions:
       contents: read
     cache-mode: none
@@ -130,7 +136,7 @@ jobs:
       - unit-test
       - terraform-test
       - build
-    uses: $/.github/workflows/integration_test.yaml
+    uses: $/.github/workflows/integration_test_common.yaml
     with:
       artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
     secrets:

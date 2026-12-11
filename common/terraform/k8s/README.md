@@ -54,7 +54,7 @@ No modules.
 
 From the repository root, initialize the Kubernetes module:
 ```shell
-cd terraform/k8s
+cd common/terraform/k8s
 terraform init
 ```
 
