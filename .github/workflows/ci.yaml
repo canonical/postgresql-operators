@@ -35,6 +35,8 @@ on:
         required: true
       LANDSCAPE_REGISTRATION_KEY:
         required: true
+      OPENROUTER_API_KEY:
+        required: false
 
 jobs:
   lint-workflows:
@@ -58,6 +60,7 @@ jobs:
           pipx install tox
           sudo snap install astral-uv --classic
       - name: tox run -e lint
+        working-directory: common
         run: tox run -e lint
     permissions: {}
     cache-mode: none
@@ -76,12 +79,37 @@ jobs:
           pipx install tox
           sudo snap install astral-uv --classic
       - name: Run tests
+        working-directory: common
         run: tox run -e unit
     permissions: {}
     cache-mode: none
 
+  terraform-test:
+    name: Lint & unit test terraform modules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Terraform
+        run: sudo snap install terraform --classic
+      - name: Install tox & uv
+        run: |
+          pipx install tox
+          sudo snap install astral-uv --classic
+      - name: Terraform lint (fmt/init/validate)
+        working-directory: common
+        run: tox run -e lint-terraform
+      - name: Module & constraint-composition tests
+        working-directory: common
+        run: tox run -e terraform
+    permissions: {}
+    cache-mode: none
+
   build:
-    # The test charms install the library from the repository root (pyproject.toml path
+    # The test charms install the library from common/ (pyproject.toml path
     # dependency); build_charm.yaml packs with charmcraft monorepo support to make it available
     strategy:
       fail-fast: false
@@ -93,7 +121,9 @@ jobs:
     uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
     with:
       artifact-prefix: test-charm
-      path-to-charm-directory: tests/charms/postgresql_${{ matrix.substrate }}_test_charm
+      path-to-charm-directory: common/tests/charms/postgresql_${{ matrix.substrate }}_test_charm
+      # Temporary until canonical/charmcraftcache-hub lists this repository's test charms under common/
+      cache: false
     permissions:
       contents: read
     cache-mode: none
@@ -104,8 +134,9 @@ jobs:
       - lint-workflows
       - lint
       - unit-test
+      - terraform-test
       - build
-    uses: $/.github/workflows/integration_test.yaml
+    uses: $/.github/workflows/integration_test_common.yaml
     with:
       artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
     secrets:
@@ -116,6 +147,9 @@ jobs:
       UBUNTU_PRO_TOKEN: ${{ secrets.UBUNTU_PRO_TOKEN }}
       LANDSCAPE_ACCOUNT_NAME: ${{ secrets.LANDSCAPE_ACCOUNT_NAME }}
       LANDSCAPE_REGISTRATION_KEY: ${{ secrets.LANDSCAPE_REGISTRATION_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     permissions:
       contents: write  # Needed for Allure Report
+      pull-requests: write # flake0 error classification adds a PR comment if tests fail
+      actions: read # flake0 error classification needs to read the run history
     cache-mode: none

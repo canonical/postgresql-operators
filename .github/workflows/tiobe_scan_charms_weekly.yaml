@@ -1,0 +1,32 @@
+# Copyright 2026 Canonical Ltd.
+# See LICENSE file for licensing details.
+
+name: Weekly TICS scan (charms)
+
+on:
+  schedule:
+    - cron: "0 4 * * 6" # Every Saturday 4:00 AM UTC
+  workflow_dispatch:
+
+jobs:
+  TICS:
+    name: TICS scan | ${{ matrix.project }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ref: 14/edge
+            operator: kubernetes
+            project: postgresql-k8s-operator-14
+          - ref: 14/edge
+            operator: machines
+            project: postgresql-operator-14
+    uses: $/.github/workflows/tiobe_scan_charms.yaml
+    with:
+      ref: ${{ matrix.ref }}
+      operator: ${{ matrix.operator }}
+      project: ${{ matrix.project }}
+    secrets:
+      TICSAUTHTOKEN: ${{ secrets.TICSAUTHTOKEN }}
+    permissions: {}
+    cache-mode: none
