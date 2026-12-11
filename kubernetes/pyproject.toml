@@ -9,7 +9,7 @@ requires-poetry = ">=2.0.0"
 python = "^3.12"
 pgconnstr = "^1.0.1"
 psycopg2 = "^2.9.13"
-postgresql-charms-single-kernel = {extras = ["postgresql", "k8s"], version = "16.3.33"}
+postgresql-charms-single-kernel = {path = "../common", extras = ["postgresql", "k8s"]}
 
 [tool.poetry.group.charm-libs.dependencies]
 # data_platform_libs/v0/data_interfaces.py
@@ -61,7 +61,7 @@ allure-pytest = "^2.16.2"
 jubilant = "^1.14.0"
 tomli-w = "^1.2.0"
 tomli = "^2.5.0"
-postgresql-charms-single-kernel = "*"
+postgresql-charms-single-kernel = {path = "../common"}
 
 [tool.poetry.group.build-refresh-version]
 optional = true

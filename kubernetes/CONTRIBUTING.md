@@ -43,6 +43,7 @@ tox                        # runs 'lint' and 'unit' environments
 Build the charm in this git repository using:
 
 ```shell
+export CHARMCRAFT_EXPERIMENTAL_MONOREPO=1
 charmcraftcache pack
 ```
 

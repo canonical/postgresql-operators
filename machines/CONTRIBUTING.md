@@ -97,6 +97,7 @@ charmcraftcache --help
 Build the charm (inside this Git repository):
 
 ```shell
+export CHARMCRAFT_EXPERIMENTAL_MONOREPO=1
 charmcraftcache pack
 ```
 
