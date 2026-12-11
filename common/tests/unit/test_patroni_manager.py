@@ -15,7 +15,12 @@ from single_kernel_postgresql.config.exceptions import (
 )
 from single_kernel_postgresql.config.literals import API_REQUEST_TIMEOUT
 from single_kernel_postgresql.core.state import CharmState
-from single_kernel_postgresql.managers.patroni import PatroniManager
+from single_kernel_postgresql.managers.patroni import (
+    PatroniManager,
+    _patroni_get,
+    _patroni_patch,
+    _patroni_post,
+)
 from single_kernel_postgresql.workload.k8s import K8sWorkload
 from single_kernel_postgresql.workload.vm import VMWorkload
 from tenacity import Future, RetryError, stop_after_delay, wait_fixed
@@ -158,7 +163,10 @@ def test_get_patroni_health(patroni):
             "single_kernel_postgresql.managers.patroni.wait_fixed",
             return_value=wait_fixed(0),
         ),
-        patch("requests.get", side_effect=mocked_requests_get) as _get,
+        patch(
+            "single_kernel_postgresql.managers.patroni._patroni_get",
+            side_effect=mocked_requests_get,
+        ) as _get,
         patch(
             "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
             new_callable=PropertyMock,
@@ -258,7 +266,7 @@ def test_is_replication_healthy(patroni):
             "single_kernel_postgresql.managers.patroni.wait_fixed",
             return_value=wait_fixed(0),
         ),
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_primary"
         ) as _get_primary,
@@ -320,7 +328,10 @@ def test_is_member_isolated(patroni):
             "single_kernel_postgresql.managers.patroni.wait_fixed",
             return_value=wait_fixed(0),
         ),
-        patch("requests.get", side_effect=mocked_requests_get) as _get,
+        patch(
+            "single_kernel_postgresql.managers.patroni._patroni_get",
+            side_effect=mocked_requests_get,
+        ) as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_primary"
         ) as _get_primary,
@@ -412,7 +423,7 @@ def test_switchover(patroni):
             "single_kernel_postgresql.managers.patroni.stop_after_delay",
             return_value=stop_after_delay(0),
         ),
-        patch("requests.post") as _post,
+        patch("single_kernel_postgresql.managers.patroni._patroni_post") as _post,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_primary"
         ) as _get_primary,
@@ -503,7 +514,7 @@ def test_update_synchronous_node_count(patroni):
             return_value=stop_after_delay(0),
         ),
         patch("single_kernel_postgresql.managers.patroni.wait_fixed", return_value=wait_fixed(0)),
-        patch("requests.patch") as _patch,
+        patch("single_kernel_postgresql.managers.patroni._patroni_patch") as _patch,
         patch(
             "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
             new_callable=PropertyMock,
@@ -542,7 +553,7 @@ def test_update_synchronous_node_count(patroni):
 
 def test_set_max_timelines_history(patroni):
     with (
-        patch("requests.patch") as _patch,
+        patch("single_kernel_postgresql.managers.patroni._patroni_patch") as _patch,
         patch(
             "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
             new_callable=PropertyMock,
@@ -610,7 +621,7 @@ def test_configure_patroni_on_unit(substrate, patroni):
 
 def test_member_started_true(patroni):
     with (
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.stop_after_delay",
             return_value=stop_after_delay(0),
@@ -648,7 +659,7 @@ def test_member_started_true(patroni):
 
 def test_member_started_false(patroni):
     with (
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.stop_after_delay",
             return_value=stop_after_delay(0),
@@ -686,7 +697,7 @@ def test_member_started_false(patroni):
 
 def test_member_started_error(patroni):
     with (
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.stop_after_delay",
             return_value=stop_after_delay(0),
@@ -724,7 +735,7 @@ def test_member_started_error(patroni):
 
 def test_member_inactive_true(patroni):
     with (
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.stop_after_delay",
             return_value=stop_after_delay(0),
@@ -762,7 +773,7 @@ def test_member_inactive_true(patroni):
 
 def test_member_inactive_false(patroni):
     with (
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.stop_after_delay",
             return_value=stop_after_delay(0),
@@ -800,7 +811,7 @@ def test_member_inactive_false(patroni):
 
 def test_member_inactive_error(patroni):
     with (
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.managers.patroni.stop_after_delay",
             return_value=stop_after_delay(0),
@@ -838,7 +849,7 @@ def test_member_inactive_error(patroni):
 
 def test_member_inactive_patroni_not_running(patroni):
     with (
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
         patch(
             "single_kernel_postgresql.workload.vm.VMWorkload.is_patroni_running",
             return_value=False,
@@ -988,7 +999,7 @@ def test_primary_endpoint_ready(substrate, patroni):
             new_callable=PropertyMock,
             return_value="test-pass",
         ),
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
     ):
         # No primary
         assert not patroni.primary_endpoint_ready
@@ -1033,7 +1044,7 @@ def test_primary_endpoint_ready_brackets_ipv6(substrate, patroni):
             new_callable=PropertyMock,
             return_value="test-pass",
         ),
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
     ):
         _get.return_value.json.return_value = {"state": "running"}
 
@@ -1069,7 +1080,7 @@ def test_primary_endpoint_ready_fails_fast_on_connection_error(substrate, patron
             new_callable=PropertyMock,
             return_value="test-pass",
         ),
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
     ):
         _get.side_effect = requests.exceptions.ConnectionError("connection refused")
         assert not patroni.primary_endpoint_ready
@@ -1101,7 +1112,7 @@ def test_primary_endpoint_ready_still_retries_endpoint_not_ready(substrate, patr
             new_callable=PropertyMock,
             return_value="test-pass",
         ),
-        patch("requests.get") as _get,
+        patch("single_kernel_postgresql.managers.patroni._patroni_get") as _get,
     ):
         _get.return_value.json.return_value = {"state": "stopped"}
         assert not patroni.primary_endpoint_ready
@@ -1133,7 +1144,7 @@ def _switchover_patches(endpoint="endpoint"):
 def test_switchover_posts_to_leader_api_url_when_local_unreachable(patroni):
     with (
         _switchover_patches("postgresql-k8s-2.postgresql-k8s-endpoints"),
-        patch("requests.post") as _post,
+        patch("single_kernel_postgresql.managers.patroni._patroni_post") as _post,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_primary"
         ) as _get_primary,
@@ -1185,7 +1196,7 @@ def test_switchover_posts_to_leader_api_url_when_local_unreachable(patroni):
 def test_switchover_falls_back_to_local_when_cluster_status_unreachable(patroni):
     with (
         _switchover_patches(),
-        patch("requests.post") as _post,
+        patch("single_kernel_postgresql.managers.patroni._patroni_post") as _post,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_primary"
         ) as _get_primary,
@@ -1214,7 +1225,7 @@ def test_switchover_falls_back_to_local_when_cluster_status_unreachable(patroni)
 def test_switchover_hops_within_attempt_and_retries_when_all_targets_down(patroni):
     with (
         _switchover_patches(),
-        patch("requests.post") as _post,
+        patch("single_kernel_postgresql.managers.patroni._patroni_post") as _post,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_primary"
         ) as _get_primary,
@@ -1255,7 +1266,7 @@ def test_switchover_hops_within_attempt_and_retries_when_all_targets_down(patron
 def test_switchover_uses_standby_leader_api_url_on_async_cluster(patroni):
     with (
         _switchover_patches(),
-        patch("requests.post") as _post,
+        patch("single_kernel_postgresql.managers.patroni._patroni_post") as _post,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_standby_leader"
         ) as _get_standby_leader,
@@ -1293,7 +1304,7 @@ def test_switchover_uses_standby_leader_api_url_on_async_cluster(patroni):
 def test_switchover_http_response_does_not_hop(patroni):
     with (
         _switchover_patches("postgresql-k8s-2.postgresql-k8s-endpoints"),
-        patch("requests.post") as _post,
+        patch("single_kernel_postgresql.managers.patroni._patroni_post") as _post,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.get_primary"
         ) as _get_primary,
@@ -1335,7 +1346,7 @@ def test_switchover_fails_fast_when_primary_unresolvable(patroni):
     """A leader-less switchover is never POSTed: fail fast with SwitchoverFailedError."""
     with (
         _switchover_patches(),
-        patch("requests.post") as _post,
+        patch("single_kernel_postgresql.managers.patroni._patroni_post") as _post,
         patch(
             "single_kernel_postgresql.managers.patroni.PatroniManager.cluster_status"
         ) as _cluster_status,
@@ -1436,3 +1447,19 @@ def test_cluster_status_alternative_endpoints_bypass_the_cache(patroni):
         assert patroni.get_primary(alternative_endpoints=["10.9.9.9"]) == "postgresql-0"
         # Two upstream rounds: the alternative (external-cluster) path is never memoized.
         assert _parallel.call_count == 2
+
+
+def test_patroni_request_helpers_bypass_proxy_env():
+    # Regression guard from #132 (DPE-10235): every Patroni REST call must
+    # ignore hook-environment proxies, mirroring trust_env=False in the httpx
+    # path — Patroni is always reached directly.
+    with patch("single_kernel_postgresql.managers.patroni.requests.Session") as _session_cls:
+        session = _session_cls.return_value.__enter__.return_value
+        _patroni_get("https://1.1.1.1:8008/health", verify=None, timeout=5)
+        _patroni_post("https://1.1.1.1:8008/switchover", json={"x": 1})
+        _patroni_patch("https://1.1.1.1:8008/config", json={"y": 2})
+
+    assert session.trust_env is False
+    session.get.assert_called_once_with("https://1.1.1.1:8008/health", verify=None, timeout=5)
+    session.post.assert_called_once_with("https://1.1.1.1:8008/switchover", json={"x": 1})
+    session.patch.assert_called_once_with("https://1.1.1.1:8008/config", json={"y": 2})
