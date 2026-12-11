@@ -62,7 +62,6 @@ exclude-newer = "1 day"
 
 [tool.uv.build-backend]
 module-name = "single_kernel_postgresql"
-module-root = ""
 
 [dependency-groups]
 format = [
@@ -158,4 +157,4 @@ python = ".tox/lint/"
 python-version = "3.12"
 
 [tool.ty.src]
-exclude = ["tests", "single_kernel_postgresql/lib"]
+exclude = ["tests", "src/single_kernel_postgresql/lib"]

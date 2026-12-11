@@ -17,7 +17,7 @@ and [deployment tutorial](https://charmhub.io/postgresql/docs/h-deploy-terraform
 
 From the repository root, initialize the VM module:
 ```shell
-cd terraform/vm
+cd common/terraform/vm
 terraform init
 ```
 
