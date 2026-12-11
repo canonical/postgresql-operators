@@ -77,6 +77,13 @@ logger = logging.getLogger(__name__)
 
 READ_ONLY_MODE_BLOCKING_MESSAGE = "Standalone read-only cluster"
 
+# Standby-bootstrap retry bound (K8s): the converting leader's Patroni clone can
+# fail transiently (unreachable primary endpoint, a bogus DCS leader record); the
+# charm's only bootstrap trigger is the service start, so restart it a bounded
+# number of times, spaced out, instead of deferring forever.
+STANDBY_BOOTSTRAP_RESTART_LIMIT = 3
+STANDBY_BOOTSTRAP_RESTART_INTERVAL_SECS = 120
+
 
 class AsyncReplicationError(PostgreSQLBaseError):
     """Exception class for Async replication."""
@@ -971,6 +978,14 @@ class AsyncReplicationManager(BaseManager):
                 self.state.peer.data.update({
                     "stopped": "",
                     **({"standby-pgdata-cleared": ""} if k8s else {}),
+                    **(
+                        {
+                            "standby-bootstrap-restarts": "",
+                            "standby-bootstrap-restart-at": "",
+                        }
+                        if k8s
+                        else {}
+                    ),
                     "unit-promoted-cluster-counter": self.get_highest_promoted_cluster_counter_value(),
                 })
 
@@ -987,6 +1002,7 @@ class AsyncReplicationManager(BaseManager):
                 if k8s:
                     # If the standby leader fails to start, fix the leader annotation and defer the event.
                     self.fix_leader_annotation()
+                    self._restart_standby_bootstrap_when_due()
                 self.set_unit_status(
                     WaitingStatus("Still starting the database in the standby leader")
                 )
@@ -995,6 +1011,39 @@ class AsyncReplicationManager(BaseManager):
             self.set_unit_status(WaitingStatus("Waiting for the database to start"))
             logger.debug("Deferring on_async_relation_changed: database hasn't started yet.")
             event.defer()
+
+    def _restart_standby_bootstrap_when_due(self) -> None:
+        """Re-trigger the standby bootstrap by restarting Patroni; bounded (K8s only).
+
+        Each restart re-runs Patroni's clone (pg_basebackup); the count and last
+        attempt live in this unit's peer databag so the bound survives restarts.
+        """
+        restarts = int(self.state.peer.data.get("standby-bootstrap-restarts") or 0)
+        if restarts >= STANDBY_BOOTSTRAP_RESTART_LIMIT:
+            logger.debug("Not restarting the standby bootstrap: retry limit reached")
+            return
+        # A populated pgdata means a clone landed or is landing: restarting would
+        # abort it, and a non-starting database on a populated datadir is not a
+        # clone failure.
+        if self.workload.exists(self.workload.paths.data / "PG_VERSION"):
+            logger.debug("Not restarting the standby bootstrap: pgdata is populated")
+            return
+        now = int(datetime.now(UTC).timestamp())
+        last = self.state.peer.data.get("standby-bootstrap-restart-at")
+        if not last:
+            # First observed failure: the initial service start may still be
+            # cloning; only arm the retry clock.
+            self.state.peer.data.update({"standby-bootstrap-restart-at": str(now)})
+            return
+        if now - int(last) < STANDBY_BOOTSTRAP_RESTART_INTERVAL_SECS:
+            logger.debug("Not restarting the standby bootstrap: retrying too soon")
+            return
+        logger.warning("Standby database not starting; restarting Patroni to retry the bootstrap")
+        self.workload.restart_service(K8S_POSTGRESQL_SERVICE_NAME)
+        self.state.peer.data.update({
+            "standby-bootstrap-restarts": str(restarts + 1),
+            "standby-bootstrap-restart-at": str(now),
+        })
 
     def _handle_leader_database_start(self, event: RelationChangedEvent) -> bool:
         """Leader-side handling after the database started; True when the event is deferred."""

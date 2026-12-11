@@ -958,8 +958,6 @@ class PostgreSQLEventsHandler(Object):
         if not self._on_update_status_early_exit_checks(container):
             return
 
-        self._k8s_manager.check_headless_service()
-
         services = container.pebble.get_services(names=[K8S_POSTGRESQL_SERVICE_NAME])
         if len(services) == 0:
             # Service has not been added nor started yet, so don't try to check Patroni API.
@@ -984,6 +982,13 @@ class PostgreSQLEventsHandler(Object):
                     MaintenanceStatus("Database service inactive, restarting")
                 )
                 return
+
+        # A Blocked/Waiting unit must not run the reconciliation below; it may
+        # still have restarted its Patroni service above (self-heal).
+        if not self._blocked_or_waiting_early_exit():
+            return
+
+        self._k8s_manager.check_headless_service()
 
         if (
             self.state.application.is_cluster_restoring_backup
@@ -1016,7 +1021,10 @@ class PostgreSQLEventsHandler(Object):
             return False
 
         self._check_pgdata_storage_size()
+        return True
 
+    def _blocked_or_waiting_early_exit(self) -> bool:
+        """Exit the update-status work when the unit is Blocked/Waiting; True to continue."""
         unit_status = self.state.peer.unit.status
 
         if (
@@ -1038,8 +1046,12 @@ class PostgreSQLEventsHandler(Object):
                 self.config_manager.reconcile_extensions(self.postgresql())
                 return True
 
-            logger.debug("Attempting to fix leader annotation")
-            self.charm.fix_leader_annotation()
+            # Claiming the DCS leadership while the standby conversion holds this
+            # unit's stop marker would seed a stopped unit as the DCS leader; the
+            # converting leader (or Patroni's own election) owns the record then.
+            if not self.state.peer.is_unit_stopped:
+                logger.debug("Attempting to fix leader annotation")
+                self.charm.fix_leader_annotation()
 
             logger.debug("on_update_status early exit: Unit is in Blocked/Waiting status")
             return False
