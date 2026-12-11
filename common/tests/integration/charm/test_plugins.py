@@ -38,7 +38,6 @@ INTARRAY_EXTENSION_STATEMENT = "CREATE TABLE intarray_test (mid INT PRIMARY KEY,
 ISN_EXTENSION_STATEMENT = "SELECT isbn('978-0-393-04002-9');"
 LO_EXTENSION_STATEMENT = "CREATE TABLE lo_test (value lo);"
 LTREE_EXTENSION_STATEMENT = "CREATE TABLE ltree_test (path ltree);"
-OLD_SNAPSHOT_EXTENSION_STATEMENT = "SELECT * from pg_old_snapshot_time_mapping();"
 PG_FREESPACEMAP_EXTENSION_STATEMENT = (
     "CREATE TABLE pg_freespacemap_test (i int);SELECT * FROM pg_freespace('pg_freespacemap_test');"
 )
@@ -145,7 +144,6 @@ def test_plugins(
         "plugin-isn-enable": ISN_EXTENSION_STATEMENT,
         "plugin-lo-enable": LO_EXTENSION_STATEMENT,
         "plugin-ltree-enable": LTREE_EXTENSION_STATEMENT,
-        "plugin-old-snapshot-enable": OLD_SNAPSHOT_EXTENSION_STATEMENT,
         "plugin-pg-freespacemap-enable": PG_FREESPACEMAP_EXTENSION_STATEMENT,
         "plugin-pgrowlocks-enable": PGROWLOCKS_EXTENSION_STATEMENT,
         "plugin-pgstattuple-enable": PGSTATTUPLE_EXTENSION_STATEMENT,
