@@ -481,7 +481,7 @@ class PostgreSQLK8sCharm(AbstractPostgreSQLCharm):
 
     def fix_leader_annotation(self) -> bool:
         """Fix the leader annotation if it's missing (port)."""
-        client = Client()
+        client = Client(trust_env=False)
         try:
             endpoint = client.get(
                 Endpoints, name=self.state.application.cluster_name, namespace=self.model.name

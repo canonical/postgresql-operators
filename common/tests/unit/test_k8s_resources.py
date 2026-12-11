@@ -85,6 +85,16 @@ def test_patch_pod_labels_patches_cluster_labels(harness, k8s_manager):
     assert labels["cluster-name"] == f"patroni-{harness.charm.app.name}"
 
 
+def test_k8s_client_is_proxy_blind(harness, k8s_manager):
+    # Regression guard from #132 (DPE-10235): the Kubernetes API is reached
+    # directly from inside the pod — never through a hook-environment proxy —
+    # mirroring trust_env=False in the httpx and requests Patroni paths.
+    client = Mock()
+    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client) as _client:
+        k8s_manager.patch_pod_labels("postgresql-k8s/0")
+    assert _client.call_args.kwargs["trust_env"] is False
+
+
 def test_check_headless_service_raises_on_missing(harness, k8s_manager):
     api_error = ApiError(status=SimpleNamespace(code=404, message="NotFound"))
     client = Mock()

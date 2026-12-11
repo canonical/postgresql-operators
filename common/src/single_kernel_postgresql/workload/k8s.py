@@ -366,7 +366,7 @@ class K8sWorkload(BaseWorkload):
         """
         if namespace is None:
             raise ValueError("the K8s cluster-info removal requires a namespace")
-        client = Client()
+        client = Client(trust_env=False)
         client.delete(Endpoints, name=cluster_name, namespace=namespace)
         client.delete(Endpoints, name=f"{cluster_name}-config", namespace=namespace)
         return CommandResult(return_code=0)
