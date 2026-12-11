@@ -1,0 +1,10 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:2ei0ip7iu15a2n8rp800 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5l9m9j7g8if9ldlsku7g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:afrnr72ilmpl1j6adt20 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju add-secret --model testing system_users_secret --file /root/snap/juju/common/tmpyk7lsv9z
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju update-secret --model testing system_users_secret --file /root/snap/juju/common/tmps8tfdvqq
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:2ei0ip7iu15a2n8rp800 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5l9m9j7g8if9ldlsku7g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:afrnr72ilmpl1j6adt20 --format json --reveal
