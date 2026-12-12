@@ -1,0 +1,972 @@
+[32mINFO    [0m pytest_operator.plugin:plugin.py:806 Connecting to existing model concierge-k8s:testing on unspecified cloud
+[33mWARNING [0m juju.client.connection:connection.py:858 unexpected facade SecretsRevoker received from the controller
+[32mINFO    [0m juju.model:__init__.py:2301 Deploying ch:amd64/jammy/s3-integrator-145
+[32mINFO    [0m juju.model:__init__.py:2301 Deploying ch:amd64/noble/self-signed-certificates-727
+[32mINFO    [0m juju.model:__init__.py:2301 Deploying local:postgresql-k8s-0
+[33mWARNING [0m juju.model:__init__.py:1683 relate is deprecated and will be removed. Use integrate instead.
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [allocating] waiting: installing agent
+  postgresql-k8s-aws/1 [allocating] waiting: installing agent
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [allocating] waiting: agent initialising
+  postgresql-k8s-aws/1 [allocating] waiting: agent initialising
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [executing] unknown: 
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [executing] unknown: 
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [idle] error: hook failed: "leader-elected"
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [idle] error: hook failed: "leader-elected"
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 40s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 1m20s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 1m20s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] unknown: 
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 1m20s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/0 [idle] active: Primary (degraded)
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 2m40s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 2m40s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 2m40s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 2m40s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 2m40s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [idle] error: crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a16-9d43-ceb7326a9fe2)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-k8s-aws/1 [executing] maintenance: installing charm software
+[32mINFO    [0m integration.conftest:conftest.py:58 deleting the previously created backups
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region  Version  SLA          Timestamp
+testing  concierge-k8s  k8s           3.6.31   unsupported  00:39:11Z
+
+App                       Version  Status   Scale  Charm                     Channel        Rev  Address         Exposed  Message
+postgresql-k8s-aws        14.24    active     1/2  postgresql-k8s                             0  10.152.183.95   no       
+s3-integrator                      blocked      1  s3-integrator             latest/stable  145  10.152.183.118  no       Missing parameters: ['access-key', 'secret-key']
+self-signed-certificates           active       1  self-signed-certificates  1/stable       727  10.152.183.168  no       
+
+Unit                         Workload  Agent  Address     Ports  Message
+postgresql-k8s-aws/0*        active    idle   10.1.0.102         Primary (degraded)
+postgresql-k8s-aws/1         error     lost   10.1.0.1           crash loop backoff: back-off 5m0s restarting failed container=charm pod=postgresql-k8s-aws-1_testing(a1e76f58-014a-4a...
+s3-integrator/0*             blocked   idle   10.1.0.254         Missing parameters: ['access-key', 'secret-key']
+self-signed-certificates/0*  active    idle   10.1.0.173         
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+unit-postgresql-k8s-aws-1: 00:23:22 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:23:22 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:23:47 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:23:48 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:24:04 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:24:04 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:24:23 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:24:24 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:24:50 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:24:50 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:25:06 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:25:06 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:25:26 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:25:26 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:26:33 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:26:33 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:26:49 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 895, in _on_leader_elected
+    self._cleanup_old_cluster_resources()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1233, in _cleanup_old_cluster_resources
+    client.delete(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 147, in delete
+    return self._client.request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:26:50 ERROR juju.worker.uniter.operation hook "leader-elected" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:28:53 ERROR juju.worker.uniter pebble poll failed for container "postgresql": failed to send pebble-ready event: terminated
+unit-postgresql-k8s-aws-1: 00:29:03 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 965, in _on_postgresql_pebble_ready
+    self._fix_pod()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1413, in _fix_pod
+    self._create_services()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1177, in _create_services
+    pod0 = client.get(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 239, in get
+    return self._client.request("get", res=res, name=name, namespace=namespace)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:29:04 ERROR juju.worker.uniter.operation hook "postgresql-pebble-ready" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:29:04 ERROR juju.worker.uniter pebble poll failed for container "postgresql": failed to send pebble-ready event: hook failed
+unit-postgresql-k8s-aws-1: 00:29:15 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectTimeout: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 965, in _on_postgresql_pebble_ready
+    self._fix_pod()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1413, in _fix_pod
+    self._create_services()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 1177, in _create_services
+    pod0 = client.get(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/client.py", line 239, in get
+    return self._client.request("get", res=res, name=name, namespace=namespace)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 346, in request
+    resp = self.send(req)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/lightkube/core/generic_client.py", line 309, in send
+    return self._client.send(req, stream=stream)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectTimeout: timed out
+unit-postgresql-k8s-aws-1: 00:29:15 ERROR juju.worker.uniter.operation hook "postgresql-pebble-ready" (via hook dispatching script: dispatch) failed: exit status 1
+unit-postgresql-k8s-aws-1: 00:29:15 ERROR juju.worker.uniter pebble poll failed for container "postgresql": failed to send pebble-ready event: hook failed
+unit-postgresql-k8s-aws-1: 00:39:06 ERROR unit.postgresql-k8s-aws/1.juju-log Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/model.py", line 3637, in _wrap_hookcmd
+    yield
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/model.py", line 4160, in secret_get
+    return hookcmds.secret_get(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/hookcmds/_secret.py", line 153, in secret_get
+    stdout = run('secret-get', '--format=json', *args)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/hookcmds/_utils.py", line 69, in run
+    raise Error(returncode=e.returncode, cmd=cmd, stdout=e.stdout, stderr=e.stderr) from None
+ops.hookcmds._utils.Error: command ('secret-get', '--format=json', '--label', 'database-peers.postgresql-k8s-aws.app') exited with status 1
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2871, in <module>
+    main(PostgresqlOperatorCharm, use_juju_for_storage=True)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 683, in _on_config_changed
+    self._validate_config_options()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 2411, in _validate_config_options
+    not in self.postgresql.get_postgresql_text_search_configs()
+  File "/usr/lib/python3.10/functools.py", line 981, in __get__
+    val = self.func(instance)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 435, in postgresql
+    password=self.get_secret(APP_SCOPE, f"{USER}-password") or "",
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/src/charm.py", line 369, in get_secret
+    if result := self.peer_relation_data(scope).fetch_my_relation_field(peers.id, key):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 1779, in fetch_my_relation_field
+    if relation_data := self.fetch_my_relation_data([relation_id], [field], relation_name):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 1768, in fetch_my_relation_data
+    data[relation.id] = self._fetch_my_specific_relation_data(relation, fields)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 664, in wrapper
+    return f(self, *args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 2852, in _fetch_my_specific_relation_data
+    self.component, self.local_secret_fields, relation, fields
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 2474, in local_secret_fields
+    self.static_secret_fields if self.static_secret_fields else self.current_secret_fields
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 2498, in current_secret_fields
+    if content := self._get_group_secret_contents(relation, group):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 2839, in _get_group_secret_contents
+    result = super()._get_group_secret_contents(relation, group, secret_fields)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 1499, in _get_group_secret_contents
+    if (secret := self._get_relation_secret(relation.id, group)) and (
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 636, in wrapper
+    return f(self, *args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 2826, in _get_relation_secret
+    return self.secrets.get(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 981, in get
+    if secret.meta:
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/lib/charms/data_platform_libs/v0/data_interfaces.py", line 804, in meta
+    self._secret_meta = self._model.get_secret(label=self.label)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/model.py", line 308, in get_secret
+    content = self._backend.secret_get(id=id, label=label)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/model.py", line 4159, in secret_get
+    with self._wrap_hookcmd('secret-get', id=id, label=label, refresh=refresh, peek=peek):
+  File "/usr/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-aws-1/charm/venv/lib/python3.10/site-packages/ops/model.py", line 3651, in _wrap_hookcmd
+    raise error from e
+ops.model.ModelError: ERROR Get "https://10.152.183.1:443/api/v1/namespaces/testing/secrets/uom98s74o9uq6giphiig-1": dial tcp 10.152.183.1:443: i/o timeout
+
+unit-postgresql-k8s-aws-1: 00:39:06 ERROR juju.worker.uniter.operation hook "config-changed" (via hook dispatching script: dispatch) failed: exit status 1
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
