@@ -13,9 +13,25 @@
   reviewers: [
     'team:data-postgresql',
   ],
+  // Leave the charm directories out for now. This list replaces the one from config:recommended
+  // (:ignoreModulesAndTests), so that one is repeated first.
+  ignorePaths: [
+    '**/node_modules/**',
+    '**/bower_components/**',
+    '**/vendor/**',
+    '**/examples/**',
+    '**/__tests__/**',
+    '**/test/**',
+    '**/tests/**',
+    '**/__fixtures__/**',
+    '**/.mise/locks/**',
+    '**/.config/mise/locks/**',
+    'machines/**',
+    'kubernetes/**',
+  ],
   // Need to check tests dir to update test charm dependenices
   "poetry": {
-    "ignorePaths": []
+    "ignorePaths": ['machines/**', 'kubernetes/**']
   },
   packageRules: [
     {
