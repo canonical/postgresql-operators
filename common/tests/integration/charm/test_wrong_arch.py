@@ -2,25 +2,22 @@
 # Copyright 2026 Canonical Ltd.
 # See LICENSE file for licensing details.
 
-from pathlib import Path
-
 import jubilant
 import pytest
 from jubilant import Juju
 from single_kernel_postgresql.config.enums import Substrates
 
-TEST_CHARMS_PATH = Path(__file__).parents[2] / "charms"
+from tests.integration.charm.charms import charm_directory, pack_instructions
 
 
 def fetch_charm(substrate: Substrates, architecture: str) -> str:
-    """Fetch the packed test charm for a specific architecture, ignoring the host one."""
-    charm_dir = TEST_CHARMS_PATH / f"postgresql_{substrate.value}_test_charm"
+    """Fetch the packed charm under test for a specific architecture, ignoring the host one."""
+    charm_dir = charm_directory(substrate)
     packed_charms = list(charm_dir.glob(f"*-{architecture}.charm"))
     if not packed_charms:
         pytest.fail(
             f"No {architecture} charm found in {charm_dir}, build it with:"
-            f" cd tests/charms/postgresql_{substrate.value}_test_charm"
-            f" && CHARMCRAFT_EXPERIMENTAL_MONOREPO=1 charmcraft pack -p ubuntu@24.04:{architecture}"
+            f" {pack_instructions(substrate, architecture)}"
         )
     return str(packed_charms[0].resolve(strict=True))
 

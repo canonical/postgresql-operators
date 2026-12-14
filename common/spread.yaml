@@ -1,9 +1,10 @@
 project: postgresql-single-kernel-library
 
-# Integration tests of the VM and K8s test charms (tests/charms/), run on GitHub Actions.
+# Integration tests of the VM (machines/) and K8s (kubernetes/) charms, run on GitHub Actions.
 # Each task runs on both backends: github-ci-vm (lxd) and github-ci-k8s (Canonical K8s).
-# The test charms are built beforehand (data-platform-workflows build_charm.yaml) and downloaded into
-# tests/charms/<charm>/ by .github/workflows/integration_test_common.yaml.
+# The charms are built beforehand (data-platform-workflows build_charm.yaml) and downloaded into
+# machines/ and kubernetes/ by .github/workflows/integration_test_common.yaml, which also makes
+# those directories available next to the spread project (see tests/integration/charm/charms.py).
 backends:
   github-ci-vm:
     type: adhoc
