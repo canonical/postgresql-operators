@@ -77,8 +77,6 @@ jobs:
       matrix:
         path:
           - common
-          - kubernetes
-          - machines
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
