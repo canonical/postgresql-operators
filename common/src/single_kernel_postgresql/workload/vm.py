@@ -368,6 +368,54 @@ class VMWorkload(BaseWorkload):
         """Stop a named snap service."""
         snap.stop(POSTGRESQL_SNAP_NAME, services=[service])
 
+    def stop_postgresql(self) -> None:
+        """Stop PostgreSQL with a fast shutdown, bypassing Patroni.
+
+        Used during planned teardown: with Patroni paused (failover disabled) the
+        daemon exits without stopping PostgreSQL, and systemd would then SIGTERM the
+        postmaster into a Smart Shutdown that waits on open client sessions until
+        TimeoutStopSec. ``pg_ctl stop -m fast`` terminates backends immediately while
+        still producing a clean shutdown checkpoint.
+        """
+        if not Path(str(self.paths.data), "postmaster.pid").exists():
+            logger.debug("PostgreSQL is not running; nothing to stop.")
+            return
+
+        def demote():
+            pw_record = pwd.getpwnam(SNAP_USER)
+
+            def result():
+                os.setgid(pw_record.pw_gid)
+                os.setuid(pw_record.pw_uid)
+
+            return result
+
+        major_version = self.get_postgresql_version().split(".")[0]
+        pg_ctl = f"{SNAP}/usr/lib/postgresql/{major_version}/bin/pg_ctl"
+        # Input paths are hardcoded
+        arguments = ["stop", "-D", str(self.paths.data)]
+        try:
+            process = run(  # noqa: S603
+                [pg_ctl, *arguments, "-m", "fast", "-w", "-t", "30"],
+                capture_output=True,
+                preexec_fn=demote(),
+                timeout=45,
+            )
+        except subprocess.TimeoutExpired:
+            process = None
+        if process is None or process.returncode != 0:
+            stderr = "" if process is None else process.stderr.decode(errors="replace")
+            logger.warning(
+                "Fast shutdown of PostgreSQL failed (%s); escalating to immediate shutdown",
+                stderr.strip(),
+            )
+            run(  # noqa: S603
+                [pg_ctl, *arguments, "-m", "immediate", "-w", "-t", "10"],
+                capture_output=True,
+                preexec_fn=demote(),
+                timeout=15,
+            )
+
     def restart_service(self, service: str) -> None:
         """Restart a named snap service."""
         snap.restart(POSTGRESQL_SNAP_NAME, services=[service])

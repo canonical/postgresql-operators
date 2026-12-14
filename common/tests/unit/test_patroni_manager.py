@@ -406,6 +406,156 @@ def test_stop_patroni_handles_errors(substrate, patroni):
         query.assert_called_once_with("charmed-postgresql")
 
 
+def test_pause_patroni_patches_the_cluster_config(patroni):
+    paused = Mock(status_code=200)
+    paused.json.return_value = {"pause": True}
+    with (
+        patch(
+            "single_kernel_postgresql.core.state.CharmState.patroni_url",
+            new_callable=PropertyMock,
+            return_value="http://server1",
+        ),
+        patch(
+            "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
+            new_callable=PropertyMock,
+            return_value="test-pass",
+        ),
+        patch(
+            "single_kernel_postgresql.managers.patroni.requests.patch", return_value=paused
+        ) as patch_config,
+        patch("single_kernel_postgresql.managers.patroni.requests.get", return_value=paused),
+    ):
+        assert patroni.pause_patroni() is True
+
+    patch_config.assert_called_once_with(
+        "http://server1/config",
+        verify=patroni.verify,
+        json={"pause": True},
+        auth=patroni._patroni_auth,
+        timeout=API_REQUEST_TIMEOUT,
+    )
+
+
+def test_pause_patroni_waits_until_the_pause_is_visible(patroni):
+    """The pause only guards this unit's shutdown once the HA loop has cycled."""
+    paused = Mock(status_code=200)
+    paused.json.return_value = {"pause": True}
+    not_yet = Mock(status_code=200)
+    not_yet.json.return_value = {"pause": False}
+    with (
+        patch(
+            "single_kernel_postgresql.core.state.CharmState.patroni_url",
+            new_callable=PropertyMock,
+            return_value="http://server1",
+        ),
+        patch(
+            "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
+            new_callable=PropertyMock,
+            return_value="test-pass",
+        ),
+        patch("single_kernel_postgresql.managers.patroni.requests.patch", return_value=paused),
+        patch(
+            "single_kernel_postgresql.managers.patroni.requests.get",
+            side_effect=[not_yet, paused],
+        ) as get_config,
+        patch("single_kernel_postgresql.managers.patroni.time.sleep") as sleep,
+    ):
+        assert patroni.pause_patroni() is True
+
+    assert get_config.call_count == 2
+    sleep.assert_called_once_with(1)
+
+
+def test_pause_patroni_proceeds_when_the_api_is_unreachable(patroni):
+    """An unreachable API leaves nothing to try; the teardown must not wedge."""
+    with (
+        patch(
+            "single_kernel_postgresql.core.state.CharmState.patroni_url",
+            new_callable=PropertyMock,
+            return_value="http://server1",
+        ),
+        patch(
+            "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
+            new_callable=PropertyMock,
+            return_value="test-pass",
+        ),
+        patch(
+            "single_kernel_postgresql.managers.patroni.requests.patch",
+            side_effect=requests.exceptions.ConnectionError("down"),
+        ),
+    ):
+        assert patroni.pause_patroni() is True
+
+
+def test_pause_patroni_reports_failure_when_the_api_rejects_the_pause(patroni):
+    rejected = Mock(status_code=409)
+    with (
+        patch(
+            "single_kernel_postgresql.core.state.CharmState.patroni_url",
+            new_callable=PropertyMock,
+            return_value="http://server1",
+        ),
+        patch(
+            "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
+            new_callable=PropertyMock,
+            return_value="test-pass",
+        ),
+        patch("single_kernel_postgresql.managers.patroni.requests.patch", return_value=rejected),
+    ):
+        assert patroni.pause_patroni() is False
+
+
+def test_pause_patroni_proceeds_when_the_pause_never_becomes_visible(patroni):
+    """A pause that never lands must not wedge the teardown (bounded wait)."""
+    paused = Mock(status_code=200)
+    paused.json.return_value = {"pause": True}
+    not_yet = Mock(status_code=200)
+    not_yet.json.return_value = {"pause": False}
+    with (
+        patch(
+            "single_kernel_postgresql.core.state.CharmState.patroni_url",
+            new_callable=PropertyMock,
+            return_value="http://server1",
+        ),
+        patch(
+            "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
+            new_callable=PropertyMock,
+            return_value="test-pass",
+        ),
+        patch("single_kernel_postgresql.managers.patroni.requests.patch", return_value=paused),
+        patch("single_kernel_postgresql.managers.patroni.requests.get", return_value=not_yet),
+        patch("single_kernel_postgresql.managers.patroni.PAUSE_VISIBILITY_TIMEOUT", 0),
+    ):
+        assert patroni.pause_patroni() is True
+
+
+def test_pause_patroni_survives_an_invalid_ca_bundle(patroni):
+    """Degrade to best-effort on request failures outside requests' tree.
+
+    A missing TLS CA bundle mid TLS-enablement raises a bare OSError; it must
+    degrade like any other unreachable API, not crash the teardown hook.
+    """
+    with (
+        patch(
+            "single_kernel_postgresql.core.state.CharmState.patroni_url",
+            new_callable=PropertyMock,
+            return_value="http://server1",
+        ),
+        patch(
+            "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.patroni_password",
+            new_callable=PropertyMock,
+            return_value="test-pass",
+        ),
+        patch(
+            "single_kernel_postgresql.managers.patroni.requests.patch",
+            side_effect=OSError(
+                "Could not find a suitable TLS CA certificate bundle, invalid path: /gone"
+            ),
+        ),
+    ):
+        assert patroni.pause_patroni() is True
+
+
 def test_switchover(patroni):
     with (
         patch(

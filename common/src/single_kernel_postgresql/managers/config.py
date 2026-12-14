@@ -46,6 +46,7 @@ from single_kernel_postgresql.config.literals import (
     REPLICATION_USER,
     REWIND_USER,
     SHARED_PRELOAD_LIBRARIES,
+    SNAP,
     SPI_MODULE,
     USER,
 )
@@ -821,6 +822,27 @@ class ConfigManager(BaseManager):
             logger.debug("Early exit render_patroni_yml_file: config unchanged")
             return False
         rendered = template.render(**confs)
+        if self.state.substrate == Substrates.VM:
+            # The replica-creation wrapper referenced by create_replica_methods must be
+            # on disk before Patroni ever clones through it, so it renders together with
+            # the configuration that points at it.
+            major_version = self.workload.get_postgresql_version().split(".")[0]
+            replica_script = Template(
+                importlib.resources
+                .files("single_kernel_postgresql.templates")
+                .joinpath("vm/create_replica.sh.j2")
+                .read_text()
+            ).render(
+                pg_bin_dir=f"{SNAP}/usr/lib/postgresql/{major_version}/bin",
+                temp_dir=str(self.workload.paths.temp),
+                wal_dir=str(self.workload.paths.wal),
+            )
+            render_file(
+                self.state.substrate,
+                str(self.workload.paths.patroni_conf / "create_replica.sh"),
+                replica_script,
+                perms,
+            )
         render_file(
             self.state.substrate,
             str(self.workload.paths.patroni_config),
