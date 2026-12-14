@@ -3,12 +3,14 @@
 
 import asyncio
 import re
-from unittest.mock import AsyncMock, mock_open, patch
+from unittest.mock import AsyncMock, Mock, mock_open, patch
 
 import httpx
 from single_kernel_postgresql.config.enums import Substrates
+from single_kernel_postgresql.config.literals import API_REQUEST_TIMEOUT
 from single_kernel_postgresql.utils import (
     _async_get_request,
+    _httpx_get_request,
     any_cpu_to_cores,
     any_memory_to_bytes,
     bracket_ipv6_host,
@@ -185,3 +187,32 @@ def test_httpx_get_request_missing_ca_bundle_still_requests(tmp_path):
     with patch("single_kernel_postgresql.utils.AsyncClient", _FakeAsyncClient):
         result = asyncio.run(_async_get_request("/cluster", ["1.2.3.4"], str(missing), None))
     assert result == {"members": []}
+
+
+def test_httpx_get_request_returns_none_on_error():
+    # Regression guard from #132 (DPE-10235): a failing Patroni request must
+    # degrade to None (callers surface None/RetryError), never crash the hook.
+    mock_client = Mock()
+    mock_client.get = AsyncMock(side_effect=httpx.HTTPError("connection failed"))
+
+    result = asyncio.run(_httpx_get_request("https://1.1.1.1:8008/cluster", mock_client))
+    assert result is None
+
+
+def test_parallel_patroni_get_request_bypasses_proxy_env():
+    # Regression guard from #132 (DPE-10235): the Patroni REST client is built
+    # with trust_env=False so hook-environment proxies are never used; Patroni
+    # is always reached directly.
+    with patch("single_kernel_postgresql.utils.AsyncClient") as _async_client:
+        mock_response = Mock()
+        mock_response.raise_for_status.return_value = mock_response
+        mock_response.json.return_value = {"members": [{"name": "unit-0", "role": "leader"}]}
+        mock_client = _async_client.return_value.__aenter__.return_value
+        mock_client.get.return_value = mock_response
+
+        result = parallel_patroni_get_request("/cluster", ["1.1.1.1"], "/ca.pem")
+        assert result == {"members": [{"name": "unit-0", "role": "leader"}]}
+
+        call_kwargs = _async_client.call_args.kwargs
+        assert call_kwargs["trust_env"] is False
+        assert call_kwargs["timeout"] == API_REQUEST_TIMEOUT

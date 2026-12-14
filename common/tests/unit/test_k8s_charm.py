@@ -386,7 +386,7 @@ def test_fix_leader_annotation_patches_missing_annotation(charm):
     endpoint.metadata.annotations = {}
     client = Mock()
     client.get.return_value = endpoint
-    with patch("single_kernel_postgresql.charms.k8s_charm.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         assert charm.fix_leader_annotation() is True
     client.patch.assert_called_once()
 
@@ -394,7 +394,7 @@ def test_fix_leader_annotation_patches_missing_annotation(charm):
 def test_fix_leader_annotation_blocks_without_trust(charm):
     client = Mock()
     client.get.side_effect = _fake_api_error(403)
-    with patch("single_kernel_postgresql.charms.k8s_charm.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         assert charm.fix_leader_annotation() is False
     assert isinstance(charm.unit.status, BlockedStatus)
 
@@ -402,7 +402,7 @@ def test_fix_leader_annotation_blocks_without_trust(charm):
 def test_fix_leader_annotation_ignores_missing_resource(charm):
     client = Mock()
     client.get.side_effect = _fake_api_error(404)
-    with patch("single_kernel_postgresql.charms.k8s_charm.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         assert charm.fix_leader_annotation() is True
 
 

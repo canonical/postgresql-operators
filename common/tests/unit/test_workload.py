@@ -80,7 +80,7 @@ def test_k8s_get_available_resources_reads_node_allocatable(k8s_manager):
         _node("4", "8Gi"),
         _pod(),
     ]
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         assert k8s_manager.get_available_resources() == (4, 8 * 1024**3)
 
 
@@ -94,7 +94,7 @@ def test_k8s_get_available_resources_constrains_to_container_limits(k8s_manager)
         _node(cpu="4", memory="8Gi"),
         _pod(container_limits=limits),
     ]
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         assert k8s_manager.get_available_resources() == (2, 1024**3)
 
 
@@ -111,7 +111,7 @@ def test_k8s_get_available_resources_ignores_container_limits_above_node_allocat
         _node(cpu="4", memory="8Gi"),
         _pod(container_limits=limits),
     ]
-    with patch("single_kernel_postgresql.managers.k8s.Client", return_value=client):
+    with patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client):
         assert k8s_manager.get_available_resources() == (4, 8 * 1024**3)
 
 
@@ -121,7 +121,7 @@ def test_k8s_get_available_resources_raises_trust_error_on_403(k8s_manager):
     client = Mock()
     client.get.side_effect = error
     with (
-        patch("single_kernel_postgresql.managers.k8s.Client", return_value=client),
+        patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client),
         pytest.raises(DeployedWithoutTrustError),
     ):
         k8s_manager.get_available_resources()
@@ -133,7 +133,7 @@ def test_k8s_get_available_resources_reraises_non_403_api_errors(k8s_manager):
     client = Mock()
     client.get.side_effect = error
     with (
-        patch("single_kernel_postgresql.managers.k8s.Client", return_value=client),
+        patch("single_kernel_postgresql.core.k8s_client.Client", return_value=client),
         pytest.raises(ApiError),
     ):
         k8s_manager.get_available_resources()

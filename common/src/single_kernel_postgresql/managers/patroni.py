@@ -77,6 +77,29 @@ ORIGINAL_PATRONI_ON_FAILURE_CONDITION = "always"  # the Patroni default on-failu
 logger = logging.getLogger(__name__)
 
 
+def _patroni_get(url: str, **kwargs: Any) -> requests.Response:
+    """GET from Patroni's REST API, bypassing hook-environment proxies."""
+    # Patroni is reached directly: never through the proxy configured in the
+    # hook environment (same doctrine as trust_env=False in the httpx path).
+    with requests.Session() as session:
+        session.trust_env = False
+        return session.get(url, **kwargs)
+
+
+def _patroni_post(url: str, **kwargs: Any) -> requests.Response:
+    """POST to Patroni's REST API, bypassing hook-environment proxies."""
+    with requests.Session() as session:
+        session.trust_env = False
+        return session.post(url, **kwargs)
+
+
+def _patroni_patch(url: str, **kwargs: Any) -> requests.Response:
+    """PATCH Patroni's REST API, bypassing hook-environment proxies."""
+    with requests.Session() as session:
+        session.trust_env = False
+        return session.patch(url, **kwargs)
+
+
 class ClusterMember(TypedDict):
     """Type for cluster member."""
 
@@ -151,7 +174,7 @@ class PatroniManager(BaseManager):
         # TODO: Revert stop after delay to 60 and wait fixed to 7 after testing
         for attempt in Retrying(stop=stop_after_delay(1), wait=wait_fixed(1)):
             with attempt:
-                r = requests.get(
+                r = _patroni_get(
                     f"{self.state.patroni_url}/health",
                     verify=self.verify,
                     timeout=API_REQUEST_TIMEOUT,
@@ -407,7 +430,7 @@ class PatroniManager(BaseManager):
                             "leader" if members_addr == primary_addr else "replica?lag=100MB"
                         )
                         url = self.state.patroni_url.replace(self.state.endpoint, members_addr)
-                        r = requests.get(
+                        r = _patroni_get(
                             f"{url}/{endpoint}",
                             verify=self.verify,
                             auth=self._patroni_auth,
@@ -458,7 +481,7 @@ class PatroniManager(BaseManager):
         try:
             for attempt in Retrying(stop=stop_after_delay(10), wait=wait_fixed(3)):
                 with attempt:
-                    r = requests.get(
+                    r = _patroni_get(
                         f"{self.state.patroni_url}/{PATRONI_CLUSTER_STATUS_ENDPOINT}",
                         verify=self.verify,
                         timeout=API_REQUEST_TIMEOUT,
@@ -520,7 +543,7 @@ class PatroniManager(BaseManager):
 
     def promote_standby_cluster(self) -> None:
         """Promote a standby cluster to be a regular cluster."""
-        config_response = requests.get(
+        config_response = _patroni_get(
             f"{self.state.patroni_url}/config",
             verify=self.verify,
             auth=self._patroni_auth,
@@ -534,7 +557,7 @@ class PatroniManager(BaseManager):
         if "standby_cluster" not in config_response.json():
             raise StandbyClusterAlreadyPromotedError("standby cluster is already promoted")
         self._invalidate_cluster_status_cache()
-        r = requests.patch(
+        r = _patroni_patch(
             f"{self.state.patroni_url}/config",
             verify=self.verify,
             json={"standby_cluster": None},
@@ -549,7 +572,7 @@ class PatroniManager(BaseManager):
 
     def set_max_timelines_history(self) -> None:
         """Patch the DCS with max_timelines_history limit."""
-        requests.patch(
+        _patroni_patch(
             f"{self.state.patroni_url}/config",
             verify=self.verify,
             json={"max_timelines_history": 50},
@@ -651,7 +674,7 @@ class PatroniManager(BaseManager):
         )
         for endpoint in endpoints:
             try:
-                return requests.post(
+                return _patroni_post(
                     endpoint,
                     json=body,
                     verify=self.verify,
@@ -752,7 +775,7 @@ class PatroniManager(BaseManager):
     def reload_patroni_configuration(self):
         """Reload Patroni configuration after it was changed."""
         logger.debug("Reloading Patroni configuration...")
-        r = requests.post(
+        r = _patroni_post(
             f"{self.state.patroni_url}/reload",
             verify=self.verify,
             auth=self._patroni_auth,
@@ -780,7 +803,7 @@ class PatroniManager(BaseManager):
     def restart_postgresql(self) -> None:
         """Restart PostgreSQL."""
         logger.debug("Restarting PostgreSQL...")
-        r = requests.post(
+        r = _patroni_post(
             f"{self.state.patroni_url}/restart",
             verify=self.verify,
             auth=self._patroni_auth,
@@ -799,7 +822,7 @@ class PatroniManager(BaseManager):
         """
         if not base_parameters:
             base_parameters = {}
-        r = requests.patch(
+        r = _patroni_patch(
             f"{self.state.patroni_url}/config",
             verify=self.verify,
             json={
@@ -832,7 +855,7 @@ class PatroniManager(BaseManager):
         try:
             for attempt in Retrying(stop=stop_after_delay(15), wait=wait_fixed(3)):
                 with attempt:
-                    current_config = requests.get(
+                    current_config = _patroni_get(
                         f"{self.state.patroni_url}/config",
                         verify=self.verify,
                         timeout=API_REQUEST_TIMEOUT,
@@ -862,7 +885,7 @@ class PatroniManager(BaseManager):
                 "plugin": "pgoutput",
                 "type": "logical",
             }
-        requests.patch(
+        _patroni_patch(
             f"{self.state.patroni_url}/config",
             verify=self.verify,
             json={"slots": slots_patch},
@@ -875,7 +898,7 @@ class PatroniManager(BaseManager):
         """Update synchronous_node_count to the minority of the planned cluster."""
         for attempt in Retrying(stop=stop_after_delay(15), wait=wait_fixed(3)):
             with attempt:
-                r = requests.patch(
+                r = _patroni_patch(
                     f"{self.state.patroni_url}/config",
                     json=self.state.synchronous_configuration,
                     verify=self.verify,
@@ -935,7 +958,7 @@ class PatroniManager(BaseManager):
             for attempt in Retrying(stop=stop_after_delay(10), wait=wait_fixed(1)):
                 with attempt:
                     try:
-                        r = requests.get(
+                        r = _patroni_get(
                             f"https://{bracket_ipv6_host(self.state.primary_endpoint)}:8008/health",
                             verify=self.verify,
                             auth=self._patroni_auth,
