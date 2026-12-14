@@ -29,6 +29,7 @@ from single_kernel_postgresql.config.literals import (
     APP_SCOPE,
     EXTENSION_OBJECT_MESSAGE,
     INSUFFICIENT_SIZE_WARNING,
+    K8S_POSTGRESQL_SERVICE_NAME,
     MONITORING_PASSWORD_KEY,
     PATRONI_PASSWORD_KEY,
     PEER_RELATION,
@@ -404,15 +405,76 @@ def test_pebble_ready_skips_pgbackrest_rerender_while_restoring(handler, harness
 def test_update_status_blocked_non_s3_fixes_leader_annotation(handler, container):
     handler.state.model.unit.status = BlockedStatus()
     with patch.object(type(handler.charm), "fix_leader_annotation") as fix_annotation:
-        assert handler._on_update_status_early_exit_checks(container) is False
+        assert handler._blocked_or_waiting_early_exit() is False
     fix_annotation.assert_called_once_with()
 
 
 def test_update_status_retries_extension_disable(handler, container):
     handler.state.model.unit.status = BlockedStatus(EXTENSION_OBJECT_MESSAGE)
     with patch.object(type(handler.config_manager), "reconcile_extensions") as reconcile:
-        assert handler._on_update_status_early_exit_checks(container) is True
+        assert handler._blocked_or_waiting_early_exit() is True
     reconcile.assert_called_once()
+
+
+def test_update_status_stopped_unit_does_not_claim_leader_annotation(handler, container, harness):
+    """A conversion-stopped unit must not seed itself as the DCS leader.
+
+    The standby conversion deletes the DCS endpoints and stops the units; a
+    stopped unit answering update-status must leave the leader record alone so
+    Patroni's own election (or the converting leader) owns it.
+    """
+    handler.refresh_manager = Mock()
+    handler.refresh_manager.refresh = Mock(in_progress=False)
+    handler.state.model.unit.status = WaitingStatus(
+        "Waiting for the standby leader start the database"
+    )
+    service = Mock()
+    service.current = ServiceStatus.ACTIVE
+    container.pebble.get_services.return_value = [service]
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            harness.model.get_relation(PEER_RELATION).id,
+            handler.charm.unit.name,
+            {"stopped": "True"},
+        )
+    with (
+        patch.object(type(handler.charm), "fix_leader_annotation") as fix_annotation,
+        patch.object(
+            handler.async_replication_manager, "update_async_replication_data"
+        ) as reconcile,
+    ):
+        handler._on_update_status_k8s()
+    fix_annotation.assert_not_called()
+    reconcile.assert_not_called()
+    assert handler.charm.unit.status == WaitingStatus(
+        "Waiting for the standby leader start the database"
+    )
+
+
+def test_update_status_restarts_inactive_patroni_on_waiting_unit(handler, container):
+    """A waiting, not-stopped unit with an inactive Patroni service gets restarted.
+
+    Without this the conversion wedge is permanent: the unit defers on the
+    Blocked/Waiting exit before any restart path can run.
+    """
+    handler.refresh_manager = Mock()
+    handler.refresh_manager.refresh = Mock(in_progress=False)
+    handler.state.model.unit.status = WaitingStatus(
+        "Waiting for the standby leader start the database"
+    )
+    service = Mock()
+    service.current = ServiceStatus.INACTIVE
+    container.pebble.get_services.return_value = [service]
+    handler.patroni_manager = Mock()
+    handler.patroni_manager.member_started = False
+    with (
+        patch.object(type(handler.charm), "fix_leader_annotation") as fix_annotation,
+        patch.object(type(handler.charm), "ensure_pgdata_dirs_and_symlinks"),
+    ):
+        handler._on_update_status_k8s()
+    container.restart.assert_called_once_with(K8S_POSTGRESQL_SERVICE_NAME)
+    fix_annotation.assert_not_called()
+    assert handler.charm.unit.status == MaintenanceStatus("Database service inactive, restarting")
 
 
 def test_check_pgdata_storage_size_blocks_below_ten_percent(handler):
