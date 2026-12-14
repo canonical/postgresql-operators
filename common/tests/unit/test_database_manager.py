@@ -13,7 +13,11 @@ from single_kernel_postgresql.config.literals import (
     PEER_RELATION,
     USERNAME_MAPPING_LABEL,
 )
-from single_kernel_postgresql.managers.database import DatabaseRequest
+from single_kernel_postgresql.managers.database import (
+    DATABASE_REQUEST_ERROR_KEY,
+    EMPTY_DATABASE_MSG,
+    DatabaseRequest,
+)
 from single_kernel_postgresql.utils.postgresql import (
     ACCESS_GROUP_RELATION,
     PostgreSQLDeleteUserError,
@@ -266,6 +270,21 @@ def test_collect_databases_blocks_on_a_too_short_prefix(manager, postgresql):
         assert manager.collect_databases(postgresql, "user", request) is None
     _gated.assert_called_once_with(BlockedStatus("Prefix too short"))
     postgresql.list_databases.assert_not_called()
+
+
+def test_collect_databases_blocks_on_an_empty_database(manager, postgresql):
+    request = DatabaseRequest(
+        relation_id=4,
+        database="",
+        extra_user_roles=None,
+        prefix_matching=None,
+        requested_entity_secret_content=None,
+    )
+    with patch.object(manager, "set_unit_status") as _gated:
+        assert manager.collect_databases(postgresql, "user", request) is None
+    _gated.assert_called_once_with(BlockedStatus(EMPTY_DATABASE_MSG))
+    postgresql.list_databases.assert_not_called()
+    assert manager.state.peer.data[DATABASE_REQUEST_ERROR_KEY] == EMPTY_DATABASE_MSG
 
 
 def test_create_relation_user_and_database_plain(manager, postgresql):
