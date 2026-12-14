@@ -9,6 +9,7 @@ from unittest.mock import MagicMock, Mock, PropertyMock, patch
 
 import pytest
 from ops import ActiveStatus, BlockedStatus, MaintenanceStatus, ModelError, WaitingStatus
+from ops.framework import EventBase
 from ops.testing import ActionFailed
 from single_kernel_postgresql.config.literals import (
     K8S_POSTGRESQL_SERVICE_NAME,
@@ -129,6 +130,33 @@ def _peer_app_data(harness):
 
 def _unit_peer_data(harness):
     return harness.get_relation_data(_peer_rel_id(harness), harness.charm.unit.name)
+
+
+def _admit_peer_unit(harness, substrate, unit_name, ip="10.0.0.2"):
+    """Register a peer unit in database-peers and admit it to members_ips / endpoints."""
+    peer_rel_id = _peer_rel_id(harness)
+    peer_rel = harness.model.get_relation(PEER_RELATION)
+    with harness.hooks_disabled():
+        if all(u.name != unit_name for u in peer_rel.units):
+            harness.add_relation_unit(peer_rel_id, unit_name)
+        app_data = _peer_app_data(harness)
+        if substrate == "k8s":
+            unit_id = unit_name.split("/")[1]
+            endpoint = f"{harness.charm.app.name}-{unit_id}.{harness.charm.app.name}-endpoints"
+            endpoints = json.loads(app_data.get("endpoints", "[]"))
+            if endpoint not in endpoints:
+                endpoints.append(endpoint)
+            harness.update_relation_data(
+                peer_rel_id, harness.charm.app.name, {"endpoints": json.dumps(endpoints)}
+            )
+        else:
+            harness.update_relation_data(peer_rel_id, unit_name, {f"{PEER_RELATION}-address": ip})
+            members_ips = json.loads(app_data.get("members_ips", "[]"))
+            if ip not in members_ips:
+                members_ips.append(ip)
+            harness.update_relation_data(
+                peer_rel_id, harness.charm.app.name, {"members_ips": json.dumps(members_ips)}
+            )
 
 
 def _store_promoted_cluster_counter(harness, counter):
@@ -428,10 +456,351 @@ def test_relation_changed_exits_early_for_a_following_non_leader(substrate, harn
     stop_patroni.assert_not_called()
 
 
+@pytest.mark.parametrize("local_counter", ["", "1"])
+def test_relation_changed_defers_non_leader_until_admitted_to_cluster_members(
+    substrate, harness, async_rel, local_counter
+):
+    """A new non-leader standby unit must not stop or start until admitted to cluster members."""
+    harness.set_leader(False)
+    with harness.hooks_disabled():
+        existing_peer = f"{harness.charm.app.name}/1"
+        harness.add_relation_unit(_peer_rel_id(harness), existing_peer)
+        if substrate == "k8s":
+            peer_app_update = {
+                "endpoints": json.dumps([
+                    f"{harness.charm.app.name}-1.{harness.charm.app.name}-endpoints"
+                ])
+            }
+        else:
+            harness.update_relation_data(
+                _peer_rel_id(harness), existing_peer, {f"{PEER_RELATION}-address": "10.5.207.159"}
+            )
+            peer_app_update = {"members_ips": json.dumps(["10.5.207.159", "10.5.207.59"])}
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.app.name, peer_app_update
+        )
+        for unit in harness.model.get_relation(PEER_RELATION).units:
+            harness.update_relation_data(
+                _peer_rel_id(harness), unit.name, {"unit-promoted-cluster-counter": "1"}
+            )
+        if local_counter:
+            harness.update_relation_data(
+                _peer_rel_id(harness),
+                harness.charm.unit.name,
+                {"unit-promoted-cluster-counter": local_counter},
+            )
+
+    with (
+        patch.object(type(harness.charm.workload), "exists", return_value=True),
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=False
+        ),
+        patch.object(type(harness.charm.workload), "is_patroni_running", return_value=False),
+        patch.object(PatroniManager, "get_standby_leader", return_value="postgresql-standby-0"),
+        patch.object(PatroniManager, "start_patroni", return_value=True) as start_patroni,
+        patch.object(PatroniManager, "stop_patroni", return_value=True) as stop_patroni,
+        patch.object(type(harness.charm.workload), "start_service", create=True) as start_service,
+        patch.object(type(harness.charm.workload), "stop", create=True) as workload_stop,
+        patch.object(
+            type(harness.charm.workload), "clear_data_directories"
+        ) as clear_data_directories,
+        patch.object(type(harness.charm.workload), "init_storage"),
+        patch.object(type(harness.charm.workload), "remove_raft_state", create=True),
+        patch.object(
+            type(harness.charm.workload),
+            "postgresql_service_registered",
+            return_value=True,
+            create=True,
+        ),
+        patch.object(EventBase, "defer", autospec=True) as defer,
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    defer.assert_called_once()
+    start_patroni.assert_not_called()
+    start_service.assert_not_called()
+    stop_patroni.assert_not_called()
+    workload_stop.assert_not_called()
+    clear_data_directories.assert_not_called()
+    assert "stopped" not in _unit_peer_data(harness)
+    assert harness.model.unit.status == WaitingStatus("Waiting for cluster membership")
+    if substrate == "vm":
+        assert harness.get_relation_data(async_rel, harness.model.unit.name)["stopped"] == "1"
+
+
+def test_relation_changed_treats_admitted_new_unit_as_late_joiner_before_relation_joined(
+    substrate, harness, async_rel
+):
+    """An admitted scale-out unit seeds its counter from an initialised standby cluster."""
+    peer_unit = f"{harness.charm.app.name}/1"
+    _admit_peer_unit(harness, substrate, peer_unit)
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            _peer_rel_id(harness), peer_unit, {"unit-promoted-cluster-counter": "1"}
+        )
+    harness.set_leader(False)
+    assert "unit-promoted-cluster-counter" not in _unit_peer_data(harness)
+
+    with (
+        patch.object(type(harness.charm.workload), "exists", return_value=True),
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=True
+        ),
+        patch.object(PatroniManager, "stop_patroni", return_value=True) as stop_patroni,
+        patch.object(PatroniManager, "start_patroni", return_value=True) as start_patroni,
+        patch.object(type(harness.charm.workload), "stop", create=True) as workload_stop,
+        patch.object(
+            type(harness.charm.workload), "clear_data_directories"
+        ) as clear_data_directories,
+        patch.object(type(harness.charm.workload), "remove_raft_state", create=True),
+        patch.object(harness.charm.async_replication_manager, "update_config") as update_config,
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    assert _unit_peer_data(harness).get("unit-promoted-cluster-counter") == "1"
+    assert "stopped" not in _unit_peer_data(harness)
+    stop_patroni.assert_not_called()
+    workload_stop.assert_not_called()
+    clear_data_directories.assert_not_called()
+    start_patroni.assert_not_called()
+    if substrate == "k8s":
+        update_config.assert_not_called()
+    else:
+        update_config.assert_called_once()
+
+
+def test_relation_changed_k8s_late_joiner_clears_pgdata_when_patroni_not_running(
+    substrate, harness, async_rel
+):
+    """A newly admitted K8s scale-out unit clears pgdata once before Patroni starts."""
+    if substrate != "k8s":
+        pytest.skip("K8s-substrate only")
+
+    peer_unit = f"{harness.charm.app.name}/1"
+    _admit_peer_unit(harness, substrate, peer_unit)
+    with harness.hooks_disabled():
+        for unit in harness.model.get_relation(PEER_RELATION).units:
+            harness.update_relation_data(
+                _peer_rel_id(harness), unit.name, {"unit-promoted-cluster-counter": "1"}
+            )
+    harness.set_leader(False)
+
+    with (
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=False
+        ),
+        patch.object(type(harness.charm.workload), "is_patroni_running", return_value=False),
+        patch.object(PatroniManager, "get_standby_leader", return_value="postgresql-standby-0"),
+        patch.object(
+            type(harness.charm.workload), "postgresql_service_registered", return_value=False
+        ),
+        patch.object(type(harness.charm.workload), "stop") as workload_stop,
+        patch.object(type(harness.charm.workload), "start_service") as start_service,
+        patch.object(
+            type(harness.charm.workload), "clear_data_directories"
+        ) as clear_data_directories,
+        patch.object(type(harness.charm.workload), "init_storage"),
+        patch.object(EventBase, "defer", autospec=True) as defer,
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    assert _unit_peer_data(harness).get("unit-promoted-cluster-counter") == "1"
+    assert _unit_peer_data(harness).get("standby-pgdata-cleared") == "True"
+    assert "stopped" not in _unit_peer_data(harness)
+    clear_data_directories.assert_called_once()
+    workload_stop.assert_not_called()
+    start_service.assert_not_called()
+    defer.assert_called_once()
+
+
+def test_relation_changed_k8s_late_joiner_skips_clear_pgdata_while_patroni_is_running(
+    substrate, harness, async_rel
+):
+    """A newly admitted K8s scale-out unit must not wipe pgdata while Patroni is bootstrapping."""
+    if substrate != "k8s":
+        pytest.skip("K8s-substrate only")
+
+    peer_unit = f"{harness.charm.app.name}/1"
+    _admit_peer_unit(harness, substrate, peer_unit)
+    with harness.hooks_disabled():
+        for unit in harness.model.get_relation(PEER_RELATION).units:
+            harness.update_relation_data(
+                _peer_rel_id(harness), unit.name, {"unit-promoted-cluster-counter": "1"}
+            )
+    harness.set_leader(False)
+
+    with (
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=False
+        ),
+        patch.object(type(harness.charm.workload), "is_patroni_running", return_value=True),
+        patch.object(PatroniManager, "get_standby_leader", return_value="postgresql-standby-0"),
+        patch.object(
+            type(harness.charm.workload), "postgresql_service_registered", return_value=True
+        ),
+        patch.object(type(harness.charm.workload), "stop") as workload_stop,
+        patch.object(type(harness.charm.workload), "start_service") as start_service,
+        patch.object(
+            type(harness.charm.workload), "clear_data_directories"
+        ) as clear_data_directories,
+        patch.object(type(harness.charm.workload), "init_storage"),
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    assert _unit_peer_data(harness).get("unit-promoted-cluster-counter") == "1"
+    assert "standby-pgdata-cleared" not in _unit_peer_data(harness)
+    assert "stopped" not in _unit_peer_data(harness)
+    clear_data_directories.assert_not_called()
+    workload_stop.assert_not_called()
+    start_service.assert_not_called()
+
+
+@pytest.mark.parametrize(("cluster_initialised", "peer_counter"), [("True", ""), ("", "1")])
+def test_relation_changed_converts_admitted_existing_non_leader_during_standby_switch(
+    substrate, harness, async_rel, cluster_initialised, peer_counter
+):
+    """Existing units converting to standby must still run _stop_database, never skip as late joiners."""
+    peer_unit = f"{harness.charm.app.name}/1"
+    _admit_peer_unit(harness, substrate, peer_unit)
+    with harness.hooks_disabled():
+        if peer_counter:
+            harness.update_relation_data(
+                _peer_rel_id(harness), peer_unit, {"unit-promoted-cluster-counter": peer_counter}
+            )
+        harness.update_relation_data(
+            _peer_rel_id(harness),
+            harness.charm.app.name,
+            {"cluster_initialised": cluster_initialised},
+        )
+    harness.set_leader(False)
+
+    with (
+        patch.object(type(harness.charm.workload), "exists", return_value=True),
+        patch.object(PatroniManager, "stop_patroni", return_value=True) as stop_patroni,
+        patch.object(PatroniManager, "get_standby_leader", return_value=None),
+        patch.object(type(harness.charm.workload), "stop", create=True) as workload_stop,
+        patch.object(type(harness.charm.workload), "remove_raft_state", create=True),
+        patch.object(type(harness.charm.workload), "clear_data_directories"),
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    assert _unit_peer_data(harness).get("stopped") == "True"
+    if substrate == "k8s":
+        workload_stop.assert_called_once()
+    else:
+        stop_patroni.assert_called_once()
+
+
+def test_relation_changed_ignores_unadmitted_peer_counter_during_standby_switch(
+    substrate, harness, async_rel
+):
+    """An unadmitted peer's counter must not cause an existing unit to skip _stop_database."""
+    unadmitted_peer = f"{harness.charm.app.name}/2"
+    with harness.hooks_disabled():
+        harness.add_relation_unit(_peer_rel_id(harness), unadmitted_peer)
+        harness.update_relation_data(
+            _peer_rel_id(harness), unadmitted_peer, {"unit-promoted-cluster-counter": "1"}
+        )
+    harness.set_leader(False)
+
+    with (
+        patch.object(type(harness.charm.workload), "exists", return_value=True),
+        patch.object(PatroniManager, "stop_patroni", return_value=True) as stop_patroni,
+        patch.object(PatroniManager, "get_standby_leader", return_value=None),
+        patch.object(type(harness.charm.workload), "stop", create=True) as workload_stop,
+        patch.object(type(harness.charm.workload), "remove_raft_state", create=True),
+        patch.object(type(harness.charm.workload), "clear_data_directories"),
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    assert "unit-promoted-cluster-counter" not in _unit_peer_data(harness)
+    assert _unit_peer_data(harness).get("stopped") == "True"
+    if substrate == "k8s":
+        workload_stop.assert_called_once()
+    else:
+        stop_patroni.assert_called_once()
+
+
+def test_relation_changed_converts_unit_with_stale_local_counter(substrate, harness, async_rel):
+    """A prior local counter must not be overwritten when the remote counter advances."""
+    peer_unit = f"{harness.charm.app.name}/1"
+    _admit_peer_unit(harness, substrate, peer_unit)
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            _peer_rel_id(harness), peer_unit, {"unit-promoted-cluster-counter": "2"}
+        )
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.unit.name, {"unit-promoted-cluster-counter": "1"}
+        )
+    harness.set_leader(False)
+
+    with (
+        patch.object(type(harness.charm.workload), "exists", return_value=True),
+        patch.object(PatroniManager, "stop_patroni", return_value=True) as stop_patroni,
+        patch.object(PatroniManager, "get_standby_leader", return_value=None),
+        patch.object(type(harness.charm.workload), "stop", create=True) as workload_stop,
+        patch.object(type(harness.charm.workload), "remove_raft_state", create=True),
+        patch.object(type(harness.charm.workload), "clear_data_directories"),
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "2"})
+
+    assert _unit_peer_data(harness).get("unit-promoted-cluster-counter") == "1"
+    assert _unit_peer_data(harness).get("stopped") == "True"
+    if substrate == "k8s":
+        workload_stop.assert_called_once()
+    else:
+        stop_patroni.assert_called_once()
+
+
+def test_relation_changed_starts_already_stopped_non_leader_without_short_circuiting(
+    substrate, harness, async_rel
+):
+    """An already-stopped converting unit must not seed its counter and skip standby startup."""
+    peer_unit = f"{harness.charm.app.name}/1"
+    _admit_peer_unit(harness, substrate, peer_unit)
+    with harness.hooks_disabled():
+        for unit in harness.model.get_relation(PEER_RELATION).units:
+            harness.update_relation_data(
+                _peer_rel_id(harness), unit.name, {"unit-promoted-cluster-counter": "1"}
+            )
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.unit.name, {"stopped": "True"}
+        )
+    harness.set_leader(False)
+
+    with (
+        patch.object(PatroniManager, "get_standby_leader", return_value="postgresql-standby-0"),
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=True
+        ),
+        patch.object(PatroniManager, "start_patroni", return_value=True) as start_patroni,
+        patch.object(
+            type(harness.charm.workload),
+            "postgresql_service_registered",
+            return_value=True,
+            create=True,
+        ),
+        patch.object(type(harness.charm.workload), "start_service", create=True) as start_service,
+        patch.object(type(harness.charm.workload), "clear_data_directories"),
+        patch.object(type(harness.charm.workload), "init_storage"),
+        patch.object(harness.charm.async_replication_manager, "update_config"),
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    if substrate == "k8s":
+        start_service.assert_called_once_with(K8S_POSTGRESQL_SERVICE_NAME)
+        start_patroni.assert_not_called()
+    else:
+        start_patroni.assert_called_once()
+        start_service.assert_not_called()
+    assert _unit_peer_data(harness).get("unit-promoted-cluster-counter") == "1"
+    assert "stopped" not in _unit_peer_data(harness)
+
+
 def test_relation_changed_leader_stops_and_defers_until_all_units_stopped(
     substrate, harness, async_rel
 ):
-    harness.add_relation_unit(_peer_rel_id(harness), f"{PEER_APP}/1")
+    _admit_peer_unit(harness, substrate, f"{PEER_APP}/1")
 
     @contextmanager
     def _standby_teardown_patches():
@@ -473,6 +842,56 @@ def test_relation_changed_leader_stops_and_defers_until_all_units_stopped(
     assert harness.model.unit.status == WaitingStatus(
         "Waiting for the database to be stopped in all units"
     )
+
+
+def test_relation_changed_leader_converts_standby_without_waiting_on_unadmitted_peer(
+    substrate, harness, async_rel
+):
+    """Standby conversion barriers must ignore unadmitted scale-out peers to avoid deadlock."""
+    peer_rel = harness.model.get_relation(PEER_RELATION)
+    unadmitted_peer = f"{harness.charm.app.name}/2"
+    with harness.hooks_disabled():
+        for unit in peer_rel.units:
+            harness.update_relation_data(
+                _peer_rel_id(harness),
+                unit.name,
+                {"stopped": "True", "unit-promoted-cluster-counter": "1"},
+            )
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.unit.name, {"stopped": "True"}
+        )
+        harness.update_relation_data(
+            _peer_rel_id(harness), harness.charm.app.name, {"cluster_initialised": ""}
+        )
+        harness.add_relation_unit(_peer_rel_id(harness), unadmitted_peer)
+
+    with (
+        patch.object(PatroniManager, "get_standby_leader", return_value="postgresql-standby-0"),
+        patch.object(
+            PatroniManager, "member_started", new_callable=PropertyMock, return_value=True
+        ),
+        patch.object(PatroniManager, "start_patroni", return_value=True) as start_patroni,
+        patch.object(
+            type(harness.charm.workload),
+            "postgresql_service_registered",
+            return_value=True,
+            create=True,
+        ),
+        patch.object(type(harness.charm.workload), "start_service", create=True) as start_service,
+        patch.object(harness.charm.async_replication_manager, "update_config"),
+        patch.object(EventBase, "defer", autospec=True) as defer,
+    ):
+        harness.update_relation_data(async_rel, REMOTE_APP, {"promoted-cluster-counter": "1"})
+
+    defer.assert_not_called()
+    if substrate == "k8s":
+        start_service.assert_called_once_with(K8S_POSTGRESQL_SERVICE_NAME)
+        start_patroni.assert_not_called()
+    else:
+        start_patroni.assert_called_once()
+        start_service.assert_not_called()
+    assert _unit_peer_data(harness).get("unit-promoted-cluster-counter") == "1"
+    assert _peer_app_data(harness).get("cluster_initialised") == "True"
 
 
 # -- relation broken
@@ -747,7 +1166,7 @@ def test_create_replication_fails_when_the_system_identifier_errors(harness, asy
 
 def test_relation_changed_tars_pgdata_when_system_ids_differ(substrate, harness, async_rel):
     """The standby reconfiguration backs up pgdata before the system id changes."""
-    harness.add_relation_unit(_peer_rel_id(harness), f"{PEER_APP}/1")
+    _admit_peer_unit(harness, substrate, f"{PEER_APP}/1")
 
     @contextmanager
     def _standby_teardown_patches():
