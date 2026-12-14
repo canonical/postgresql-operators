@@ -1,0 +1,7 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m root:test_async_replication_outage.py:145 Simulating a full outage by force-stopping all machines: ['juju-82c622-0', 'juju-82c622-1', 'juju-c632f4-0', 'juju-c632f4-1']
+[32mINFO    [0m root:test_async_replication_outage.py:151 Waiting for both clusters to recover
+[31m[1mERROR   [0m jubilant.wait:_juju.py:1880 [db1/0] status changed: waiting (awaiting for member to start) -> error (hook failed: "database-peers-relation-changed")
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
