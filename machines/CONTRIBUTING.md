@@ -23,7 +23,7 @@ this operator.
 You can create an environment for development with `tox`:
 
 ```shell
-tox devenv -e integration
+tox devenv -e unit
 source venv/bin/activate
 ```
 
@@ -33,7 +33,6 @@ source venv/bin/activate
 tox run -e format        # update your code according to linting rules
 tox run -e lint          # code style
 tox run -e unit          # unit tests
-charmcraft test lxd-vm:  # integration tests
 tox                      # runs 'lint' and 'unit' environments
 ```
 
@@ -47,10 +46,11 @@ Unit tests use pytest + pytest-asyncio (auto mode) and instantiate the charm via
 `test_watcher_relation.py`) use test classes, so both `::test_function` and
 `::TestClass::test_method` selectors work.
 
-Integration tests live in `tests/integration/` and use jubilant (preferred for new tests) or
-pytest-operator (legacy). They need a running Juju controller; cloud credentials (AWS, GCP, or
-similar) are only required for backup/restore tests. The full suite takes minutes to hours —
-don't run it casually.
+Integration tests for both charms live in [`common/tests/integration/`](../common/tests/integration/)
+and use jubilant. They run against the charm packed from this directory: pack it, then run
+`tox run -e integration -- tests/integration/<module> --substrate vm` from `common/`. They need a
+running Juju controller; cloud credentials (AWS, GCP, or similar) are only required for
+backup/restore tests. The full suite takes minutes to hours — don't run it casually.
 
 When changing `src/X.py`, run `tests/unit/test_X.py`; new public methods need corresponding
 unit tests. If you modify Prometheus alert rules, validate them with `promtool check rules` and

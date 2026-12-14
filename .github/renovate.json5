@@ -7,8 +7,6 @@
     'pep621',
     'github-actions',
     'custom.regex',
-    // Test charm locks
-    'poetry',
   ],
   reviewers: [
     'team:data-postgresql',
@@ -29,10 +27,6 @@
     'machines/**',
     'kubernetes/**',
   ],
-  // Need to check tests dir to update test charm dependenices
-  "poetry": {
-    "ignorePaths": ['machines/**', 'kubernetes/**']
-  },
   packageRules: [
     {
       matchManagers: [

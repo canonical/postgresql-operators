@@ -30,7 +30,7 @@ pytestmark = pytest.mark.vm_only
 
 _JUJU_PROVIDER = "registry.terraform.io/juju/juju"
 # Major admitted by the module's `required_providers` constraint (`~> 1.0`). Kept in sync with
-# tests/terraform/test_compositions.py, which asserts the same cap statically.
+# tests/integration/charm/terraform/vm/test_compositions.py, which asserts the same cap statically.
 EXPECTED_PROVIDER_MAJOR = "1"
 
 REPO_ROOT = Path(__file__).resolve().parents[5]

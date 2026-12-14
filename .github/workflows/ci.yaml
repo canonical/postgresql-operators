@@ -98,14 +98,7 @@ jobs:
     cache-mode: none
 
   terraform-test:
-    name: Lint & unit test terraform module | ${{ matrix.path }}
-    strategy:
-      fail-fast: false
-      matrix:
-        path:
-          - common
-          - kubernetes
-          - machines
+    name: Lint & unit test terraform modules
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -115,38 +108,17 @@ jobs:
           persist-credentials: false
       - name: Install Terraform
         run: sudo snap install terraform --classic
-      - name: Install tox, poetry & uv
+      - name: Install tox & uv
         run: |
           pipx install tox
-          pipx install poetry
           sudo snap install astral-uv --classic
       - name: Terraform lint (fmt/init/validate)
-        working-directory: ${{ matrix.path }}
+        working-directory: common
         run: tox run -e lint-terraform
       - name: Module & constraint-composition tests
-        working-directory: ${{ matrix.path }}
+        working-directory: common
         run: tox run -e terraform
     permissions: {}
-    cache-mode: none
-
-  build-test-charms:
-    # The test charms install the library from common/ (pyproject.toml path
-    # dependency); build_charm.yaml packs with charmcraft monorepo support to make it available
-    strategy:
-      fail-fast: false
-      matrix:
-        substrate:
-          - vm
-          - k8s
-    name: Build ${{ matrix.substrate }} test charm
-    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
-    with:
-      artifact-prefix: test-charm
-      path-to-charm-directory: common/tests/charms/postgresql_${{ matrix.substrate }}_test_charm
-      # Temporary until canonical/charmcraftcache-hub lists this repository's test charms under common/
-      cache: false
-    permissions:
-      contents: read
     cache-mode: none
 
   integration-test-common:
@@ -156,10 +128,10 @@ jobs:
       - lint
       - unit-test
       - terraform-test
-      - build-test-charms
+      - build
     uses: $/.github/workflows/integration_test_common.yaml
     with:
-      artifact-prefix: ${{ needs.build-test-charms.outputs.artifact-prefix }}
+      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
     secrets:
       AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
       AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
@@ -190,34 +162,4 @@ jobs:
       cache: false
     permissions:
       contents: read
-    cache-mode: none
-
-  integration-test:
-    name: Integration tests
-    needs:
-      - lint-workflows
-      - lint
-      - unit-test
-      - terraform-test
-      - build
-    strategy:
-      fail-fast: false
-      matrix:
-        path:
-          - kubernetes
-          - machines
-    uses: $/.github/workflows/integration_test.yaml
-    with:
-      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
-      path-to-charm-directory: ${{ matrix.path }}
-    secrets:
-      AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
-      AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
-      GCP_ACCESS_KEY: ${{ secrets.GCP_ACCESS_KEY }}
-      GCP_SECRET_KEY: ${{ secrets.GCP_SECRET_KEY }}
-      UBUNTU_PRO_TOKEN: ${{ secrets.UBUNTU_PRO_TOKEN }}
-      LANDSCAPE_ACCOUNT_NAME: ${{ secrets.LANDSCAPE_ACCOUNT_NAME }}
-      LANDSCAPE_REGISTRATION_KEY: ${{ secrets.LANDSCAPE_REGISTRATION_KEY }}
-    permissions:
-      contents: write  # Needed for Allure Report
     cache-mode: none

@@ -5,10 +5,8 @@
 
 import os
 from collections.abc import Generator
-from pathlib import Path
 
 import pytest
-import yaml
 from single_kernel_postgresql.config.enums import Substrates
 
 from tests.integration.charm.backup_helpers import (
@@ -18,42 +16,33 @@ from tests.integration.charm.backup_helpers import (
     get_cloud_config,
     setup_microceph,
 )
+from tests.integration.charm.charms import charm_directory, charm_metadata, pack_instructions
 from tests.integration.charm.helpers import RoleAttributeValue
-
-TEST_CHARMS_PATH = Path(__file__).parents[2] / "charms"
-
-
-def _metadata(substrate: Substrates) -> dict:
-    path = TEST_CHARMS_PATH / f"postgresql_{substrate.value}_test_charm" / "metadata.yaml"
-    return yaml.safe_load(path.read_text())
 
 
 @pytest.fixture(scope="session")
 def app_name(substrate: Substrates) -> str:
-    """Application name of the test charm (postgresql or postgresql-k8s)."""
-    return _metadata(substrate)["name"]
+    """Application name of the charm under test (postgresql or postgresql-k8s)."""
+    return charm_metadata(substrate)["name"]
 
 
 @pytest.fixture(scope="session")
 def charm(substrate: Substrates, app_name: str, architecture: str) -> str:
-    """Path to the packed test charm (charmcraft pack with monorepo support)."""
-    charm_dir = TEST_CHARMS_PATH / f"postgresql_{substrate.value}_test_charm"
-    path = charm_dir / f"{app_name}_ubuntu@24.04-{architecture}.charm"
+    """Path to the packed charm under test (machines/ or kubernetes/)."""
+    path = charm_directory(substrate) / f"{app_name}_ubuntu@24.04-{architecture}.charm"
     if not path.exists():
         pytest.fail(
-            f"{path} not found, build it with:"
-            f" cd tests/charms/postgresql_{substrate.value}_test_charm"
-            f" && CHARMCRAFT_EXPERIMENTAL_MONOREPO=1 charmcraft pack -p ubuntu@24.04:{architecture}"
+            f"{path} not found, build it with: {pack_instructions(substrate, architecture)}"
         )
     return str(path)
 
 
 @pytest.fixture(scope="session")
 def charm_resources(substrate: Substrates) -> dict[str, str] | None:
-    """Resources to deploy the test charm with (the OCI image on K8s, none on VM)."""
+    """Resources to deploy the charm under test with (the OCI image on K8s, none on VM)."""
     if substrate == Substrates.VM:
         return None
-    resources = _metadata(substrate)["resources"]
+    resources = charm_metadata(substrate)["resources"]
     return {name: resource["upstream-source"] for name, resource in resources.items()}
 
 

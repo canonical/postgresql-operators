@@ -24,7 +24,7 @@ this operator.
 You can create an environment for development with `tox`:
 
 ```shell
-tox devenv -e integration
+tox devenv -e unit
 source venv/bin/activate
 ```
 
@@ -34,9 +34,14 @@ source venv/bin/activate
 tox run -e format          # update your code according to linting rules
 tox run -e lint            # code style
 tox run -e unit            # unit tests
-charmcraft test lxd-vm:    # integration tests
 tox                        # runs 'lint' and 'unit' environments
 ```
+
+Integration tests for both charms live in [`common/tests/integration/`](../common/tests/integration/)
+and use jubilant. They run against the charm packed from this directory: pack it, then run
+`tox run -e integration -- tests/integration/<module> --substrate k8s` from `common/`. They need a
+running Juju controller; cloud credentials (AWS, GCP, or similar) are only required for
+backup/restore tests.
 
 ## Build charm
 

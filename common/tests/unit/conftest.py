@@ -19,9 +19,9 @@ from single_kernel_postgresql.config.literals import (
 )
 
 
-def _test_charm_class(test_charm_path: str, module_name: str):
-    """Load the test charm's subclass from its src/charm.py entrypoint."""
-    spec = importlib.util.spec_from_file_location(module_name, f"{test_charm_path}/src/charm.py")
+def _charm_module(charm_path: str, module_name: str):
+    """Load the charm's src/charm.py entrypoint (machines/ or kubernetes/)."""
+    spec = importlib.util.spec_from_file_location(module_name, f"{charm_path}/src/charm.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
@@ -144,21 +144,21 @@ def _fix_leader_annotation_is_a_stub(request, substrate):
 
 
 @pytest.fixture
-def harness(substrate, test_charm_path):
-    """A begun Harness for the substrate's test charm, with the peer relation added."""
-    with open(test_charm_path + "/metadata.yaml") as meta_file:
+def harness(substrate, charm_path):
+    """A begun Harness for the substrate's charm, with the peer relation added."""
+    with open(charm_path + "/metadata.yaml") as meta_file:
         meta = meta_file.read()
-    with open(test_charm_path + "/actions.yaml") as actions_file:
+    with open(charm_path + "/actions.yaml") as actions_file:
         actions = actions_file.read()
     if substrate == "vm":
         harness = Harness(
-            _test_charm_class(test_charm_path, "vm_test_charm").PostgreSQLVMTestCharm,
+            _charm_module(charm_path, "vm_charm_entrypoint").PostgresqlOperatorCharm,
             meta=meta,
             actions=actions,
         )
     else:
         harness = Harness(
-            _test_charm_class(test_charm_path, "k8s_test_charm").PostgresqlOperatorCharm,
+            _charm_module(charm_path, "k8s_charm_entrypoint").PostgresqlOperatorCharm,
             meta=meta,
             actions=actions,
         )
