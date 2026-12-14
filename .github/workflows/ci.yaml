@@ -98,14 +98,7 @@ jobs:
     cache-mode: none
 
   terraform-test:
-    name: Lint & unit test terraform module | ${{ matrix.path }}
-    strategy:
-      fail-fast: false
-      matrix:
-        path:
-          - common
-          - kubernetes
-          - machines
+    name: Lint & unit test terraform modules
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -115,16 +108,15 @@ jobs:
           persist-credentials: false
       - name: Install Terraform
         run: sudo snap install terraform --classic
-      - name: Install tox, poetry & uv
+      - name: Install tox & uv
         run: |
           pipx install tox
-          pipx install poetry
           sudo snap install astral-uv --classic
       - name: Terraform lint (fmt/init/validate)
-        working-directory: ${{ matrix.path }}
+        working-directory: common
         run: tox run -e lint-terraform
       - name: Module & constraint-composition tests
-        working-directory: ${{ matrix.path }}
+        working-directory: common
         run: tox run -e terraform
     permissions: {}
     cache-mode: none

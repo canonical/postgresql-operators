@@ -10,8 +10,8 @@ from single_kernel_postgresql.core.config import CharmConfig, K8SCharmConfig
 
 
 @pytest.fixture
-def pg_config(substrate, test_charm_path):
-    options = yaml.safe_load((Path(test_charm_path) / "config.yaml").read_text())["options"]
+def pg_config(substrate, charm_path):
+    options = yaml.safe_load((Path(charm_path) / "config.yaml").read_text())["options"]
     defaults = {
         name.replace("-", "_"): option["default"]
         for name, option in options.items()

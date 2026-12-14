@@ -10,3 +10,9 @@ __pycache__/
 *.log
 *.tar.xz
 postgresql_charms_single_kernel.egg-info/
+
+# Terraform runtime
+terraform/*/.terraform.lock.hcl
+terraform/*/.terraform/
+terraform/*/terraform.tfstate
+terraform/*/terraform.tfstate.backup

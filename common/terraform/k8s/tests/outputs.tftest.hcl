@@ -8,12 +8,12 @@ run "endpoint_outputs_are_stable" {
   command = plan
 
   assert {
-    condition     = toset(values(output.provides)) == toset(keys(yamldecode(file("${path.module}/../../tests/charms/postgresql_k8s_test_charm/metadata.yaml")).provides))
+    condition     = toset(values(output.provides)) == toset(keys(yamldecode(file("${path.module}/../../../kubernetes/metadata.yaml")).provides))
     error_message = "provides must match the provides endpoints in metadata.yaml"
   }
 
   assert {
-    condition     = toset(values(output.requires)) == toset(keys(yamldecode(file("${path.module}/../../tests/charms/postgresql_k8s_test_charm/metadata.yaml")).requires))
+    condition     = toset(values(output.requires)) == toset(keys(yamldecode(file("${path.module}/../../../kubernetes/metadata.yaml")).requires))
     error_message = "requires must match the requires endpoints in metadata.yaml"
   }
 }

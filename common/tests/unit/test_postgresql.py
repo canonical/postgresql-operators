@@ -38,10 +38,10 @@ from single_kernel_postgresql.config.enums import Substrates
 
 
 @pytest.fixture(autouse=True)
-def harness(substrate, test_charm_path):
-    with open(test_charm_path + "/metadata.yaml") as meta_file:
+def harness(substrate, charm_path):
+    with open(charm_path + "/metadata.yaml") as meta_file:
         meta = meta_file.read()
-    with open(test_charm_path + "/actions.yaml") as actions_file:
+    with open(charm_path + "/actions.yaml") as actions_file:
         actions = actions_file.read()
     wl_patch = patch("single_kernel_postgresql.workload.base.BaseWorkload.get_postgresql_version")
     if substrate == "vm":
