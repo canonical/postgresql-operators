@@ -360,12 +360,9 @@ class PostgreSQLAsyncReplication(Object):
         if self.manager._configure_primary_cluster(primary_cluster, event):
             return
 
-        # Return if this is a new unit joining an existing standby cluster.
-        if (
-            not self.state.model.unit.is_leader()
-            and self.manager.is_following_promoted_cluster()
-            and self.manager._handle_late_joiner(event)
-        ):
+        # Return if this is a unit joining an existing standby cluster: it joins through the
+        # members list (the leader adds it, then it starts) instead of being converted.
+        if not self.state.model.unit.is_leader() and self.manager._handle_late_joiner(event):
             return
 
         if not self.manager._stop_database(event):

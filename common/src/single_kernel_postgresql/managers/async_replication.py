@@ -780,11 +780,31 @@ class AsyncReplicationManager(BaseManager):
                 self.get_highest_promoted_cluster_counter_value()
             )
 
+    @property
+    def _holds_database(self) -> bool:
+        """Whether a PostgreSQL cluster is initialised in the data directory of this unit.
+
+        The data directory itself exists before any database is created in it.
+        """
+        return self.workload.exists(self.workload.paths.data / "PG_VERSION")
+
     def _handle_late_joiner(self, event: RelationChangedEvent) -> bool:
         """Handle a non-leader unit joining an existing standby cluster.
 
-        Returns True when the relation-changed handling must stop.
+        Returns True when the relation-changed handling must stop, and False when the unit must
+        be converted to the standby cluster instead.
         """
+        if not self.is_following_promoted_cluster():
+            # relation-changed can run before relation-joined stamps the counter of a new unit.
+            # A unit that holds no database and is not being stopped is such a unit: stamp its
+            # counter here, otherwise the conversion flow would start it before the leader adds
+            # it to the members list. A unit that holds a database must still be converted.
+            if self.state.peer.is_unit_stopped or self._holds_database:
+                return False
+            self.state.peer.data.update({
+                "unit-promoted-cluster-counter": self.get_highest_promoted_cluster_counter_value()
+            })
+
         if self.state.substrate == Substrates.K8S:
             # If the database is already running (i.e., we're a late joiner that completed
             # setup), just return early - the unit is already part of the standby cluster.
