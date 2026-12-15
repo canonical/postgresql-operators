@@ -71,6 +71,9 @@ jobs:
               task = task.removeprefix("tests/spread/")
               if runner.endswith("-arm"):
                   architecture = "arm64"
+                  # On ARM, only run test_charm.py
+                  if task != "test_charm.py":
+                      continue
               else:
                   architecture = "amd64"
               # Example: "test_charm.py:juju36 | amd64"
@@ -86,7 +89,11 @@ jobs:
                           "name": f"{name} | {charm_source} charm",
                           "name_in_artifact": f"{name_in_artifact}-{charm_source}",
                           "runner": runner,
+                          "architecture": architecture,
                           "terraform_charm_source": charm_source,
+                          # The "local" job runs a superset of the "charmhub" one, with
+                          # overlapping pytest test IDs: report it once per architecture
+                          "allure": variant == "juju36" and charm_source == "local",
                       })
                   continue
               jobs.append({
@@ -94,6 +101,10 @@ jobs:
                   "name": name,
                   "name_in_artifact": name_in_artifact,
                   "runner": runner,
+                  "architecture": architecture,
+                  # Allure can only process one result per pytest test ID: only report one
+                  # spread variant per architecture
+                  "allure": variant == "juju36",
               })
           output = f"jobs={json.dumps(jobs)}"
           print(output)
@@ -102,7 +113,38 @@ jobs:
       - name: Generate Allure default test results
         if: ${{ github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
         working-directory: ${{ inputs.path-to-charm-directory }}
-        run: tox run -e integration -- tests/integration --allure-default-dir=allure-default-results
+        shell: python
+        run: |
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          jobs = json.loads(os.environ["VAR_JOBS"])
+          for architecture in ("amd64", "arm64"):
+              if architecture == "amd64":
+                  # All the integration tests run on amd64
+                  modules = {"tests/integration"}
+              else:
+                  # Only the modules of the spread tasks that run on this architecture
+                  modules = set()
+                  for job in jobs:
+                      if job["architecture"] != architecture or not job["allure"]:
+                          continue
+                      task = pathlib.Path(job["spread_job"].split(":")[2]) / "task.yaml"
+                      match = re.search(r"^\s*TEST_MODULE:\s*(\S+)", task.read_text(), re.MULTILINE)
+                      modules.add(f"tests/integration/{match.group(1)}")
+              # Without modules, pytest would collect the whole test suite
+              if not modules:
+                  continue
+              subprocess.run(
+                  ["tox", "run", "-e", "integration", "--", *sorted(modules),
+                   f"--allure-default-dir=allure-default-results/{architecture}"],
+                  check=True,
+              )
+        env:
+          VAR_JOBS: ${{ steps.collect-jobs.outputs.jobs }}
       - name: Upload Allure default results
         # Default test results in case the integration tests time out or runner set up fails
         # (So that Allure report will show "unknown"/"failed" test result, instead of omitting the test)
@@ -199,27 +241,16 @@ jobs:
           VAR_SPREAD_JOB: ${{ matrix.job.spread_job }}
           # Only set for test_terraform_deploy.py
           TERRAFORM_CHARM_SOURCE: ${{ matrix.job.terraform_charm_source }}
-      - name: Check spread name for Allure collection
-        id: check-spread-name
-        # `terraform_charm_source != 'charmhub'`: the "local" terraform job runs a superset of the
-        # "charmhub" one, with overlapping pytest test IDs
-        if: ${{ inputs.path-to-charm-directory == 'machines' && (success() || (failure() && steps.spread.outcome == 'failure')) && matrix.job.terraform_charm_source != 'charmhub' && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
-        run: |
-          if [[ '${{ matrix.job.spread_job }}' =~ ^github-ci:ubuntu-[0-9][0-9].04:[a-z_\/\.0-9]+:juju36$ ]]; then
-              echo "match=true" >> "$GITHUB_OUTPUT"
-          fi
       - name: Upload Allure results
         timeout-minutes: 3
-        # Only upload results from one spread system & one spread variant
+        # Only upload results from one spread variant per architecture (`matrix.job.allure`, set in
+        # the collect-integration-tests job)
         # Allure can only process one result per pytest test ID. If parameterization is done via
         # spread instead of pytest, there will be overlapping pytest test IDs.
-        # machines: selected by the check-spread-name step
-        # kubernetes: `terraform_charm_source != 'charmhub'`: the "local" terraform job runs a
-        # superset of the "charmhub" one, with overlapping pytest test IDs
-        if: ${{ (success() || (failure() && steps.spread.outcome == 'failure')) && (steps.check-spread-name.outputs.match == 'true' || (inputs.path-to-charm-directory == 'kubernetes' && matrix.job.terraform_charm_source != 'charmhub' && startsWith(matrix.job.spread_job, 'github-ci:ubuntu-24.04:') && endsWith(matrix.job.spread_job, ':juju36'))) && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
+        if: ${{ (success() || (failure() && steps.spread.outcome == 'failure')) && matrix.job.allure && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
         uses: actions/upload-artifact@v7
         with:
-          name: allure-results-integration-test-${{ inputs.path-to-charm-directory }}-${{ matrix.job.name_in_artifact }}
+          name: allure-results-integration-test-${{ inputs.path-to-charm-directory }}-${{ matrix.job.architecture }}-${{ matrix.job.name_in_artifact }}
           path: ${{ inputs.path-to-charm-directory }}/artifacts/${{ matrix.job.spread_job }}/allure-results/
           if-no-files-found: error
       - timeout-minutes: 1
@@ -271,8 +302,16 @@ jobs:
     cache-mode: none
 
   allure-report:
-    name: Publish Allure report | ${{ inputs.path-to-charm-directory }}
+    name: Publish Allure report | ${{ inputs.path-to-charm-directory }} | ${{ matrix.architecture }}
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
+    strategy:
+      fail-fast: false
+      # All reports update the same Pages branch: finish one before checking out the next.
+      max-parallel: 1
+      matrix:
+        architecture:
+          - amd64
+          - arm64
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -335,7 +374,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: allure-results/
-          pattern: allure-results-integration-test-${{ inputs.path-to-charm-directory }}-*
+          pattern: allure-results-integration-test-${{ inputs.path-to-charm-directory }}-${{ matrix.architecture }}-*
           merge-multiple: true
       - name: Combine Allure default results & actual results
         # For every test: if actual result available, use that. Otherwise, use default result
@@ -345,6 +384,7 @@ jobs:
         run: |
           import dataclasses
           import json
+          import os
           import pathlib
 
 
@@ -360,7 +400,7 @@ jobs:
 
 
           actual_results = pathlib.Path("allure-results")
-          default_results = pathlib.Path("allure-default-results")
+          default_results = pathlib.Path("allure-default-results") / os.environ["VAR_ARCHITECTURE"]
 
           results: dict[pathlib.Path, set[Result]] = {
               actual_results: set(),
@@ -378,16 +418,25 @@ jobs:
           for default_result in missing_results:
               # Move to `actual_results` directory
               default_result.path.rename(actual_results / default_result.path.name)
+        env:
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Load test report history
         run: |
-          mkdir -p repo/"${VAR_BRANCH}"/
-          if [[ -d repo/"${VAR_BRANCH}"/_latest/history/ ]]
+          report_dir=repo/"${VAR_BRANCH}"/"${VAR_ARCHITECTURE}"
+          mkdir -p "${report_dir}"/
+          if [[ -d "${report_dir}"/_latest/history/ ]]
           then
             echo 'Loading history'
+            cp -r "${report_dir}"/_latest/history/ allure-results/
+          elif [[ "${VAR_ARCHITECTURE}" == amd64 && -d repo/"${VAR_BRANCH}"/_latest/history/ ]]
+          then
+            # Reports were published per branch & charm only (amd64) before the per-architecture split
+            echo 'Loading history from the per-charm report'
             cp -r repo/"${VAR_BRANCH}"/_latest/history/ allure-results/
           fi
         env:
           VAR_BRANCH: ${{ steps.branch.outputs.branch }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Create executor.json
         shell: python
         run: |
@@ -399,7 +448,7 @@ jobs:
               "name": "GitHub Actions",
               "type": "github",
               "buildOrder": os.environ["VAR_RUN_NUMBER"],  # TODO future improvement: use run ID
-              "buildName": f"Run {os.environ['VAR_RUN_ID']}",
+              "buildName": f"Run {os.environ['VAR_RUN_ID']} | {os.environ['VAR_ARCHITECTURE']}",
               "buildUrl": f"https://github.com/{os.environ['VAR_REPOSITORY']}/actions/runs/{os.environ['VAR_RUN_ID']}",
               "reportUrl": f"../{os.environ['VAR_RUN_NUMBER']}/",
           }
@@ -409,6 +458,7 @@ jobs:
           VAR_RUN_NUMBER: ${{ github.run_number }}
           VAR_RUN_ID: ${{ github.run_id }}
           VAR_REPOSITORY: ${{ github.repository }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Generate Allure report
         run: allure generate
       - name: Create top-level index.html
@@ -451,32 +501,52 @@ jobs:
         run: |
           import os
 
+          DATA = """<!DOCTYPE html>
+          <meta charset="utf-8">
+          <style>
+              ul {
+                  font-size: 2rem;
+              }
+          </style>
+          <ul><li><a href="amd64/">AMD64</a></li><li><a href="arm64/">ARM64</a></li></ul>
+          """
+          with open(f"repo/{os.environ['VAR_BRANCH']}/index.html", "w") as file:
+              file.write(DATA)
+        env:
+          VAR_BRANCH: ${{ steps.branch.outputs.branch }}
+      - name: Create architecture index.html
+        shell: python
+        run: |
+          import os
+
           DATA = f"""<!DOCTYPE html>
           <meta charset="utf-8">
           <meta http-equiv="cache-control" content="no-cache">
           <meta http-equiv="refresh" content="0; url={os.environ['VAR_RUN_NUMBER']}">
           """
-          with open(f"repo/{os.environ['VAR_BRANCH']}/index.html", "w") as file:
+          with open(f"repo/{os.environ['VAR_BRANCH']}/{os.environ['VAR_ARCHITECTURE']}/index.html", "w") as file:
               file.write(DATA)
         env:
           VAR_RUN_NUMBER: ${{ github.run_number }}
           VAR_BRANCH: ${{ steps.branch.outputs.branch }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Update GitHub pages branch
-        working-directory: repo/${{ steps.branch.outputs.branch }}/
+        working-directory: repo/${{ steps.branch.outputs.branch }}/${{ matrix.architecture }}/
         # TODO future improvement: commit message
         run: |
           mkdir "${VAR_RUN_NUMBER}"
           rm -f _latest
           ln -s "${VAR_RUN_NUMBER}" _latest
-          cp -r ../../allure-report/. _latest/
-          git add ..
+          cp -r ../../../allure-report/. _latest/
+          git add ../..
           git config user.name "GitHub Actions"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Allure report ${VAR_RUN_NUMBER}"
+          git commit -m "Allure report ${VAR_RUN_NUMBER} | ${VAR_ARCHITECTURE}"
           # Uses token set in checkout step
           git push origin gh-pages-beta
         env:
           VAR_RUN_NUMBER: ${{ github.run_number }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
     permissions:
       contents: write  # Needed for Allure Report
     cache-mode: none
