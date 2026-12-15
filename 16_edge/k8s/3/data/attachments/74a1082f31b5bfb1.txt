@@ -1,0 +1,60 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m root:test_async_replication.py:70 Clearing continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json test-app1/0 clear-continuous-writes --wait 120s
+[32mINFO    [0m root:test_async_replication.py:75 Starting continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json test-app1/0 start-continuous-writes
+[32mINFO    [0m root:test_async_replication.py:218 Testing data replication
+[32mINFO    [0m root:test_async_replication.py:483 Stopping continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json test-app1/0 stop-continuous-writes
+[32mINFO    [0m root:test_async_replication.py:491 Querying max value on all db1 units
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:1g90n87mjiujoo5c52v0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:4crf8k7pgudslgs08org --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:di30dq5h6d7t49a31b60 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:m0l3vs4ha2rcedf99170 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:mmmokq7qbfd6e089a890 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:qspb9ku55fid6hc9co9g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:1g90n87mjiujoo5c52v0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:4crf8k7pgudslgs08org --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:di30dq5h6d7t49a31b60 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:m0l3vs4ha2rcedf99170 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:mmmokq7qbfd6e089a890 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:qspb9ku55fid6hc9co9g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:1g90n87mjiujoo5c52v0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:4crf8k7pgudslgs08org --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:di30dq5h6d7t49a31b60 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:m0l3vs4ha2rcedf99170 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:mmmokq7qbfd6e089a890 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:qspb9ku55fid6hc9co9g --format json --reveal
+[32mINFO    [0m root:test_async_replication.py:500 Querying max value on all db2 units
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:76iqd7lnimfp5ubjenig --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:cdrknbnr4ad7v1o5aksg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:dbmcv6mjhanr4580gfk0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:eke6cdamisvds1n9ngag --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:mvepplmm6276ipa5iut0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:76iqd7lnimfp5ubjenig --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:cdrknbnr4ad7v1o5aksg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:dbmcv6mjhanr4580gfk0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:eke6cdamisvds1n9ngag --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:mvepplmm6276ipa5iut0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:76iqd7lnimfp5ubjenig --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:cdrknbnr4ad7v1o5aksg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:dbmcv6mjhanr4580gfk0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:eke6cdamisvds1n9ngag --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:mvepplmm6276ipa5iut0 --format json --reveal
+[32mINFO    [0m root:test_async_replication.py:86 Clearing continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json test-app1/0 clear-continuous-writes --wait 120s
