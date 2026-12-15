@@ -3,10 +3,10 @@ on:
     inputs:
       artifact-prefix:
         description: |
-          Prefix for the test charm package GitHub artifacts
+          Prefix for the charm package GitHub artifacts
 
-          Built in ci.yaml with data-platform-workflows build_charm.yaml: one artifact per test
-          charm and platform (`<prefix>-common-tests-charms-postgresql_vm_test_charm--platform-ubuntu@24.04-amd64`, ...)
+          Built in ci.yaml and nightly.yaml with data-platform-workflows build_charm.yaml: one artifact per charm
+          (machines/, kubernetes/) and platform (`<prefix>-machines--platform-ubuntu@24.04-amd64`, ...)
         required: true
         type: string
     secrets:
@@ -228,17 +228,23 @@ jobs:
           sudo snap install charmcraft --classic
           sudo snap install go --classic
           go install github.com/canonical/spread/cmd/spread@latest
-      - name: Download packed test charm
+      - name: Download packed charm
         timeout-minutes: 5
         uses: actions/download-artifact@v8
         with:
           # All architectures: test_wrong_arch.py deploys the charm of the other architecture
-          pattern: ${{ inputs.artifact-prefix }}-common-tests-charms-postgresql_${{ matrix.job.substrate }}_test_charm--platform-*
+          pattern: ${{ inputs.artifact-prefix }}-${{ matrix.job.substrate == 'vm' && 'machines' || 'kubernetes' }}--platform-*
           merge-multiple: true
           # The artifacts keep the path from the repository root, so the charms land in
-          # common/tests/charms/postgresql_<substrate>_test_charm/, where the `charm` fixture
-          # (common/tests/integration/charm/conftest.py) looks for them
+          # machines/ or kubernetes/
           path: .
+      - name: Make the charm directories available next to the spread project
+        timeout-minutes: 1
+        # The spread project (common/) is copied to /root/spread_project; the `charm` fixture
+        # (common/tests/integration/charm/charms.py) looks for the packed charms in its parent directory
+        run: |
+          sudo ln -s "$GITHUB_WORKSPACE/machines" /root/machines
+          sudo ln -s "$GITHUB_WORKSPACE/kubernetes" /root/kubernetes
       - name: Run spread job
         timeout-minutes: 180
         id: spread

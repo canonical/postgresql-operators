@@ -7,16 +7,26 @@
     'pep621',
     'github-actions',
     'custom.regex',
-    // Test charm locks
-    'poetry',
   ],
   reviewers: [
     'team:data-postgresql',
   ],
-  // Need to check tests dir to update test charm dependenices
-  "poetry": {
-    "ignorePaths": []
-  },
+  // Leave the charm directories out for now. This list replaces the one from config:recommended
+  // (:ignoreModulesAndTests), so that one is repeated first.
+  ignorePaths: [
+    '**/node_modules/**',
+    '**/bower_components/**',
+    '**/vendor/**',
+    '**/examples/**',
+    '**/__tests__/**',
+    '**/test/**',
+    '**/tests/**',
+    '**/__fixtures__/**',
+    '**/.mise/locks/**',
+    '**/.config/mise/locks/**',
+    'machines/**',
+    'kubernetes/**',
+  ],
   packageRules: [
     {
       matchManagers: [

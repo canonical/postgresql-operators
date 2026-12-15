@@ -1,6 +1,7 @@
 # Copyright 2026 Canonical Ltd.
 # See LICENSE file for licensing details.
 
+from pathlib import Path
 from typing import Literal
 
 import pytest
@@ -17,7 +18,14 @@ def substrate(request) -> Substrate:
     return request.param
 
 
+# The released charms (repository root, next to common/)
+CHARM_PATHS = {
+    "vm": Path(__file__).resolve().parents[2] / "machines",
+    "k8s": Path(__file__).resolve().parents[2] / "kubernetes",
+}
+
+
 @pytest.fixture(scope="session")
-def test_charm_path(substrate) -> str:
-    """The path to test charm based on substrate."""
-    return f"tests/charms/postgresql_{substrate}_test_charm"
+def charm_path(substrate) -> str:
+    """The path to the charm (machines/ or kubernetes/) based on substrate."""
+    return str(CHARM_PATHS[substrate])
