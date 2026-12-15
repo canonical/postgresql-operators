@@ -73,6 +73,9 @@ jobs:
               task = task.removeprefix("tests/spread/")
               if runner.endswith("-arm"):
                   architecture = "arm64"
+                  # On ARM, only run test_charm.py
+                  if task != "test_charm.py":
+                      continue
               else:
                   architecture = "amd64"
               # Example: "test_upgrade.py:juju36 | vm | amd64"
@@ -88,10 +91,10 @@ jobs:
                           "name_in_artifact": f"{name_in_artifact}-{charm_source}",
                           "runner": runner,
                           "substrate": substrate,
+                          "architecture": architecture,
                           "terraform_charm_source": charm_source,
-                          # The local leg is a superset; report it once per substrate.
-                          "allure": runner == "ubuntu-24.04" and variant == "juju36"
-                              and charm_source == "local",
+                          # The local leg is a superset; report it once per substrate/architecture.
+                          "allure": variant == "juju36" and charm_source == "local",
                       })
                   continue
               jobs.append({
@@ -100,10 +103,10 @@ jobs:
                   "name_in_artifact": name_in_artifact,
                   "runner": runner,
                   "substrate": substrate,
-                  # One system/variant per substrate, as in the charm repos. The IPv6-only
+                  "architecture": architecture,
+                  # One variant per substrate/architecture, as in the charm repos. The IPv6-only
                   # task covers the same test IDs as dual-stack, with stricter assertions.
-                  "allure": runner == "ubuntu-24.04" and variant == "juju36"
-                      and task != "test_ipv6_deployment_dual.py",
+                  "allure": variant == "juju36" and task != "test_ipv6_deployment_dual.py",
               })
           output = f"jobs={json.dumps(jobs)}"
           print(output)
@@ -127,22 +130,30 @@ jobs:
 
           jobs = json.loads(os.environ["VAR_JOBS"])
           for substrate in ("vm", "k8s"):
-              modules = set()
-              for job in jobs:
-                  if job["substrate"] != substrate or not job["allure"]:
+              for architecture in ("amd64", "arm64"):
+                  modules = set()
+                  for job in jobs:
+                      if (
+                          job["substrate"] != substrate
+                          or job["architecture"] != architecture
+                          or not job["allure"]
+                      ):
+                          continue
+                      task = pathlib.Path(job["spread_job"].split(":")[2]) / "task.yaml"
+                      config = yaml.safe_load(task.read_text())
+                      modules.add(f"tests/integration/{config['environment']['TEST_MODULE']}")
+                  # Without modules, pytest would collect the whole test suite
+                  if not modules:
                       continue
-                  task = pathlib.Path(job["spread_job"].split(":")[2]) / "task.yaml"
-                  config = yaml.safe_load(task.read_text())
-                  modules.add(f"tests/integration/{config['environment']['TEST_MODULE']}")
-              # --allure-default-dir only collects tests; it does not deploy anything.
-              # Match the Spread tasks and exclude tests for the other substrate.
-              subprocess.run(
-                  ["tox", "run", "-e", "integration", "--", *sorted(modules),
-                   "--substrate", substrate, "-m",
-                   "not k8s_only" if substrate == "vm" else "not vm_only",
-                   f"--allure-default-dir=allure-default-results/{substrate}"],
-                  check=True,
-              )
+                  # --allure-default-dir only collects tests; it does not deploy anything.
+                  # Match the Spread tasks and exclude tests for the other substrate.
+                  subprocess.run(
+                      ["tox", "run", "-e", "integration", "--", *sorted(modules),
+                       "--substrate", substrate, "-m",
+                       "not k8s_only" if substrate == "vm" else "not vm_only",
+                       f"--allure-default-dir=allure-default-results/{substrate}/{architecture}"],
+                      check=True,
+                  )
           PY
         env:
           VAR_JOBS: ${{ steps.collect-jobs.outputs.jobs }}
@@ -265,11 +276,11 @@ jobs:
           TERRAFORM_CHARM_SOURCE: ${{ matrix.job.terraform_charm_source }}
       - name: Upload Allure results
         timeout-minutes: 3
-        # Only one system/variant per substrate to avoid treating matrix jobs as retries.
+        # Only one variant per substrate/architecture to avoid treating matrix jobs as retries.
         if: ${{ (success() || (failure() && steps.spread.outcome == 'failure')) && matrix.job.allure && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.run_attempt == '1' }}
         uses: actions/upload-artifact@v7
         with:
-          name: allure-results-integration-test-${{ matrix.job.substrate }}-${{ matrix.job.name_in_artifact }}
+          name: allure-results-integration-test-${{ matrix.job.substrate }}-${{ matrix.job.architecture }}-${{ matrix.job.name_in_artifact }}
           path: common/artifacts/${{ matrix.job.spread_job }}/allure-results/
           if-no-files-found: error
       - timeout-minutes: 1
@@ -404,16 +415,19 @@ jobs:
     cache-mode: none
 
   allure-report:
-    name: Publish Allure report | ${{ matrix.substrate }}
+    name: Publish Allure report | ${{ matrix.substrate }} | ${{ matrix.architecture }}
     if: ${{ !cancelled() && needs.collect-integration-tests.result == 'success' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.run_attempt == '1' }}
     strategy:
       fail-fast: false
-      # Both reports update the same Pages branch: finish one before checking out the other.
+      # All reports update the same Pages branch: finish one before checking out the next.
       max-parallel: 1
       matrix:
         substrate:
           - vm
           - k8s
+        architecture:
+          - amd64
+          - arm64
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -464,7 +478,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: allure-results/
-          pattern: allure-results-integration-test-${{ matrix.substrate }}-*
+          pattern: allure-results-integration-test-${{ matrix.substrate }}-${{ matrix.architecture }}-*
           merge-multiple: true
       - name: Combine Allure default results & actual results
         # Prefer actual results; keep unknown defaults for tests that did not finish/run.
@@ -475,7 +489,11 @@ jobs:
           import pathlib
 
           actual_results = pathlib.Path("allure-results")
-          default_results = pathlib.Path("allure-default-results") / os.environ["VAR_SUBSTRATE"]
+          default_results = (
+              pathlib.Path("allure-default-results")
+              / os.environ["VAR_SUBSTRATE"]
+              / os.environ["VAR_ARCHITECTURE"]
+          )
           actual_results.mkdir(exist_ok=True)
           # historyId includes pytest parameters, unlike testCaseId.
           actual_ids = {
@@ -487,16 +505,23 @@ jobs:
                   path.rename(actual_results / path.name)
         env:
           VAR_SUBSTRATE: ${{ matrix.substrate }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Load test report history
         run: |
-          mkdir -p repo/"${VAR_BRANCH}"/"${VAR_SUBSTRATE}"/
-          if [[ -d repo/"${VAR_BRANCH}"/"${VAR_SUBSTRATE}"/_latest/history/ ]]; then
+          report_dir=repo/"${VAR_BRANCH}"/"${VAR_SUBSTRATE}"/"${VAR_ARCHITECTURE}"
+          mkdir -p "${report_dir}"/
+          if [[ -d "${report_dir}"/_latest/history/ ]]; then
             echo 'Loading history'
+            cp -r "${report_dir}"/_latest/history/ allure-results/
+          elif [[ "${VAR_ARCHITECTURE}" == amd64 && -d repo/"${VAR_BRANCH}"/"${VAR_SUBSTRATE}"/_latest/history/ ]]; then
+            # Reports were published per substrate only (amd64) before the per-architecture split
+            echo 'Loading history from the per-substrate report'
             cp -r repo/"${VAR_BRANCH}"/"${VAR_SUBSTRATE}"/_latest/history/ allure-results/
           fi
         env:
           VAR_BRANCH: ${{ steps.branch.outputs.branch }}
           VAR_SUBSTRATE: ${{ matrix.substrate }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Create executor.json
         shell: python
         run: |
@@ -507,7 +532,7 @@ jobs:
               "name": "GitHub Actions",
               "type": "github",
               "buildOrder": os.environ["VAR_RUN_NUMBER"],
-              "buildName": f"Run {os.environ['VAR_RUN_ID']} | {os.environ['VAR_SUBSTRATE']}",
+              "buildName": f"Run {os.environ['VAR_RUN_ID']} | {os.environ['VAR_SUBSTRATE']} | {os.environ['VAR_ARCHITECTURE']}",
               "buildUrl": f"https://github.com/{os.environ['VAR_REPOSITORY']}/actions/runs/{os.environ['VAR_RUN_ID']}",
               "reportUrl": f"../{os.environ['VAR_RUN_NUMBER']}/",
           }
@@ -518,6 +543,7 @@ jobs:
           VAR_RUN_ID: ${{ github.run_id }}
           VAR_REPOSITORY: ${{ github.repository }}
           VAR_SUBSTRATE: ${{ matrix.substrate }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Generate Allure report
         run: allure generate
       - name: Create top-level index.html
@@ -561,6 +587,27 @@ jobs:
           path = pathlib.Path("repo") / os.environ["VAR_BRANCH"] / os.environ["VAR_SUBSTRATE"] / "index.html"
           path.write_text(
               '<!DOCTYPE html>\n<meta charset="utf-8">\n'
+              '<style>ul { font-size: 2rem; }</style>\n'
+              '<ul><li><a href="amd64/">AMD64</a></li><li><a href="arm64/">ARM64</a></li></ul>\n'
+          )
+        env:
+          VAR_BRANCH: ${{ steps.branch.outputs.branch }}
+          VAR_SUBSTRATE: ${{ matrix.substrate }}
+      - name: Create architecture index.html
+        shell: python
+        run: |
+          import os
+          import pathlib
+
+          path = (
+              pathlib.Path("repo")
+              / os.environ["VAR_BRANCH"]
+              / os.environ["VAR_SUBSTRATE"]
+              / os.environ["VAR_ARCHITECTURE"]
+              / "index.html"
+          )
+          path.write_text(
+              '<!DOCTYPE html>\n<meta charset="utf-8">\n'
               '<meta http-equiv="cache-control" content="no-cache">\n'
               f'<meta http-equiv="refresh" content="0; url={os.environ["VAR_RUN_NUMBER"]}">\n'
           )
@@ -568,22 +615,24 @@ jobs:
           VAR_RUN_NUMBER: ${{ github.run_number }}
           VAR_BRANCH: ${{ steps.branch.outputs.branch }}
           VAR_SUBSTRATE: ${{ matrix.substrate }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
       - name: Update GitHub pages branch
-        working-directory: repo/${{ steps.branch.outputs.branch }}/${{ matrix.substrate }}/
+        working-directory: repo/${{ steps.branch.outputs.branch }}/${{ matrix.substrate }}/${{ matrix.architecture }}/
         run: |
           mkdir "${VAR_RUN_NUMBER}"
           rm -f _latest
           ln -s "${VAR_RUN_NUMBER}" _latest
-          cp -r ../../../allure-report/. _latest/
-          git add ../..
+          cp -r ../../../../allure-report/. _latest/
+          git add ../../..
           git config user.name "GitHub Actions"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Allure report ${VAR_RUN_NUMBER} | ${VAR_SUBSTRATE}"
+          git commit -m "Allure report ${VAR_RUN_NUMBER} | ${VAR_SUBSTRATE} | ${VAR_ARCHITECTURE}"
           # Uses token set in checkout step
           git push origin gh-pages-beta
         env:
           VAR_RUN_NUMBER: ${{ github.run_number }}
           VAR_SUBSTRATE: ${{ matrix.substrate }}
+          VAR_ARCHITECTURE: ${{ matrix.architecture }}
     permissions:
       contents: write  # Needed for Allure Report
     cache-mode: none
