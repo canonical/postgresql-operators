@@ -1097,7 +1097,7 @@ $$ LANGUAGE plpgsql security definer;"""  # noqa: S608
                 self._connect_to_database(database_host=database_host) as connection,
                 connection.cursor() as cursor,
             ):
-                cursor.execute(SQL("RESET ROLE;"))
+                cursor.execute(SQL("SET ROLE NONE;"))
                 cursor.execute(SQL("BEGIN;"))
                 cursor.execute(SQL("SET LOCAL log_statement = 'none';"))
                 cursor.execute(
@@ -1687,7 +1687,7 @@ $$ LANGUAGE plpgsql security definer;"""  # noqa: S608
                 roles += db_roles
                 connect_stmt += db_connect_stmt
             with self._connect_to_database() as connection, connection.cursor() as cursor:
-                cursor.execute(SQL("RESET ROLE;"))
+                cursor.execute(SQL("SET ROLE NONE;"))
                 cursor.execute(SQL("BEGIN;"))
                 cursor.execute(SQL("SET LOCAL log_statement = 'none';"))
                 cursor.execute(SQL("COMMIT;"))
@@ -1709,7 +1709,7 @@ $$ LANGUAGE plpgsql security definer;"""  # noqa: S608
             for database in databases:
                 with self._connect_to_database() as connection, connection.cursor() as cursor:
                     cursor.execute(
-                        SQL("ALTER ROLE {} IN DATABASE {} RESET role;").format(
+                        SQL("ALTER ROLE {} IN DATABASE {} SET ROLE NONE;").format(
                             Identifier(user), Identifier(database)
                         )
                     )

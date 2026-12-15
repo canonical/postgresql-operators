@@ -147,7 +147,7 @@ class PostgreSQLBase:
             connection = self._connect_to_database()
             connection.autocommit = True
             with connection.cursor() as cursor:
-                cursor.execute("RESET ROLE;")
+                cursor.execute("SET ROLE NONE;")
                 if enable:
                     cursor.execute("ALTER SYSTEM SET pgaudit.log = 'ROLE,DDL,MISC,MISC_SET';")
                     cursor.execute("ALTER SYSTEM SET pgaudit.log_client TO off;")
@@ -286,7 +286,7 @@ class PostgreSQLBase:
                 else:
                     db_roles, connect_statements = self._adjust_user_roles(user, roles, database)
                     roles = [*db_roles, *roles]
-                cursor.execute(SQL("RESET ROLE;"))
+                cursor.execute(SQL("SET ROLE NONE;"))
                 cursor.execute(SQL("BEGIN;"))
                 cursor.execute(SQL("SET LOCAL log_statement = 'none';"))
                 cursor.execute(SQL(f"{user_definition};").format(Identifier(user)))
@@ -445,7 +445,7 @@ class PostgreSQLBase:
                 with self._connect_to_database(
                     database
                 ) as connection, connection.cursor() as cursor:
-                    cursor.execute(SQL("RESET ROLE;"))
+                    cursor.execute(SQL("SET ROLE NONE;"))
                     cursor.execute(
                         SQL("REASSIGN OWNED BY {} TO {};").format(
                             Identifier(user), Identifier(self.user)
@@ -455,7 +455,7 @@ class PostgreSQLBase:
 
             # Delete the user.
             with self._connect_to_database() as connection, connection.cursor() as cursor:
-                cursor.execute(SQL("RESET ROLE;"))
+                cursor.execute(SQL("SET ROLE NONE;"))
                 cursor.execute(SQL("DROP ROLE {};").format(Identifier(user)))
         except psycopg2.Error as e:
             logger.error(f"Failed to delete user: {e}")

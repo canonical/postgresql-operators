@@ -795,7 +795,7 @@ def test_create_user():
                 SQL(";"),
             ])
         )
-        _cursor.execute.assert_any_call(SQL("RESET ROLE;"))
+        _cursor.execute.assert_any_call(SQL("SET ROLE NONE;"))
         _cursor.execute.assert_any_call(SQL("BEGIN;"))
         _cursor.execute.assert_any_call(SQL("SET LOCAL log_statement = 'none';"))
         _cursor.execute.assert_any_call(
@@ -854,7 +854,7 @@ def test_create_user():
                 SQL(";"),
             ])
         )
-        _cursor.execute.assert_any_call(SQL("RESET ROLE;"))
+        _cursor.execute.assert_any_call(SQL("SET ROLE NONE;"))
         _cursor.execute.assert_any_call(SQL("BEGIN;"))
         _cursor.execute.assert_any_call(SQL("SET LOCAL log_statement = 'none';"))
         _cursor.execute.assert_any_call(
@@ -1072,7 +1072,7 @@ def test_add_user_to_databases():
                 SQL(";"),
             ])
         )
-        execute.assert_any_call(SQL("RESET ROLE;"))
+        execute.assert_any_call(SQL("SET ROLE NONE;"))
         execute.assert_any_call(SQL("BEGIN;"))
         execute.assert_any_call(SQL("SET LOCAL log_statement = 'none';"))
         execute.assert_any_call(SQL("COMMIT;"))
@@ -1139,7 +1139,7 @@ def test_remove_user_from_databases():
                 Identifier("test-user"),
                 SQL(" IN DATABASE "),
                 Identifier("db1"),
-                SQL(" RESET role;"),
+                SQL(" SET ROLE NONE;"),
             ])
         )
         execute.assert_any_call(
