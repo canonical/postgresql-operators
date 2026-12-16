@@ -397,7 +397,7 @@ class DatabaseManager(BaseManager):
                 postgresql_client.remove_user_from_databases(prefixed_user, [database])
 
     def oversee_users(self, postgresql_client: PostgreSQLClient) -> None:
-        """Remove users from database if their relations were broken."""
+        """Remove users whose relations were broken and repair the remaining ones."""
         if not self.state.peer.is_app_leader:
             return
 
@@ -432,6 +432,13 @@ class DatabaseManager(BaseManager):
                     logger.error("Failed to delete user %s", user)
             else:
                 logger.info("Stale relation user detected: %s", user)
+
+        # Users created by a charm revision that didn't set the database owner as their
+        # default role yet (DPE-12005) get it here.
+        try:
+            postgresql_client.ensure_database_owner_defaults()
+        except PostgreSQLBaseError as e:
+            logger.error("Failed to set the database owner default roles: %r", e)
 
     # -- Endpoint publishing
 

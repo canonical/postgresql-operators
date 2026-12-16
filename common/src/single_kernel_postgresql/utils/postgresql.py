@@ -1703,6 +1703,62 @@ $$ LANGUAGE plpgsql security definer;"""  # noqa: S608
             logger.error(f"Failed to add user: {e}")
             raise PostgreSQLUpdateUserError() from e
 
+    def ensure_database_owner_defaults(self) -> None:
+        """Set the database owner as the default role where a database admin lacks it.
+
+        ``_adjust_user_roles`` sets this default when a user is granted the admin role of
+        a database, but users created by a charm revision that didn't do it yet (or
+        restored from a backup taken then) don't have it, so in a replica they stay the
+        bare user. This sets the default for every login role that is a direct member of
+        ``charmed_<database>_admin`` and has no default role in that database; a default
+        that was set to anything else is left alone.
+
+        Nothing is changed while recovery is in progress (a standby cluster gets the
+        setting through replication).
+        """
+        missing_defaults_query = SQL(
+            "SELECT member.rolname, db.datname"
+            " FROM pg_auth_members AS membership"
+            " JOIN pg_roles AS member ON member.oid = membership.member AND member.rolcanlogin"
+            " JOIN pg_roles AS admin_role ON admin_role.oid = membership.roleid"
+            " JOIN pg_database AS db"
+            " ON admin_role.rolname = ('charmed_' || db.datname || '_admin')::name"
+            " WHERE NOT db.datistemplate"
+            " AND EXISTS (SELECT 1 FROM pg_roles AS owner_role"
+            " WHERE owner_role.rolname = ('charmed_' || db.datname || '_owner')::name)"
+            " AND NOT EXISTS (SELECT 1 FROM pg_db_role_setting AS setting,"
+            " unnest(setting.setconfig) AS config"
+            " WHERE setting.setrole = member.oid AND setting.setdatabase = db.oid"
+            " AND config LIKE 'role=%')"
+            " ORDER BY member.rolname, db.datname;"
+        )
+        try:
+            with self._connect_to_database() as connection, connection.cursor() as cursor:
+                cursor.execute(SQL("SELECT pg_is_in_recovery();"))
+                if cursor.fetchone()[0]:
+                    return
+                cursor.execute(missing_defaults_query)
+                missing_defaults = cursor.fetchall()
+                if not missing_defaults:
+                    return
+                cursor.execute(SQL("SET ROLE NONE;"))
+                for user, database in missing_defaults:
+                    logger.info(
+                        "Setting the owner of database %s as the default role of user %s",
+                        database,
+                        user,
+                    )
+                    cursor.execute(
+                        SQL("ALTER ROLE {} IN DATABASE {} SET role = {};").format(
+                            Identifier(user),
+                            Identifier(database),
+                            Identifier(f"charmed_{database}_owner"),
+                        )
+                    )
+        except psycopg2.Error as e:
+            logger.error(f"Failed to set the database owner default roles: {e}")
+            raise PostgreSQLUpdateUserError() from e
+
     def remove_user_from_databases(self, user: str, databases: list[str]) -> None:
         """Revoke user access to a database."""
         try:

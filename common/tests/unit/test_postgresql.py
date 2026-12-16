@@ -1204,6 +1204,60 @@ def test_remove_user_from_databases():
             assert False
 
 
+def _owner_default_statement(user: str, database: str) -> Composed:
+    return Composed([
+        SQL("ALTER ROLE "),
+        Identifier(user),
+        SQL(" IN DATABASE "),
+        Identifier(database),
+        SQL(" SET role = "),
+        Identifier(f"charmed_{database}_owner"),
+        SQL(";"),
+    ])
+
+
+def test_ensure_database_owner_defaults():
+    with patch(
+        "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
+    ) as _connect_to_database:
+        pg = PostgreSQL(
+            Substrates.VM, "primary", "current", "operator", "password", "postgres", None
+        )
+        cursor = _connect_to_database.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+
+        # The users that lack the default get it, each one in its own database.
+        cursor.fetchone.return_value = (False,)
+        cursor.fetchall.return_value = [("relation-8", "db1"), ("relation-9", "My-DB")]
+        pg.ensure_database_owner_defaults()
+        statements = [execute_call.args[0] for execute_call in cursor.execute.call_args_list]
+        assert statements[0] == SQL("SELECT pg_is_in_recovery();")
+        assert "pg_db_role_setting" in statements[1].string
+        assert statements[2:] == [
+            SQL("SET ROLE NONE;"),
+            _owner_default_statement("relation-8", "db1"),
+            _owner_default_statement("relation-9", "My-DB"),
+        ]
+
+        # Nothing is written when no user lacks the default.
+        cursor.execute.reset_mock()
+        cursor.fetchall.return_value = []
+        pg.ensure_database_owner_defaults()
+        assert cursor.execute.call_count == 2
+
+        # Nothing is even looked up while recovery is in progress (standby cluster).
+        cursor.execute.reset_mock()
+        cursor.fetchone.return_value = (True,)
+        cursor.fetchall.return_value = [("relation-8", "db1")]
+        pg.ensure_database_owner_defaults()
+        cursor.execute.assert_called_once_with(SQL("SELECT pg_is_in_recovery();"))
+
+        # A database error is reported to the caller.
+        cursor.fetchone.return_value = (False,)
+        cursor.execute.side_effect = psycopg2.Error
+        with pytest.raises(PostgreSQLUpdateUserError):
+            pg.ensure_database_owner_defaults()
+
+
 class _FakeCursor:
     """Mimic psycopg2 transaction semantics around a scripted statement sequence.
 
