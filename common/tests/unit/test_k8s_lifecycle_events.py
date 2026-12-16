@@ -415,6 +415,44 @@ def test_update_status_retries_extension_disable(handler, container):
     reconcile.assert_called_once()
 
 
+def _run_update_status_k8s(handler, container, *, initialised: bool):
+    """Drive _on_update_status_k8s to its end with an active pebble service."""
+    container.pebble.get_services.return_value = [SimpleNamespace(current=ServiceStatus.ACTIVE)]
+    handler.state.application.data["cluster_initialised"] = "True" if initialised else ""
+    client = Mock()
+    with (
+        patch.object(handler, "_on_update_status_early_exit_checks", return_value=True),
+        patch.object(handler._k8s_manager, "check_headless_service"),
+        patch.object(handler.async_replication_manager, "update_async_replication_data"),
+        patch.object(handler.async_replication_manager, "clear_stale_promotion"),
+        patch.object(handler.backup_manager, "coordinate_stanza_fields"),
+        patch.object(handler, "_set_active_status"),
+        patch.object(handler, "postgresql", return_value=client),
+        patch.object(handler.database_manager, "ensure_database_owner_defaults") as ensure,
+    ):
+        handler._on_update_status_k8s()
+    return ensure, client
+
+
+def test_update_status_sets_the_missing_database_owner_defaults(handler, container):
+    """K8s has no oversee_users pass: update-status backfills the default role (DPE-12005)."""
+    ensure, client = _run_update_status_k8s(handler, container, initialised=True)
+    ensure.assert_called_once_with(client)
+
+
+def test_update_status_skips_the_database_owner_defaults_before_bootstrap(handler, container):
+    ensure, _ = _run_update_status_k8s(handler, container, initialised=False)
+    ensure.assert_not_called()
+
+
+def test_update_status_skips_the_database_owner_defaults_during_refresh(handler, container):
+    """The early-exit checks gate everything in update-status while a refresh is in progress."""
+    handler.refresh_manager.refresh = Mock(in_progress=True)
+    with patch.object(handler.database_manager, "ensure_database_owner_defaults") as ensure:
+        handler._on_update_status_k8s()
+    ensure.assert_not_called()
+
+
 def test_check_pgdata_storage_size_blocks_below_ten_percent(handler):
     handler.state.model.unit.status = ActiveStatus()
     with (

@@ -1231,6 +1231,8 @@ def test_ensure_database_owner_defaults():
         pg.ensure_database_owner_defaults()
         statements = [execute_call.args[0] for execute_call in cursor.execute.call_args_list]
         assert statements[0] == SQL("SELECT pg_is_in_recovery();")
+        # A membership granted by two grantors is two pg_auth_members rows.
+        assert statements[1].string.startswith("SELECT DISTINCT member.rolname, db.datname")
         assert "pg_db_role_setting" in statements[1].string
         assert statements[2:] == [
             SQL("SET ROLE NONE;"),

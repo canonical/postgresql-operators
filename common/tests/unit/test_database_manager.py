@@ -379,6 +379,24 @@ def test_oversee_users_survives_a_failure_setting_the_defaults(manager, postgres
     postgresql.delete_user.assert_called_once_with(stale)
 
 
+def test_ensure_database_owner_defaults_is_leader_only(manager, postgresql, harness):
+    """The K8s update-status calls this directly on every unit."""
+    with harness.hooks_disabled():
+        harness.set_leader(False)
+
+    manager.ensure_database_owner_defaults(postgresql)
+
+    postgresql.ensure_database_owner_defaults.assert_not_called()
+
+
+def test_ensure_database_owner_defaults_leaves_a_failure_for_the_next_run(manager, postgresql):
+    postgresql.ensure_database_owner_defaults.side_effect = PostgreSQLUpdateUserError
+
+    manager.ensure_database_owner_defaults(postgresql)
+
+    postgresql.ensure_database_owner_defaults.assert_called_once_with()
+
+
 def test_check_for_invalid_extra_user_roles_skips_the_current_relation(
     manager, postgresql, harness
 ):

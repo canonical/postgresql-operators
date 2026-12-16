@@ -1016,6 +1016,11 @@ class PostgreSQLEventsHandler(Object):
         self.async_replication_manager.clear_stale_promotion()
         self.backup_manager.coordinate_stanza_fields()
 
+        # K8s has no oversee_users pass, so the default role of the relation users
+        # created by an older revision (or just restored from a backup) is set here.
+        if self.state.application.is_cluster_initialised:
+            self.database_manager.ensure_database_owner_defaults(self.postgresql())
+
         self._set_active_status()
 
     def _on_update_status_early_exit_checks(self, container) -> bool:

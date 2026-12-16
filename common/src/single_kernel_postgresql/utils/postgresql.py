@@ -1717,7 +1717,7 @@ $$ LANGUAGE plpgsql security definer;"""  # noqa: S608
         setting through replication).
         """
         missing_defaults_query = SQL(
-            "SELECT member.rolname, db.datname"
+            "SELECT DISTINCT member.rolname, db.datname"
             " FROM pg_auth_members AS membership"
             " JOIN pg_roles AS member ON member.oid = membership.member AND member.rolcanlogin"
             " JOIN pg_roles AS admin_role ON admin_role.oid = membership.roleid"

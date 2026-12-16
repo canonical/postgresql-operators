@@ -433,12 +433,24 @@ class DatabaseManager(BaseManager):
             else:
                 logger.info("Stale relation user detected: %s", user)
 
-        # Users created by a charm revision that didn't set the database owner as their
-        # default role yet (DPE-12005) get it here.
+        self.ensure_database_owner_defaults(postgresql_client)
+
+    def ensure_database_owner_defaults(self, postgresql_client: PostgreSQLClient) -> None:
+        """Set the database owner as the default role of the database admins lacking it.
+
+        Users created by a charm revision that didn't set that default yet (DPE-12005),
+        or restored from a backup taken then, get it here. Leader-only; a failure is
+        left for the next run.
+        """
+        if not self.state.peer.is_app_leader:
+            return
         try:
             postgresql_client.ensure_database_owner_defaults()
         except PostgreSQLBaseError as e:
-            logger.error("Failed to set the database owner default roles: %r", e)
+            logger.warning(
+                "Failed to set the database owner default roles, retrying on the next run: %r",
+                e,
+            )
 
     # -- Endpoint publishing
 
