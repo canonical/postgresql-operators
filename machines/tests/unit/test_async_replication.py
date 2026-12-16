@@ -180,12 +180,30 @@ def test_on_async_relation_joined():
     mock_unit_data = {}
     relation = make_relation(mock_charm)
     relation.state.peer.data = mock_unit_data
+    relation.state.peer.is_unit_stopped = False
     relation.manager.get_highest_promoted_cluster_counter_value = MagicMock(return_value="1")
 
     result = relation._on_async_relation_joined(mock_event)
 
     assert result is None
     assert mock_unit_data == {"unit-promoted-cluster-counter": "1"}
+    relation.manager.get_highest_promoted_cluster_counter_value.assert_called_once()
+
+
+def test_on_async_relation_joined_unit_stopped():
+    """Do not pre-seed the counter while the unit is stopped (DPE-12082)."""
+    mock_charm = MagicMock()
+    mock_event = MagicMock()
+    mock_unit_data = {}
+    relation = make_relation(mock_charm)
+    relation.state.peer.data = mock_unit_data
+    relation.state.peer.is_unit_stopped = True
+    relation.manager.get_highest_promoted_cluster_counter_value = MagicMock(return_value="1")
+
+    result = relation._on_async_relation_joined(mock_event)
+
+    assert result is None
+    assert mock_unit_data == {}
     relation.manager.get_highest_promoted_cluster_counter_value.assert_called_once()
 
 
