@@ -59,10 +59,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Install pipx
+      - name: Install pipx and build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y pipx
+          sudo apt-get install -y pipx build-essential python3-dev libpq-dev
           echo "$(pipx environment --value PIPX_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Install tox, poetry & uv
         run: |
@@ -91,10 +91,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Install pipx
+      - name: Install pipx and build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y pipx
+          sudo apt-get install -y pipx build-essential python3-dev libpq-dev
           echo "$(pipx environment --value PIPX_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Install tox, poetry & uv
         run: |
@@ -118,10 +118,10 @@ jobs:
           persist-credentials: false
       - name: Install Terraform
         run: sudo snap install terraform --classic
-      - name: Install pipx
+      - name: Install pipx and build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y pipx
+          sudo apt-get install -y pipx build-essential python3-dev libpq-dev
           echo "$(pipx environment --value PIPX_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Install tox & uv
         run: |
