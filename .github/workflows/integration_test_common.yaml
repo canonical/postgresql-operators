@@ -30,7 +30,7 @@ on:
 jobs:
   collect-integration-tests:
     name: Collect integration test spread jobs
-    runs-on: ubuntu-latest
+    runs-on: self-hosted-linux-amd64-noble-medium-ps8-pilot
     timeout-minutes: 5
     defaults:
       run:
@@ -40,6 +40,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Install pipx and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pipx build-essential python3-dev libpq-dev
+          echo "$(pipx environment --value PIPX_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Set up environment
         run: |
           sudo snap install go --classic
@@ -67,14 +72,14 @@ jobs:
           for job in spread_jobs:
               # Example `job`: "github-ci-vm:ubuntu-24.04:tests/spread/test_upgrade.py:juju36"
               backend, runner, task, variant = job.split(":")
+              # Temporarily run only AMD64 integration tests on self-hosted runners.
+              if runner.endswith("-arm"):
+                  continue
               # Example: "vm"
               substrate = backend.removeprefix("github-ci-")
               # Example: "test_upgrade.py"
               task = task.removeprefix("tests/spread/")
-              if runner.endswith("-arm"):
-                  architecture = "arm64"
-              else:
-                  architecture = "amd64"
+              architecture = "amd64"
               # Example: "test_upgrade.py:juju36 | vm | amd64"
               name = f"{task}:{variant} | {substrate} | {architecture}"
               # ":" character not valid in GitHub Actions artifact
@@ -169,7 +174,7 @@ jobs:
     name: ${{ matrix.job.name }}
     needs:
       - collect-integration-tests
-    runs-on: ${{ matrix.job.runner }}
+    runs-on: self-hosted-linux-amd64-noble-medium-ps8-pilot
     timeout-minutes: 235  # Sum of steps `timeout-minutes` + 5
     environment:
       name: integration-test
@@ -183,21 +188,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Purge Docker
-        # GitHub-hosted Azure runners ship Docker pre-installed and active.
-        # Canonical K8s requires "A system with no previous installations
-        # of containerd/docker as this may cause conflicts"
-        # (see https://documentation.ubuntu.com/canonical-kubernetes
-        # /release-1.32/snap/tutorial/getting-started/).
-        # Completely purging Docker requires also
-        # deleting the Docker-specific `iptables-nft` rulesets
-        # created on installation.
-        if: ${{ matrix.job.substrate == 'k8s' }}
-        timeout-minutes: 5
-        run: |
-          sudo apt-get remove --purge -y docker-ce docker-ce-cli containerd.io docker.io containerd 2>/dev/null || true
-          sudo nft flush ruleset
-          sudo ip link delete docker0 2>/dev/null || true
       - name: Remove podman CNI bridge config
         # Ubuntu 24.04 runners ship podman with a CNI bridge config
         # (/etc/cni/net.d/87-podman-bridge.conflist) that sorts
@@ -221,6 +211,12 @@ jobs:
         with:
           phase: start
           markers: true
+      - name: Install pipx and build dependencies
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pipx build-essential python3-dev libpq-dev
+          echo "$(pipx environment --value PIPX_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Set up environment
         timeout-minutes: 15
         run: |
