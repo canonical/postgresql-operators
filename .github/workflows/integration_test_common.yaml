@@ -40,6 +40,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Install pipx
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pipx
+          echo "$(pipx environment --value PIPX_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Set up environment
         run: |
           sudo snap install go --classic
@@ -221,6 +226,12 @@ jobs:
         with:
           phase: start
           markers: true
+      - name: Install pipx
+        timeout-minutes: 5
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pipx
+          echo "$(pipx environment --value PIPX_BIN_DIR)" >> "$GITHUB_PATH"
       - name: Set up environment
         timeout-minutes: 15
         run: |
