@@ -52,7 +52,7 @@ jobs:
           - common
           - kubernetes
           - machines
-    runs-on: self-hosted-linux-amd64-noble-medium
+    runs-on: self-hosted-linux-amd64-noble-medium-ps8-pilot
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -84,7 +84,7 @@ jobs:
           - common
           - kubernetes
           - machines
-    runs-on: self-hosted-linux-amd64-noble-medium
+    runs-on: self-hosted-linux-amd64-noble-medium-ps8-pilot
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -109,7 +109,7 @@ jobs:
 
   terraform-test:
     name: Lint & unit test terraform modules
-    runs-on: self-hosted-linux-amd64-noble-medium
+    runs-on: self-hosted-linux-amd64-noble-medium-ps8-pilot
     timeout-minutes: 10
     steps:
       - name: Checkout

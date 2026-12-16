@@ -30,7 +30,7 @@ on:
 jobs:
   collect-integration-tests:
     name: Collect integration test spread jobs
-    runs-on: self-hosted-linux-amd64-noble-medium
+    runs-on: self-hosted-linux-amd64-noble-medium-ps8-pilot
     timeout-minutes: 5
     defaults:
       run:
@@ -174,7 +174,7 @@ jobs:
     name: ${{ matrix.job.name }}
     needs:
       - collect-integration-tests
-    runs-on: self-hosted-linux-amd64-noble-medium
+    runs-on: self-hosted-linux-amd64-noble-medium-ps8-pilot
     timeout-minutes: 235  # Sum of steps `timeout-minutes` + 5
     environment:
       name: integration-test
