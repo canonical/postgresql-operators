@@ -1,0 +1,5 @@
+[32mINFO    [0m integration.ha_tests.test_failsafe:test_failsafe.py:86 starting continuous writes to the database
+[32mINFO    [0m integration.ha_tests.test_failsafe:test_failsafe.py:92 cutting the access to the K8s API
+[32mINFO    [0m httpx:_client.py:1025 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/default/endpoints/kubernetes "HTTP/1.1 200 OK"
+[32mINFO    [0m httpx:_client.py:1025 HTTP Request: GET https://127.0.0.1:6443/api/v1/namespaces/default/services/kubernetes "HTTP/1.1 200 OK"
+[32mINFO    [0m integration.ha_tests.test_failsafe:test_failsafe.py:124 restoring the access to the K8s API
