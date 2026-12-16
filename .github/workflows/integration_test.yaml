@@ -63,6 +63,8 @@ jobs:
               .stdout.strip()
               .split("\n")
           )
+          # In reusable workflows, `github.event_name` is the event of the caller workflow
+          pull_request = os.environ["VAR_EVENT_NAME"] == "pull_request"
           jobs = []
           for job in spread_jobs:
               # Example `job`: "github-ci:ubuntu-24.04:tests/spread/test_charm.py:juju36"
@@ -71,8 +73,9 @@ jobs:
               task = task.removeprefix("tests/spread/")
               if runner.endswith("-arm"):
                   architecture = "arm64"
-                  # On ARM, only run test_charm.py
-                  if task != "test_charm.py":
+                  # On pull requests, only run test_charm.py on ARM
+                  # (nightly & release runs: all the tests)
+                  if pull_request and task != "test_charm.py":
                       continue
               else:
                   architecture = "amd64"
@@ -110,6 +113,8 @@ jobs:
           print(output)
           with open(os.environ["GITHUB_OUTPUT"], "a") as file:
               file.write(output)
+        env:
+          VAR_EVENT_NAME: ${{ github.event_name }}
       - name: Generate Allure default test results
         if: ${{ github.event_name == 'workflow_dispatch' && github.run_attempt == '1' }}
         working-directory: ${{ inputs.path-to-charm-directory }}
