@@ -34,7 +34,7 @@ resources:
   postgresql-image:
     type: oci-image
     description: OCI image for PostgreSQL
-    upstream-source: ghcr.io/canonical/charmed-postgresql@sha256:11db80a0b5a2fb24cee833b22bf337cbb6d6f4d3eab2328648320c020644d21e # renovate: oci-image tag: 14.24-22.04_edge
+    upstream-source: ghcr.io/canonical/charmed-postgresql@sha256:9530ceeb2fa7b3393c43b442b45f426a507182f753ad0b009510febffeedcb83 # renovate: oci-image tag: 14.25-22.04_edge
 
 peers:
   database-peers:
