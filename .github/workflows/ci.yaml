@@ -52,7 +52,7 @@ jobs:
           - common
           - kubernetes
           - machines
-    runs-on: ubuntu-latest
+    runs-on: self-hosted-linux-amd64-noble-medium
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -79,7 +79,7 @@ jobs:
           - common
           - kubernetes
           - machines
-    runs-on: ubuntu-latest
+    runs-on: self-hosted-linux-amd64-noble-medium
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -99,7 +99,7 @@ jobs:
 
   terraform-test:
     name: Lint & unit test terraform modules
-    runs-on: ubuntu-latest
+    runs-on: self-hosted-linux-amd64-noble-medium
     timeout-minutes: 10
     steps:
       - name: Checkout

@@ -30,7 +30,7 @@ on:
 jobs:
   collect-integration-tests:
     name: Collect integration test spread jobs
-    runs-on: ubuntu-latest
+    runs-on: self-hosted-linux-amd64-noble-medium
     timeout-minutes: 5
     defaults:
       run:
@@ -67,14 +67,14 @@ jobs:
           for job in spread_jobs:
               # Example `job`: "github-ci-vm:ubuntu-24.04:tests/spread/test_upgrade.py:juju36"
               backend, runner, task, variant = job.split(":")
+              # Temporarily run only AMD64 integration tests on self-hosted runners.
+              if runner.endswith("-arm"):
+                  continue
               # Example: "vm"
               substrate = backend.removeprefix("github-ci-")
               # Example: "test_upgrade.py"
               task = task.removeprefix("tests/spread/")
-              if runner.endswith("-arm"):
-                  architecture = "arm64"
-              else:
-                  architecture = "amd64"
+              architecture = "amd64"
               # Example: "test_upgrade.py:juju36 | vm | amd64"
               name = f"{task}:{variant} | {substrate} | {architecture}"
               # ":" character not valid in GitHub Actions artifact
@@ -169,7 +169,7 @@ jobs:
     name: ${{ matrix.job.name }}
     needs:
       - collect-integration-tests
-    runs-on: ${{ matrix.job.runner }}
+    runs-on: self-hosted-linux-amd64-noble-medium
     timeout-minutes: 235  # Sum of steps `timeout-minutes` + 5
     environment:
       name: integration-test
