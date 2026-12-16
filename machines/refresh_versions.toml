@@ -1,11 +1,11 @@
 charm_major = 1
-workload = "16.16"
+workload = "18.6"
 
 [snap]
 name = "charmed-postgresql"
 
 [snap.revisions]
 # amd64
-x86_64 = "464"
+x86_64 = "447"
 # arm64
-aarch64 = "466"
+aarch64 = "448"

@@ -43,7 +43,7 @@ UNIT_IDS = [0, 1, 2]
 
 # VM: same path layout the library's VMPaths composes.
 VM_POSTGRESQL_DATA_DIR = (
-    f"{literals.BASE_SNAP_DIR}/{literals.SNAP_COMMON}/{literals.VM_DATA_PATH}/16/main"
+    f"{literals.BASE_SNAP_DIR}/{literals.SNAP_COMMON}/{literals.VM_DATA_PATH}/18/main"
 )
 
 # K8s: paths inside the workload container.
