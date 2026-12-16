@@ -860,6 +860,7 @@ class PostgreSQL(PostgreSQLBase):
                         extra_user_roles=[ROLE_DML],
                     )
 
+                self.set_up_login_trigger()
                 self.set_up_predefined_catalog_roles_function()
 
             connection.close()
@@ -880,6 +881,67 @@ class PostgreSQL(PostgreSQLBase):
         finally:
             if cursor is not None:
                 cursor.close()
+            if connection is not None:
+                connection.close()
+
+    def set_up_login_trigger(self) -> None:
+        """Install the native login event trigger in existing databases and template1.
+
+        PostgreSQL 17+ replaces login_hook with ON login event triggers. Keep the
+        role selection invoker-only and read-only so it also works on standbys.
+        """
+        function_creation_statement = f"""CREATE OR REPLACE FUNCTION public.charmed_login()
+RETURNS event_trigger LANGUAGE plpgsql SECURITY INVOKER AS $$
+DECLARE
+    cur_user TEXT := session_user;
+    db_admin_role TEXT := 'charmed_' || current_database() || '_admin';
+    db_owner_role TEXT;
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM pg_catalog.pg_auth_members a
+        JOIN pg_catalog.pg_roles b ON a.roleid = b.oid
+        JOIN pg_catalog.pg_roles c ON a.member = c.oid
+        WHERE b.rolname IN (db_admin_role, '{ROLE_ADMIN}') AND c.rolname = cur_user
+    ) THEN
+        db_owner_role := 'charmed_' || current_database() || '_owner';
+    ELSIF EXISTS (
+        SELECT 1 FROM pg_catalog.pg_auth_members a
+        JOIN pg_catalog.pg_roles b ON a.roleid = b.oid
+        JOIN pg_catalog.pg_roles c ON a.member = c.oid
+        WHERE b.rolname = '{ROLE_DATABASES_OWNER}' AND c.rolname = cur_user
+    ) THEN
+        db_owner_role := '{ROLE_DATABASES_OWNER}';
+    END IF;
+
+    BEGIN
+        IF db_owner_role IS NOT NULL THEN
+            EXECUTE format('SET ROLE %I', db_owner_role);
+        END IF;
+    EXCEPTION WHEN OTHERS THEN
+        -- Preserve login_hook's behavior: log role-switch failures without
+        -- preventing the user from connecting.
+        RAISE LOG 'Error in charmed_login(): sqlstate %, message %', SQLSTATE, SQLERRM;
+    END;
+END;
+$$;"""  # noqa: S608
+        connection = None
+        try:
+            for database in self._get_existing_databases():
+                with (
+                    self._connect_to_database(database=database) as connection,
+                    connection.cursor() as cursor,
+                ):
+                    cursor.execute(SQL(function_creation_statement))
+                    # A single execution makes replacement atomic even with autocommit.
+                    cursor.execute(
+                        SQL("""DROP EVENT TRIGGER IF EXISTS charmed_login;
+CREATE EVENT TRIGGER charmed_login ON login
+EXECUTE FUNCTION public.charmed_login();""")
+                    )
+        except psycopg2.Error:
+            logger.exception("Failed to set up login event trigger")
+            raise
+        finally:
             if connection is not None:
                 connection.close()
 

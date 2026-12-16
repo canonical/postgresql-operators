@@ -55,7 +55,7 @@ jobs:
 
           spread_jobs = (
               subprocess.run(
-                  [pathlib.Path.home() / "go/bin/spread", "-list", "github-ci-vm"],
+                  [pathlib.Path.home() / "go/bin/spread", "-list", "github-ci-vm", "github-ci-k8s"],
                   capture_output=True,
                   check=True,
                   text=True,

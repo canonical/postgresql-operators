@@ -70,11 +70,9 @@ def test_audit_plugin(
                     juju, unit_name, f"grep AUDIT {logs_dir}/postgresql-*.log", substrate
                 )
                 assert "MISC,BEGIN,,,BEGIN" in logs
-                assert (
-                    "DDL,CREATE TABLE,TABLE,public.test2,CREATE TABLE test2(value TEXT);" in logs
-                )
-                assert "ROLE,GRANT,TABLE,,GRANT SELECT ON test2 TO PUBLIC;" in logs
-                assert "MISC,SET,,,SET TIME ZONE 'Europe/Rome';" in logs
+                assert "DDL,CREATE TABLE,TABLE,public.test2,CREATE TABLE test2(value TEXT)" in logs
+                assert "ROLE,GRANT,TABLE,,GRANT SELECT ON test2 TO PUBLIC" in logs
+                assert "MISC,SET,,,SET TIME ZONE 'Europe/Rome'" in logs
             except Exception:
                 assert False, "Audit logs were not found when the plugin is enabled."
 

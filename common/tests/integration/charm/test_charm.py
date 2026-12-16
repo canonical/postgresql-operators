@@ -48,7 +48,7 @@ VM_POSTGRESQL_DATA_DIR = (
 
 # K8s: paths inside the workload container.
 K8S_STORAGE_PATH = f"/{literals.K8S_DATA_PATH}"
-K8S_POSTGRESQL_DATA_DIR = f"{K8S_STORAGE_PATH}/16/main"
+K8S_POSTGRESQL_DATA_DIR = f"{K8S_STORAGE_PATH}/18/main"
 
 
 def _first_unit(juju: Juju, app_name: str) -> str:
@@ -291,11 +291,23 @@ def test_postgresql_locales(juju: Juju, app_name: str, substrate: Substrates) ->
         ).stdout
         locales = raw_locales.splitlines()
         locales.append("C")
-        expected_locales = get_args(SNAP_LOCALES)
+        expected_locales = (
+            *get_args(SNAP_LOCALES),
+            "en_SE.utf8",
+            "ltg_LV.utf8",
+            "mdf_RU",
+            "scn_IT",
+        )
     else:
         raw_locales = juju.ssh(unit_name, "locale -a", container="postgresql")
         locales = raw_locales.splitlines()
-        expected_locales = get_args(K8S_LOCALES)
+        expected_locales = (
+            *get_args(K8S_LOCALES),
+            "en_SE.utf8",
+            "ltg_LV.utf8",
+            "mdf_RU",
+            "scn_IT",
+        )
     locales.sort()
 
     # Juju 2 has an extra empty element

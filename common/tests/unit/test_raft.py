@@ -320,11 +320,12 @@ def test_remove_raft_data(raft_manager):
         assert _exists.called
 
 
-def test_reinitialise_raft_data(raft_manager):
+@pytest.mark.parametrize("role", ["leader", "primary"])
+def test_reinitialise_raft_data(raft_manager, role):
     patroni_manager = raft_manager.patroni_manager
     patroni_manager.get_patroni_health.side_effect = [
         {"role": "replica", "state": "streaming"},
-        {"role": "leader", "state": "running"},
+        {"role": role, "state": "running"},
     ]
     with (
         patch("single_kernel_postgresql.managers.raft.psutil") as _psutil,
