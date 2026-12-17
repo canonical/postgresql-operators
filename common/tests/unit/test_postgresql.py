@@ -1204,38 +1204,47 @@ def test_remove_user_from_databases():
             assert False
 
 
-def _owner_default_statement(user: str, database: str) -> Composed:
+def _owner_default_statement(user: str, database: str, owner: str | None = None) -> Composed:
     return Composed([
         SQL("ALTER ROLE "),
         Identifier(user),
         SQL(" IN DATABASE "),
         Identifier(database),
         SQL(" SET role = "),
-        Identifier(f"charmed_{database}_owner"),
+        Identifier(owner or f"charmed_{database}_owner"),
         SQL(";"),
     ])
+
+
+def _owner_defaults_client_and_cursor(_connect_to_database):
+    pg = PostgreSQL(Substrates.VM, "primary", "current", "operator", "password", "postgres", None)
+    connection = _connect_to_database.return_value.__enter__.return_value
+    connection.closed = 0
+    cursor = connection.cursor.return_value.__enter__.return_value
+    cursor.fetchone.return_value = (False,)
+    return pg, cursor
 
 
 def test_ensure_database_owner_defaults():
     with patch(
         "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
     ) as _connect_to_database:
-        pg = PostgreSQL(
-            Substrates.VM, "primary", "current", "operator", "password", "postgres", None
-        )
-        cursor = _connect_to_database.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+        pg, cursor = _owner_defaults_client_and_cursor(_connect_to_database)
 
         # The users that lack the default get it, each one in its own database.
-        cursor.fetchone.return_value = (False,)
-        cursor.fetchall.return_value = [("relation-8", "db1"), ("relation-9", "My-DB")]
+        cursor.fetchall.return_value = [
+            ("relation-8", "db1", "charmed_db1_owner"),
+            ("relation-9", "My-DB", "charmed_My-DB_owner"),
+        ]
         pg.ensure_database_owner_defaults()
         statements = [execute_call.args[0] for execute_call in cursor.execute.call_args_list]
         assert statements[0] == SQL("SELECT pg_is_in_recovery();")
         # A membership granted by two grantors is two pg_auth_members rows.
-        assert statements[1].string.startswith("SELECT DISTINCT member.rolname, db.datname")
+        assert statements[1].string.startswith(
+            "SELECT DISTINCT member.rolname, db.datname, owner_role.rolname"
+        )
         assert "pg_db_role_setting" in statements[1].string
-        assert statements[2:] == [
-            SQL("SET ROLE NONE;"),
+        assert statements[-2:] == [
             _owner_default_statement("relation-8", "db1"),
             _owner_default_statement("relation-9", "My-DB"),
         ]
@@ -1249,15 +1258,84 @@ def test_ensure_database_owner_defaults():
         # Nothing is even looked up while recovery is in progress (standby cluster).
         cursor.execute.reset_mock()
         cursor.fetchone.return_value = (True,)
-        cursor.fetchall.return_value = [("relation-8", "db1")]
+        cursor.fetchall.return_value = [("relation-8", "db1", "charmed_db1_owner")]
         pg.ensure_database_owner_defaults()
         cursor.execute.assert_called_once_with(SQL("SELECT pg_is_in_recovery();"))
 
-        # A database error is reported to the caller.
+        # A database error is reported to the caller, with its cause.
         cursor.fetchone.return_value = (False,)
-        cursor.execute.side_effect = psycopg2.Error
-        with pytest.raises(PostgreSQLUpdateUserError):
+        cursor.execute.side_effect = psycopg2.Error("connection lost")
+        with pytest.raises(PostgreSQLUpdateUserError, match="connection lost"):
             pg.ensure_database_owner_defaults()
+
+
+def test_ensure_database_owner_defaults_bounds_the_wait_for_a_lock():
+    """A session holding the lock of a setting must not hang the hook (update-status)."""
+    with patch(
+        "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
+    ) as _connect_to_database:
+        pg, cursor = _owner_defaults_client_and_cursor(_connect_to_database)
+        cursor.fetchall.return_value = [("relation-8", "db1", "charmed_db1_owner")]
+
+        pg.ensure_database_owner_defaults()
+
+        statements = [execute_call.args[0] for execute_call in cursor.execute.call_args_list]
+        assert statements[2:] == [
+            SQL("SET ROLE NONE;"),
+            SQL("SET lock_timeout = '5s';"),
+            SQL("SET statement_timeout = '30s';"),
+            _owner_default_statement("relation-8", "db1"),
+        ]
+
+
+def test_ensure_database_owner_defaults_uses_the_owner_role_name_of_the_catalog():
+    """The owner role is the one found in the catalog, not a name rebuilt from the database."""
+    with patch(
+        "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
+    ) as _connect_to_database:
+        pg, cursor = _owner_defaults_client_and_cursor(_connect_to_database)
+        cursor.fetchall.return_value = [("relation-8", "db1", "the_owner_in_the_catalog")]
+
+        pg.ensure_database_owner_defaults()
+
+        query = cursor.execute.call_args_list[1].args[0].string
+        # Longer database names make the admin and owner role names truncate (63 bytes),
+        # possibly to the name of the role of another database.
+        assert "octet_length(db.datname) <= 49" in query
+        assert cursor.execute.call_args_list[-1].args[0] == _owner_default_statement(
+            "relation-8", "db1", "the_owner_in_the_catalog"
+        )
+
+
+def test_ensure_database_owner_defaults_goes_on_after_a_failing_user(caplog):
+    """One user that cannot be altered (lock timeout) must not stop the others."""
+    with patch(
+        "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
+    ) as _connect_to_database:
+        pg, cursor = _owner_defaults_client_and_cursor(_connect_to_database)
+        cursor.fetchall.return_value = [
+            ("relation-8", "db1", "charmed_db1_owner"),
+            ("relation-9", "db\n2", "charmed_db\n2_owner"),
+        ]
+        failing = _owner_default_statement("relation-8", "db1")
+
+        def execute(statement):
+            if statement == failing:
+                raise psycopg2.errors.LockNotAvailable("lock timeout")
+
+        cursor.execute.side_effect = execute
+
+        with (
+            caplog.at_level("INFO"),
+            pytest.raises(PostgreSQLUpdateUserError, match="relation-8"),
+        ):
+            pg.ensure_database_owner_defaults()
+
+        assert cursor.execute.call_args_list[-1].args[0] == _owner_default_statement(
+            "relation-9", "db\n2"
+        )
+        # Names come from the database: a new line in one must not forge a log line.
+        assert all("\n" not in record.getMessage() for record in caplog.records)
 
 
 class _FakeCursor:
