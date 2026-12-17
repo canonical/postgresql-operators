@@ -147,7 +147,7 @@ class PostgreSQLBase:
             connection = self._connect_to_database()
             connection.autocommit = True
             with connection.cursor() as cursor:
-                cursor.execute("RESET ROLE;")
+                cursor.execute("SET ROLE NONE;")
                 if enable:
                     cursor.execute("ALTER SYSTEM SET pgaudit.log = 'ROLE,DDL,MISC,MISC_SET';")
                     cursor.execute("ALTER SYSTEM SET pgaudit.log_client TO off;")
@@ -286,7 +286,7 @@ class PostgreSQLBase:
                 else:
                     db_roles, connect_statements = self._adjust_user_roles(user, roles, database)
                     roles = [*db_roles, *roles]
-                cursor.execute(SQL("RESET ROLE;"))
+                cursor.execute(SQL("SET ROLE NONE;"))
                 cursor.execute(SQL("BEGIN;"))
                 cursor.execute(SQL("SET LOCAL log_statement = 'none';"))
                 cursor.execute(SQL(f"{user_definition};").format(Identifier(user)))
@@ -334,6 +334,18 @@ class PostgreSQLBase:
             ):
                 db_roles.append(f"charmed_{database}_admin")
                 db_roles.append(f"charmed_{database}_dml")
+                # Make the owner role the session default for this user in this database.
+                # The login hook does the same SET ROLE at login, but the login_hook
+                # extension skips it while recovery is in progress, so a session on a
+                # replica (and a pooled connection opened there) would stay the bare user.
+                # pg_db_role_setting is a shared catalog, so standbys apply this too.
+                connect_statements.append(
+                    SQL("ALTER ROLE {} IN DATABASE {} SET role = {};").format(
+                        Identifier(user),
+                        Identifier(database),
+                        Identifier(f"charmed_{database}_owner"),
+                    )
+                )
             else:
                 connect_statements.append(
                     SQL("GRANT CONNECT ON DATABASE {} TO {};").format(
@@ -433,7 +445,7 @@ class PostgreSQLBase:
                 with self._connect_to_database(
                     database
                 ) as connection, connection.cursor() as cursor:
-                    cursor.execute(SQL("RESET ROLE;"))
+                    cursor.execute(SQL("SET ROLE NONE;"))
                     cursor.execute(
                         SQL("REASSIGN OWNED BY {} TO {};").format(
                             Identifier(user), Identifier(self.user)
@@ -443,7 +455,7 @@ class PostgreSQLBase:
 
             # Delete the user.
             with self._connect_to_database() as connection, connection.cursor() as cursor:
-                cursor.execute(SQL("RESET ROLE;"))
+                cursor.execute(SQL("SET ROLE NONE;"))
                 cursor.execute(SQL("DROP ROLE {};").format(Identifier(user)))
         except psycopg2.Error as e:
             logger.error(f"Failed to delete user: {e}")
