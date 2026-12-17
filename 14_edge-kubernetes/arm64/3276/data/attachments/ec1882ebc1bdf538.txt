@@ -1,0 +1,35 @@
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region  Version  SLA          Timestamp
+testing  concierge-k8s  k8s           3.6.31   unsupported  01:10:43Z
+
+App                  Version  Status  Scale  Charm                Channel      Rev  Address         Exposed  Message
+another-application           active      1  postgresql-test-app  latest/edge  648  10.152.183.172  no       received database credentials of the first database
+another-database     14.25    active      3  postgresql-k8s                      1  10.152.183.239  no       
+database             14.25    active      3  postgresql-k8s                      0  10.152.183.233  no       
+postgresql-test-app           active      2  postgresql-test-app  latest/edge  648  10.152.183.44   no       received database credentials of the second database
+
+Unit                    Workload  Agent  Address     Ports  Message
+another-application/0*  active    idle   10.1.0.171         received database credentials of the first database
+another-database/0      active    idle   10.1.0.141         
+another-database/1*     active    idle   10.1.0.237         Primary
+another-database/2      active    idle   10.1.0.205         
+database/0*             active    idle   10.1.0.103         Primary
+database/1              waiting   idle   10.1.0.10          Updating extensions
+database/2              waiting   idle   10.1.0.250         Updating extensions
+postgresql-test-app/0   active    idle   10.1.0.235         received database credentials of the second database
+postgresql-test-app/1*  active    idle   10.1.0.96          received database credentials of the second database
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+unit-postgresql-test-app-1: 00:21:53 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 00:21:53 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-database-0: 00:23:09 ERROR unit.database/0.juju-log database-peers:6: Failed to list PostgreSQL database users: connection to server at "database-0.database-endpoints.testing.svc.cluster.local" (10.1.0.103), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+unit-another-database-2: 00:23:13 ERROR unit.another-database/2.juju-log database-peers:1: Failed to list PostgreSQL database users: connection to server at "another-database-2.another-database-endpoints.testing.svc.cluster.local" (10.1.0.205), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+unit-another-application-0: 00:24:21 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
