@@ -1,0 +1,6 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m root:test_async_replication_outage.py:145 Simulating a full outage by force-stopping all machines: ['juju-1e21e5-0', 'juju-1e21e5-1', 'juju-7ba115-0', 'juju-7ba115-1']
+[32mINFO    [0m root:test_async_replication_outage.py:151 Waiting for both clusters to recover
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
