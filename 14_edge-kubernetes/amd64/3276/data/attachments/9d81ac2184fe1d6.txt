@@ -1,0 +1,153 @@
+[32mINFO    [0m integration.test_backups_gcp:test_backups_gcp.py:274 waiting for the database charm to become blocked
+[32mINFO    [0m integration.conftest:conftest.py:58 deleting the previously created backups
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region  Version  SLA          Timestamp
+testing  concierge-k8s  k8s           3.6.31   unsupported  00:43:14Z
+
+App                 Version  Status  Scale  Charm           Channel        Rev  Address         Exposed  Message
+new-postgresql-k8s  14.25    active      1  postgresql-k8s                   2  10.152.183.140  no       
+s3-integrator                active      1  s3-integrator   latest/stable  145  10.152.183.106  no       
+
+Unit                   Workload  Agent      Address    Ports  Message
+new-postgresql-k8s/0*  blocked   executing  10.1.0.59         failed to initialize stanza, check your S3 settings: [ProtocolError] HTTP request failed with 403 (Forbidden):
+*** Pa...
+s3-integrator/0*  active  idle  10.1.0.137    
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:27:46 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:28:20 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:28:54 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:29:29 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:30:05 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+unit-postgresql-k8s-gcp-0: 00:30:40 ERROR unit.postgresql-k8s-gcp/0.juju-log s3-parameters:5: Failed to read content from S3 bucket=data-charms-testing, path=postgresql-k8s/b9984b23-f9b0-11f1-b47e-7c1e523e244c/model-uuid.txt
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/src/backups.py", line 1446, in _read_content_from_s3
+    bucket.download_fileobj(processed_s3_path, buf)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/boto3/s3/inject.py", line 904, in bucket_download_fileobj
+    return self.meta.client.download_fileobj(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/boto3/s3/inject.py", line 862, in download_fileobj
+    return future.result()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/s3transfer/futures.py", line 111, in result
+    return self._coordinator.result()
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/s3transfer/futures.py", line 287, in result
+    raise self._exception
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/s3transfer/tasks.py", line 142, in __call__
+    return self._execute_main(kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/s3transfer/tasks.py", line 165, in _execute_main
+    return_value = self._main(**kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/s3transfer/download.py", line 809, in _main
+    response = client.get_object(
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 606, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-k8s-gcp-0/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 1094, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.errorfactory.NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:30:43 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:31:22 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:32:04 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:32:47 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:33:33 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:34:23 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:35:15 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+unit-postgresql-k8s-gcp-0: 00:35:44 ERROR unit.postgresql-k8s-gcp/0.juju-log Failed to get PostgreSQL current timeline id: connection to server at "postgresql-k8s-gcp-primary.testing.svc.cluster.local" (10.152.183.160), port 5432 failed: Operation not permitted
+	Is the server running on that host and accepting TCP/IP connections?
+
+unit-postgresql-k8s-gcp-0: 00:35:51 ERROR unit.postgresql-k8s-gcp/0.juju-log Failed to get PostgreSQL current timeline id: connection to server at "postgresql-k8s-gcp-primary.testing.svc.cluster.local" (10.152.183.160), port 5432 failed: Operation not permitted
+	Is the server running on that host and accepting TCP/IP connections?
+
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:36:14 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+unit-postgresql-k8s-gcp-0: 00:37:14 ERROR unit.postgresql-k8s-gcp/0.juju-log Failed to get PostgreSQL current timeline id: connection to server at "postgresql-k8s-gcp-primary.testing.svc.cluster.local" (10.152.183.160), port 5432 failed: Operation not permitted
+	Is the server running on that host and accepting TCP/IP connections?
+
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:37:17 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:38:24 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:39:44 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+unit-new-postgresql-k8s-0: 00:40:55 ERROR unit.new-postgresql-k8s/0.juju-log Failed to get PostgreSQL current timeline id: connection to server at "new-postgresql-k8s-primary.testing.svc.cluster.local" (10.152.183.246), port 5432 failed: Operation not permitted
+	Is the server running on that host and accepting TCP/IP connections?
+
+unit-new-postgresql-k8s-0: 00:41:04 ERROR unit.new-postgresql-k8s/0.juju-log Failed to get PostgreSQL current timeline id: connection to server at "new-postgresql-k8s-primary.testing.svc.cluster.local" (10.152.183.246), port 5432 failed: Operation not permitted
+	Is the server running on that host and accepting TCP/IP connections?
+
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:41:08 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+unit-new-postgresql-k8s-0: 00:41:23 ERROR unit.new-postgresql-k8s/0.juju-log s3-parameters:13: Failed to create a session 'bucket' in region=region.
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/src/backups.py", line 276, in _create_bucket_if_not_exists
+    s3 = self._get_s3_session_resource(s3_parameters)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/src/backups.py", line 108, in _get_s3_session_resource
+    return session.resource(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/boto3/session.py", line 475, in resource
+    client = self.client(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/boto3/session.py", line 337, in client
+    return self._session.create_client(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/session.py", line 1031, in create_client
+    client = client_creator.create_client(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 161, in create_client
+    client_args = self._get_client_args(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 561, in _get_client_args
+    return args_creator.get_client_args(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/args.py", line 163, in get_client_args
+    endpoint = endpoint_creator.create_endpoint(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/endpoint.py", line 410, in create_endpoint
+    raise ValueError(f"Invalid endpoint: {endpoint_url}")
+ValueError: Invalid endpoint: endpoint
+unit-new-postgresql-k8s-0: 00:41:56 ERROR unit.new-postgresql-k8s/0.juju-log s3-parameters:13: Failed to read content from S3 bucket=data-charms-testing, path=postgresql-k8s/a729e514-f9b2-11f1-8a00-7c1e523e244c/model-uuid.txt
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/src/backups.py", line 1446, in _read_content_from_s3
+    bucket.download_fileobj(processed_s3_path, buf)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/boto3/s3/inject.py", line 904, in bucket_download_fileobj
+    return self.meta.client.download_fileobj(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/boto3/s3/inject.py", line 862, in download_fileobj
+    return future.result()
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/s3transfer/futures.py", line 111, in result
+    return self._coordinator.result()
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/s3transfer/futures.py", line 287, in result
+    raise self._exception
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/s3transfer/tasks.py", line 142, in __call__
+    return self._execute_main(kwargs)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/s3transfer/tasks.py", line 165, in _execute_main
+    return_value = self._main(**kwargs)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/s3transfer/download.py", line 809, in _main
+    response = client.get_object(
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 606, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-new-postgresql-k8s-0/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 1094, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.errorfactory.NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+unit-new-postgresql-k8s-0: 00:42:28 ERROR unit.new-postgresql-k8s/0.juju-log Cluster upgrade failed, ensure pre-upgrade checks are ran first.
+model-fe21928c-7e88-45e6-814c-530000c45efd: 00:42:49 ERROR juju.worker.dependency "caas-broker-tracker" manifold worker returned unexpected error: cannot create caas broker: unable to determine model label version for namespace "testing": Get "https://10.152.183.1:443/api/v1/namespaces/testing": dial tcp 10.152.183.1:443: i/o timeout
+unit-new-postgresql-k8s-0: 00:43:12 ERROR unit.new-postgresql-k8s/0.juju-log s3-parameters:13: S3 stanza initialization error: [ProtocolError] HTTP request failed with 403 (Forbidden):
+*** Path/Query ***:
+GET /?delimiter=%2F&list-type=2&prefix=postgresql-k8s%2Fb9984b23-f9b0-11f1-b47e-7c1e523e244c%2Fbackup%2F
+*** Request Headers ***:
+authorization: <redacted>
+content-length: 0
+host: data-charms-testing.storage.googleapis.com
+x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+x-amz-date: <redacted>
+*** Response Headers ***:
+alt-svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+cache-control: private, max-age=0
+content-length: 226
+content-type: application/xml; charset=UTF-8
+date: Thu, 17 Dec 2026 00:43:12 GMT
+expires: Thu, 17 Dec 2026 00:43:12 GMT
+server: UploadServer
+x-guploader-uploadid: AEM5jnHA_VVAV2IyJV8tSgPakBOxw1XF2mSAcikTKJ3CojQJjGS3NI8jJgiS8ewMwP9T_u6jjSpzcog
+*** Response Content ***:
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>InvalidSecurity</Code><Message>The provided security credentials are not valid.</Message><Details>Request was not signed or contained a malformed signature</Details></Error>
+
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
