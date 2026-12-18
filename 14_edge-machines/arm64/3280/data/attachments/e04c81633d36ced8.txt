@@ -1,0 +1,290 @@
+[32mINFO    [0m pytest_operator.plugin:plugin.py:806 Connecting to existing model concierge-lxd:testing on unspecified cloud
+[33mWARNING [0m juju.client.connection:connection.py:858 unexpected facade SecretsRevoker received from the controller
+[32mINFO    [0m juju.model:__init__.py:2301 Deploying local:postgresql-0
+[32mINFO    [0m integration.helpers:helpers.py:407 Bundle ch:landscape-scalable needs configuration {'plugin_plpython3u_enable': 'True', 'plugin_ltree_enable': 'True', 'plugin_intarray_enable': 'True', 'plugin_debversion_enable': 'True', 'plugin_pg_trgm_enable': 'True', 'experimental_max_connections': '200'}
+[33mWARNING [0m juju.model:__init__.py:1683 relate is deprecated and will be removed. Use integrate instead.
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [allocating] waiting: waiting for machine
+  landscape-server/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [allocating] waiting: waiting for machine
+  postgresql/1 [allocating] waiting: waiting for machine
+  postgresql/2 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [allocating] waiting: waiting for machine
+  landscape-server/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [allocating] waiting: waiting for machine
+  postgresql/1 [allocating] waiting: waiting for machine
+  postgresql/2 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [allocating] waiting: waiting for machine
+  postgresql/1 [allocating] waiting: waiting for machine
+  postgresql/2 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [allocating] waiting: waiting for machine
+  landscape-server/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [allocating] waiting: waiting for machine
+  landscape-server/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] waiting: agent initialising
+  postgresql/1 [allocating] waiting: waiting for machine
+  postgresql/2 [allocating] waiting: agent initialising
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Installing apt packages
+  landscape-server/1 [allocating] waiting: agent initialising
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] waiting: waiting to start PostgreSQL
+  postgresql/1 [executing] maintenance: installing PostgreSQL
+  postgresql/2 [executing] maintenance: installing PostgreSQL
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] waiting: awaiting for member to start
+  postgresql/1 [executing] waiting: awaiting for cluster to start
+  postgresql/2 [executing] waiting: awaiting for cluster to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Installing apt packages
+  landscape-server/1 [executing] maintenance: Installing apt packages
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Installing apt packages
+  landscape-server/1 [executing] maintenance: Installing apt packages
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] active: Primary (degraded)
+  postgresql/1 [executing] waiting: awaiting for cluster to start
+  postgresql/2 [idle] waiting: awaiting for cluster to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] maintenance: reconfiguring cluster
+  postgresql/1 [idle] waiting: awaiting for member to start
+  postgresql/2 [idle] waiting: awaiting for cluster to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Installing apt packages
+  landscape-server/1 [executing] maintenance: Installing apt packages
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] maintenance: reconfiguring cluster
+  postgresql/1 [executing] waiting: awaiting for member to start
+  postgresql/2 [executing] waiting: awaiting for cluster to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Installing apt packages
+  landscape-server/1 [executing] maintenance: Installing apt packages
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] active: 
+  postgresql/1 [executing] active: 
+  postgresql/2 [executing] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Setting up databases
+  landscape-server/1 [executing] maintenance: Setting up databases
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] active: Primary
+  postgresql/1 [idle] active: 
+  postgresql/2 [idle] active: 
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Setting up databases
+  landscape-server/1 [executing] maintenance: Setting up databases
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Setting up databases
+  landscape-server/1 [executing] maintenance: Setting up databases
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Setting up databases
+  landscape-server/1 [executing] maintenance: Setting up databases
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [executing] maintenance: Starting services
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] active: Unit is ready
+  landscape-server/1 [executing] maintenance: Starting services
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [executing] active: Unit is ready
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [executing] maintenance: Starting services
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [idle] active: Unit is ready
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [idle] waiting: 
+  landscape-server/1 [idle] active: Unit is ready
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [idle] waiting: 
+  landscape-server/1 [idle] active: Unit is ready
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [idle] active: Unit is ready
+  landscape-server/1 [idle] active: Unit is ready
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] active: Primary
+  postgresql/1 [idle] active: 
+  postgresql/2 [idle] active: 
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [idle] active: Unit is ready
+  landscape-server/1 [idle] active: Unit is ready
+  postgresql/0 [idle] active: Primary
+  postgresql/1 [idle] active: 
+  postgresql/2 [idle] active: 
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [idle] active: Unit is ready
+[32mINFO    [0m integration.helpers:helpers.py:491 Expected primary: 10.200.91.227
+[32mINFO    [0m integration.helpers:helpers.py:492 Primary conn string: dbname=landscape-server host=10.200.91.227 password=ZeC3sw0mGTsGQO8q port=5432 user=relation-8
+[32mINFO    [0m integration.helpers:helpers.py:493 Replica conn string: dbname=landscape-server host=10.200.91.141 password=ZeC3sw0mGTsGQO8q port=5432 user=relation-8
+[32mINFO    [0m integration.test_db_admin:test_db_admin.py:108 restarting primary
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] active: Primary
+  postgresql/1 [idle] active: 
+  postgresql/2 [idle] active: 
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+  postgresql/1 [idle] active: 
+  postgresql/2 [idle] active: Primary (degraded)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] waiting: awaiting for member to start
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] active: 
+[32mINFO    [0m integration.helpers:helpers.py:491 Expected primary: 10.200.91.235
+[32mINFO    [0m integration.helpers:helpers.py:492 Primary conn string: dbname=landscape-server host=10.200.91.235 password=ZeC3sw0mGTsGQO8q port=5432 user=relation-8
+[32mINFO    [0m integration.helpers:helpers.py:493 Replica conn string: dbname=landscape-server host=10.200.91.141 password=ZeC3sw0mGTsGQO8q port=5432 user=relation-8
+[32mINFO    [0m integration.test_db_admin:test_db_admin.py:131 triggering a switchover
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 2}, {'name': 'postgresql-2', 'role': 'replica', 'state': 'stopped', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'lag': 'unknown'}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 3}, {'name': 'postgresql-2', 'role': 'replica', 'state': 'running', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'timeline': 2, 'lag': 2640}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 3}, {'name': 'postgresql-2', 'role': 'replica', 'state': 'running', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'timeline': 2, 'lag': 2640}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 3}, {'name': 'postgresql-2', 'role': 'replica', 'state': 'running', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'timeline': 2, 'lag': 2640}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 3}, {'name': 'postgresql-2', 'role': 'replica', 'state': 'running', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'timeline': 2, 'lag': 2640}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 3}, {'name': 'postgresql-2', 'role': 'replica', 'state': 'running', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'timeline': 2, 'lag': 2640}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 3}, {'name': 'postgresql-2', 'role': 'replica', 'state': 'streaming', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'timeline': 3, 'lag': 0}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:1074 Cluster status: {'members': [{'name': 'postgresql-0', 'role': 'replica', 'state': 'starting', 'api_url': 'http://10.200.91.227:8008/patroni', 'host': '10.200.91.227', 'port': 5432, 'lag': 'unknown'}, {'name': 'postgresql-1', 'role': 'leader', 'state': 'running', 'api_url': 'http://10.200.91.141:8008/patroni', 'host': '10.200.91.141', 'port': 5432, 'timeline': 3}, {'name': 'postgresql-2', 'role': 'sync_standby', 'state': 'streaming', 'api_url': 'http://10.200.91.235:8008/patroni', 'host': '10.200.91.235', 'port': 5432, 'timeline': 3, 'lag': 0}], 'scope': 'postgresql'}
+[32mINFO    [0m integration.helpers:helpers.py:491 Expected primary: 10.200.91.141
+[32mINFO    [0m integration.helpers:helpers.py:492 Primary conn string: dbname=landscape-server host=10.200.91.141 password=ZeC3sw0mGTsGQO8q port=5432 user=relation-8
+[32mINFO    [0m integration.helpers:helpers.py:493 Replica conn string: dbname=landscape-server host=10.200.91.227 password=ZeC3sw0mGTsGQO8q port=5432 user=relation-8
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [executing] maintenance: Starting services
+  postgresql/0 [idle] active: 
+  postgresql/1 [idle] active: 
+  postgresql/2 [idle] active: Primary (degraded)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [executing] maintenance: Starting services
+  postgresql/0 [idle] active: 
+  postgresql/1 [idle] active: 
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Setting up databases
+  landscape-server/1 [executing] maintenance: Starting services
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [executing] maintenance: Starting services
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  landscape-server/0 [executing] maintenance: Starting services
+  landscape-server/1 [idle] active: Unit is ready
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [idle] active: 
+  postgresql/1 [idle] active: Primary (degraded)
+  postgresql/2 [idle] active: 
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] active: 
+  postgresql/1 [idle] active: Primary (degraded)
+  postgresql/2 [executing] active: 
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql/0 [executing] active:
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region         Version  SLA          Timestamp
+testing  concierge-lxd  localhost/localhost  3.6.31   unsupported  00:46:00Z
+
+Machine  State    Address        Inst id        Base          AZ             Message
+2        stopped  10.200.91.235  juju-889c1b-2  ubuntu@22.04  runnervm0bzw9  Running
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+machine-0: 00:24:38 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-0: 00:24:38 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-2: 00:24:52 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-2: 00:24:52 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-1: 00:25:00 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-1: 00:25:00 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-4: 00:25:15 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-4: 00:25:15 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-5: 00:25:22 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-5: 00:25:22 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+unit-postgresql-0: 00:25:32 ERROR unit.postgresql/0.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0xffb96553fa90 state=finished raised Exception>]
+unit-postgresql-0: 00:25:35 ERROR unit.postgresql/0.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0xffeaa8852f20 state=finished raised Exception>]
+machine-3: 00:25:39 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-3: 00:25:39 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+unit-postgresql-0: 00:25:40 ERROR unit.postgresql/0.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0xff2bb904ef50 state=finished raised Exception>]
+unit-postgresql-0: 00:25:44 ERROR unit.postgresql/0.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0xfff80db3ae90 state=finished raised Exception>]
+unit-postgresql-0: 00:25:47 ERROR unit.postgresql/0.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-0/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0xff41c98fef50 state=finished raised Exception>]
+machine-6: 00:25:50 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-6: 00:25:50 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+unit-postgresql-0: 00:26:07 ERROR unit.postgresql/0.juju-log database-peers:2: Failed to list PostgreSQL database users: could not translate host name "None" to address: Temporary failure in name resolution
+
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+machine-3: 00:43:52 ERROR juju.api.watcher error trying to stop watcher: connection is shutdown before send: connection is shut down
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
