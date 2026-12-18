@@ -1,0 +1,205 @@
+[32mINFO    [0m integration.conftest:conftest.py:142 Setting up TLS certificates
+[32mINFO    [0m integration.conftest:conftest.py:207 Setting up microceph
+[32mINFO    [0m integration.conftest:conftest.py:236 Set up microceph
+[32mINFO    [0m pytest_operator.plugin:plugin.py:806 Connecting to existing model concierge-lxd:testing on unspecified cloud
+[33mWARNING [0m juju.client.connection:connection.py:858 unexpected facade SecretsRevoker received from the controller
+[32mINFO    [0m juju.model:__init__.py:2301 Deploying ch:amd64/jammy/s3-integrator-145
+[32mINFO    [0m juju.model:__init__.py:2301 Deploying ch:amd64/noble/self-signed-certificates-727
+[32mINFO    [0m juju.model:__init__.py:2301 Deploying local:postgresql-0
+[33mWARNING [0m juju.model:__init__.py:1683 relate is deprecated and will be removed. Use integrate instead.
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [allocating] waiting: waiting for machine
+  postgresql-ceph/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [allocating] waiting: waiting for machine
+  postgresql-ceph/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [allocating] waiting: waiting for machine
+  postgresql-ceph/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [allocating] waiting: waiting for machine
+  postgresql-ceph/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [allocating] waiting: waiting for machine
+  postgresql-ceph/1 [allocating] waiting: waiting for machine
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [allocating] waiting: waiting for machine
+  postgresql-ceph/1 [executing] maintenance: installing PostgreSQL
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [executing] maintenance: installing PostgreSQL
+  postgresql-ceph/1 [executing] waiting: waiting to start PostgreSQL
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [executing] waiting: awaiting for cluster to start
+  postgresql-ceph/1 [executing] active: Primary (degraded)
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [executing] waiting: awaiting for cluster to start
+  postgresql-ceph/1 [executing] maintenance: reconfiguring cluster
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/1 [idle] active: 
+[32mINFO    [0m integration.backup_helpers:backup_helpers.py:58 configuring S3 integrator for ceph
+[33mWARNING [0m juju.model:__init__.py:1683 relate is deprecated and will be removed. Use integrate instead.
+[32mINFO    [0m juju.model:__init__.py:3254 Waiting for model:
+  postgresql-ceph/0 [idle] active: 
+  postgresql-ceph/1 [idle] active: 
+  s3-integrator/0 [executing] blocked: Missing parameters: ['access-key', 'secret-key']
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region         Version  SLA          Timestamp
+testing  concierge-lxd  localhost/localhost  3.6.31   unsupported  00:27:39Z
+
+App                       Version  Status  Scale  Charm                     Channel        Rev  Exposed  Message
+postgresql-ceph           14.25    active      2  postgresql                                 0  no       
+s3-integrator                      active      1  s3-integrator             latest/stable  145  no       
+self-signed-certificates           active      1  self-signed-certificates  1/stable       727  no       
+
+Unit                         Workload  Agent      Machine  Public address  Ports     Message
+postgresql-ceph/0            active    executing  2        10.75.26.214    5432/tcp  
+postgresql-ceph/1*           error     idle       3        10.75.26.143    5432/tcp  hook failed: "s3-parameters-relation-changed"
+s3-integrator/0*             active    idle       0        10.75.26.107              
+self-signed-certificates/0*  active    idle       1        10.75.26.58               
+
+Machine  State    Address       Inst id        Base          AZ             Message
+0        started  10.75.26.107  juju-0514cd-0  ubuntu@22.04  runnervmqxpcs  Running
+1        started  10.75.26.58   juju-0514cd-1  ubuntu@24.04  runnervmqxpcs  Running
+2        started  10.75.26.214  juju-0514cd-2  ubuntu@22.04  runnervmqxpcs  Running
+3        started  10.75.26.143  juju-0514cd-3  ubuntu@22.04  runnervmqxpcs  Running
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+machine-1: 00:24:05 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-1: 00:24:06 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-3: 00:24:49 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-3: 00:24:49 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-0: 00:25:05 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-0: 00:25:05 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-2: 00:25:19 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-2: 00:25:19 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+unit-postgresql-ceph-1: 00:25:30 ERROR unit.postgresql-ceph/1.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0x7f1b372932b0 state=finished raised Exception>]
+unit-postgresql-ceph-1: 00:25:32 ERROR unit.postgresql-ceph/1.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0x7f7d319a7e50 state=finished raised Exception>]
+unit-postgresql-ceph-1: 00:25:34 ERROR unit.postgresql-ceph/1.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0x7f2e0d6e3f40 state=finished raised Exception>]
+unit-postgresql-ceph-1: 00:25:37 ERROR unit.postgresql-ceph/1.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0x7fbe5ba392d0 state=finished raised Exception>]
+unit-postgresql-ceph-1: 00:25:39 ERROR unit.postgresql-ceph/1.juju-log Unable to get the state of the cluster
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 588, in are_replicas_up
+    members = self.cluster_status()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/cluster.py", line 377, in cluster_status
+    raise RetryError(
+tenacity.RetryError: RetryError[<Future at 0x7f5be602bee0 state=finished raised Exception>]
+unit-postgresql-ceph-1: 00:25:47 ERROR unit.postgresql-ceph/1.juju-log Failed to list PostgreSQL database users: could not translate host name "None" to address: Temporary failure in name resolution
+
+unit-postgresql-ceph-1: 00:27:38 ERROR unit.postgresql-ceph/1.juju-log s3-parameters:5: Uncaught exception while in charm code:
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/httpsession.py", line 509, in send
+    urllib_response = conn.urlopen(
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/util/retry.py", line 485, in increment
+    raise reraise(type(error), error, _stacktrace)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/util/util.py", line 39, in reraise
+    raise value
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 494, in _make_request
+    raise new_e
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 470, in _make_request
+    self._validate_conn(conn)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 1125, in _validate_conn
+    conn.connect()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connection.py", line 827, in connect
+    self.sock = sock = self._new_conn()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/urllib3/connection.py", line 254, in _new_conn
+    raise NewConnectionError(
+urllib3.exceptions.NewConnectionError: AWSHTTPSConnection(host='10.1.0.15', port=443): Failed to establish a new connection: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/charm.py", line 2730, in <module>
+    main(PostgresqlOperatorCharm)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/__init__.py", line 360, in __call__
+    return _main.main(charm_class=charm_class, use_juju_for_storage=use_juju_for_storage)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 527, in main
+    manager.run()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 511, in run
+    self._emit()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 444, in _emit
+    self._emit_charm_event(self.dispatcher.event_name)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/_main.py", line 488, in _emit_charm_event
+    event_to_emit.emit(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/lib/charms/data_platform_libs/v0/s3.py", line 769, in _on_relation_changed
+    getattr(self.on, "credentials_changed").emit(
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 338, in emit
+    framework._emit(event)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 904, in _emit
+    self._reemit(event_path)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/ops/framework.py", line 1032, in _reemit
+    custom_handler(event)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/backups.py", line 885, in _on_s3_credential_changed
+    self._on_s3_credential_changed_primary(event)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/backups.py", line 897, in _on_s3_credential_changed_primary
+    self._create_bucket_if_not_exists()
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/src/backups.py", line 319, in _create_bucket_if_not_exists
+    bucket.meta.client.head_bucket(Bucket=bucket_name)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 606, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 1076, in _make_api_call
+    http, parsed_response = self._make_request(
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/client.py", line 1100, in _make_request
+    return self._endpoint.make_request(operation_model, request_dict)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/endpoint.py", line 119, in make_request
+    return self._send_request(request_dict, operation_model)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/endpoint.py", line 231, in _send_request
+    raise exception
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/endpoint.py", line 281, in _do_get_response
+    http_response = self._send(request)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/endpoint.py", line 385, in _send
+    return self.http_session.send(request)
+  File "/var/lib/juju/agents/unit-postgresql-ceph-1/charm/venv/lib/python3.10/site-packages/botocore/httpsession.py", line 540, in send
+    raise EndpointConnectionError(endpoint_url=request.url, error=e)
+botocore.exceptions.EndpointConnectionError: Could not connect to the endpoint URL: "https://10.1.0.15/testbucket"
+unit-postgresql-ceph-1: 00:27:38 ERROR juju.worker.uniter.operation hook "s3-parameters-relation-changed" (via hook dispatching script: dispatch) failed: exit status 1
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
