@@ -53,6 +53,37 @@ ALLOWED_ROLES = {
 INVALID_DATABASE_NAME_BLOCKING_MESSAGE = "invalid database name"
 INVALID_DATABASE_NAMES = ["databases", "postgres", "template0", "template1"]
 INVALID_EXTRA_USER_ROLE_BLOCKING_MESSAGE = "invalid role(s) for extra user roles"
+MAX_DATABASE_NAME_LENGTH = 49
+
+
+def contains_line_break(value: str) -> bool:
+    """Return whether a value contains a line break that cannot appear in pg_hba.conf.
+
+    Args:
+        value: identifier or database name to inspect.
+
+    Returns:
+        True when value contains a newline or carriage return.
+    """
+    return "\n" in value or "\r" in value
+
+
+def is_invalid_database_name(database: str) -> bool:
+    """Return whether a requested database name is rejected by the charm.
+
+    Args:
+        database: requested database name.
+
+    Returns:
+        True when the name is too long, reserved, or contains a line break that
+        would corrupt pg_hba.conf.
+    """
+    return (
+        len(database) > MAX_DATABASE_NAME_LENGTH
+        or database in INVALID_DATABASE_NAMES
+        or contains_line_break(database)
+    )
+
 
 REQUIRED_PLUGINS = {
     "address_standardizer": ["postgis"],
@@ -207,11 +238,8 @@ class PostgreSQLBase:
         # like `_owner`, which summed to the database name must not exceed PostgreSQL
         # maximum identifier length (63 characters, which is, the prefix, 8 characters,
         # + database name, 49 characters maximum, + suffix, 6 characters).
-        if len(database) > 49:
-            logger.error(f"Invalid database name (it must not exceed 49 characters): {database}.")
-            raise PostgreSQLCreateDatabaseError(INVALID_DATABASE_NAME_BLOCKING_MESSAGE)
-        if database in INVALID_DATABASE_NAMES:
-            logger.error(f"Invalid database name: {database}.")
+        if is_invalid_database_name(database):
+            logger.error(f"Invalid database name: {database!r}.")
             raise PostgreSQLCreateDatabaseError(INVALID_DATABASE_NAME_BLOCKING_MESSAGE)
         plugins = plugins if plugins else []
         try:

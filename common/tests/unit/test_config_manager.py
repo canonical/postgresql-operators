@@ -6,6 +6,7 @@ from unittest.mock import ANY, MagicMock, Mock, PropertyMock, patch, sentinel
 
 import psycopg2
 import pytest
+import yaml
 from data_platform_helpers.advanced_statuses import StatusObject
 from ops.model import ActiveStatus, BlockedStatus, ErrorStatus, UnknownStatus
 from single_kernel_postgresql.config.enums import Substrates
@@ -16,6 +17,7 @@ from single_kernel_postgresql.config.literals import (
 )
 from single_kernel_postgresql.core.state import CharmState
 from single_kernel_postgresql.managers.config import ConfigManager
+from single_kernel_postgresql.utils import quote_yaml_scalar
 from single_kernel_postgresql.utils.postgresql import PostgreSQLEnableDisableExtensionError
 from single_kernel_postgresql.workload.k8s import K8sWorkload
 from single_kernel_postgresql.workload.vm import VMWorkload
@@ -194,6 +196,7 @@ def test_render_patroni_yml_file(substrate, config):
                 ldap_parameters="",
                 patroni_password=sentinel.patroni_pass,
                 user_databases_map=None,
+                quote_yaml_scalar=quote_yaml_scalar,
                 slots={},
                 instance_password_encryption=sentinel.instance_password_encryption,
                 extra_replication_endpoints=[],
@@ -243,6 +246,7 @@ def test_render_patroni_yml_file(substrate, config):
                 ldap_parameters="",
                 patroni_password=sentinel.patroni_pass,
                 user_databases_map=None,
+                quote_yaml_scalar=quote_yaml_scalar,
                 slots={},
                 instance_password_encryption=sentinel.instance_password_encryption,
                 extra_replication_endpoints=[],
@@ -1427,6 +1431,13 @@ def test_build_relations_user_databases_map(harness_config, harness):
             "user2": "db3",
         }
 
+        # Database names that need pg_hba quoting are quoted per list item.
+        client.list_accessible_databases_for_user.side_effect = [["db 1", "db2"], ["db3"]]
+        assert harness_config.build_relations_user_databases_map(client, []) == {
+            "user1": '"db 1",db2',
+            "user2": "db3",
+        }
+
         # Access groups not created yet: fall back to "all" for the system users.
         client.list_accessible_databases_for_user.side_effect = [["db1", "db2"], ["db3"]]
         client.list_access_groups.return_value = set()
@@ -1437,6 +1448,114 @@ def test_build_relations_user_databases_map(harness_config, harness):
             "replication": "all",
             "rewind": "all",
         }
+
+
+def test_render_patroni_yml_file_quotes_pg_hba_identifiers(substrate, harness):
+    with harness.hooks_disabled():
+        harness.set_leader(True)
+        rel_id = harness.add_relation("database", "application")
+        harness.update_relation_data(
+            rel_id, "application", {"database": "x;drop database TaurusTest123;"}
+        )
+    manager = harness.charm.config_manager
+    manager.database_manager.update_username_mapping(rel_id, "custom user")
+    with (
+        patch.object(type(manager), "_are_passwords_set", PropertyMock(return_value=True)),
+        patch(
+            "single_kernel_postgresql.workload.vm.VMWorkload.get_snap_revision",
+            return_value="428",
+        ),
+        patch("single_kernel_postgresql.managers.config.render_file") as write,
+    ):
+        manager.render_patroni_yml_file(
+            connectivity=True,
+            user_databases_map=manager.database_manager.collect_user_relations(),
+        )
+
+    rendered = yaml.safe_load(write.call_args.args[2])
+    hba = rendered["postgresql"]["pg_hba"]
+    assert 'host "x;drop database TaurusTest123;" "custom user" 0.0.0.0/0 scram-sha-256' in hba
+    assert 'host "x;drop database TaurusTest123;" "custom user" ::/0 scram-sha-256' in hba
+
+
+@pytest.mark.parametrize("database", ["db: x", "db #x", "db\tx", "db😀", "db\x7fx", "db\u0085x"])
+def test_render_patroni_yml_file_yaml_quotes_pg_hba_database_names(substrate, harness, database):
+    with harness.hooks_disabled():
+        harness.set_leader(True)
+        rel_id = harness.add_relation("database", "application")
+        harness.update_relation_data(rel_id, "application", {"database": database})
+    manager = harness.charm.config_manager
+    user = manager.database_manager.relation_username(rel_id)
+    with (
+        patch.object(type(manager), "_are_passwords_set", PropertyMock(return_value=True)),
+        patch(
+            "single_kernel_postgresql.workload.vm.VMWorkload.get_snap_revision",
+            return_value="428",
+        ),
+        patch("single_kernel_postgresql.managers.config.render_file") as write,
+    ):
+        manager.render_patroni_yml_file(
+            connectivity=True,
+            user_databases_map=manager.database_manager.collect_user_relations(),
+        )
+
+    rendered_text = write.call_args.args[2]
+    rendered = yaml.safe_load(rendered_text)
+    assert yaml.load(rendered_text, Loader=yaml.CSafeLoader) == rendered
+    hba = rendered["postgresql"]["pg_hba"]
+    quoted_database = '"' + database.replace('"', '""') + '"'
+    assert f"host {quoted_database} {user} 0.0.0.0/0 scram-sha-256" in hba
+
+
+def test_render_patroni_yml_file_skips_pg_hba_line_breaks(substrate, harness):
+    manager = harness.charm.config_manager
+    with (
+        patch.object(type(manager), "_are_passwords_set", PropertyMock(return_value=True)),
+        patch(
+            "single_kernel_postgresql.workload.vm.VMWorkload.get_snap_revision",
+            return_value="428",
+        ),
+        patch("single_kernel_postgresql.managers.config.render_file") as write,
+    ):
+        manager.render_patroni_yml_file(
+            connectivity=True,
+            user_databases_map={
+                "bad\nuser": "db",
+                "user": '"db\nname"',
+            },
+        )
+
+    rendered = yaml.safe_load(write.call_args.args[2])
+    hba = rendered["postgresql"]["pg_hba"]
+    assert all("\n" not in rule and "\r" not in rule for rule in hba)
+
+
+def test_build_relations_user_databases_map_filters_pg_hba_line_breaks(harness_config):
+    client = Mock()
+    harness_config.database_manager.collect_user_relations.side_effect = lambda: {}
+    client.list_users.return_value = ["user1", "bad\nuser"]
+    client.list_accessible_databases_for_user.side_effect = [["db1", "bad\ndb"], ["db3"]]
+    client.list_access_groups.return_value = {
+        "identity_access",
+        "internal_access",
+        "relation_access",
+    }
+    harness_config.patroni_manager = Mock()
+    with (
+        patch(
+            "single_kernel_postgresql.core.peer_relation.PostgreSQLApplication.is_cluster_initialised",
+            new_callable=PropertyMock,
+            return_value=True,
+        ),
+        patch.object(
+            type(harness_config.state.peer),
+            "is_connectivity_enabled",
+            new_callable=PropertyMock,
+            return_value=False,
+        ),
+    ):
+        harness_config.patroni_manager.member_started = True
+        assert harness_config.build_relations_user_databases_map(client, []) == {"user1": "db1"}
 
 
 def test_build_relations_user_databases_map_skips_remote_host_without_primary():

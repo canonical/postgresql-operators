@@ -60,6 +60,8 @@ from ..compat.postgresql import (
     PostgreSQLListUsersError,
     PostgreSQLUndefinedHostError,  # noqa: F401
     PostgreSQLUndefinedPasswordError,  # noqa: F401
+    contains_line_break,  # noqa: F401
+    is_invalid_database_name,  # noqa: F401
 )
 from ..config.enums import Substrates
 from ..config.literals import (

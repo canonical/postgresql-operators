@@ -54,11 +54,18 @@ from single_kernel_postgresql.core.state import CharmState
 from single_kernel_postgresql.managers.base import BaseManager
 from single_kernel_postgresql.managers.patroni import PatroniManager
 from single_kernel_postgresql.managers.tls import TLSManager
-from single_kernel_postgresql.utils import _change_owner, render_file
+from single_kernel_postgresql.utils import (
+    _change_owner,
+    format_pg_hba_databases,
+    quote_pg_hba_identifier,
+    quote_yaml_scalar,
+    render_file,
+)
 from single_kernel_postgresql.utils.postgresql import (
     ACCESS_GROUPS,
     REQUIRED_PLUGINS,
     PostgreSQLEnableDisableExtensionError,
+    contains_line_break,
 )
 from single_kernel_postgresql.utils.postgresql import (
     PostgreSQL as PostgreSQLClient,
@@ -736,6 +743,16 @@ class ConfigManager(BaseManager):
         )
         template = Template(template_source)
 
+        hba_user_databases_map = (
+            {
+                quote_pg_hba_identifier(user): databases
+                for user, databases in user_databases_map.items()
+                if not contains_line_break(user) and not contains_line_break(databases)
+            }
+            if user_databases_map is not None
+            else None
+        )
+
         confs = {
             "substrate": self.state.substrate,
             "connectivity": connectivity,
@@ -765,7 +782,8 @@ class ConfigManager(BaseManager):
             "primary_cluster_endpoint": async_primary_cluster_endpoint,
             "ldap_parameters": self._dict_to_hba_string(ldap_parameters),
             "patroni_password": self.state.application.patroni_password,
-            "user_databases_map": user_databases_map,
+            "user_databases_map": hba_user_databases_map,
+            "quote_yaml_scalar": quote_yaml_scalar,
             "slots": slots,
             "instance_password_encryption": self.state.config.instance_password_encryption,
             "extra_replication_endpoints": async_standby_endpoints,
@@ -996,11 +1014,15 @@ class ConfigManager(BaseManager):
                         "charmed_databases_owner",
                     ):
                         continue
-                    if databases := ",".join(
+                    if contains_line_break(user):
+                        continue
+                    if databases := format_pg_hba_databases(
                         sorted(
-                            postgresql_client.list_accessible_databases_for_user(
+                            name
+                            for name in postgresql_client.list_accessible_databases_for_user(
                                 user, current_host=current_host
                             )
+                            if not contains_line_break(name)
                         )
                     ):
                         user_database_map[user] = databases

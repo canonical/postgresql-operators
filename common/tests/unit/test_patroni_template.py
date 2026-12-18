@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 import yaml
 from jinja2 import Template
+from single_kernel_postgresql.utils import quote_yaml_scalar
 
 
 def _yaml_load(text):
@@ -118,6 +119,7 @@ def _base_context() -> dict:
         "ldap_parameters": 'ldapbasedn="dc=example,dc=net" ldapbindpasswd="password"',
         "slots": {},
         "user_databases_map": {},
+        "quote_yaml_scalar": quote_yaml_scalar,
         "is_creating_backup": False,
         "is_no_sync_member": False,
         "max_connections": 100,

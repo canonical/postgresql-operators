@@ -252,19 +252,19 @@ postgresql:
     - {{ hba_type }} all +internal_access 0.0.0.0/0 {{ instance_password_encryption }}
     - {{ hba_type }} all +internal_access ::/0 {{ instance_password_encryption }}
     {%-   for user, databases in user_databases_map.items() %}
-    - {{ hba_type }} {{ databases }} {{ user }} 0.0.0.0/0 {{ instance_password_encryption }}
-    - {{ hba_type }} {{ databases }} {{ user }} ::/0 {{ instance_password_encryption }}
+    - {{ quote_yaml_scalar(hba_type ~ ' ' ~ databases ~ ' ' ~ user ~ ' 0.0.0.0/0 ' ~ instance_password_encryption) }}
+    - {{ quote_yaml_scalar(hba_type ~ ' ' ~ databases ~ ' ' ~ user ~ ' ::/0 ' ~ instance_password_encryption) }}
     {%-   endfor %}
     {%- else %}
     - {{ hba_type }} all +internal_access 0.0.0.0/0 {{ instance_password_encryption }}
     - {{ hba_type }} all +internal_access ::/0 {{ instance_password_encryption }}
     {%-   for user, databases in user_databases_map.items() %}
     {%-     if 'pgbouncer_auth_relation_' in user %}
-    - {{ hba_type }} {{ databases }} {{ user }} 0.0.0.0/0 md5
-    - {{ hba_type }} {{ databases }} {{ user }} ::/0 md5
+    - {{ quote_yaml_scalar(hba_type ~ ' ' ~ databases ~ ' ' ~ user ~ ' 0.0.0.0/0 md5') }}
+    - {{ quote_yaml_scalar(hba_type ~ ' ' ~ databases ~ ' ' ~ user ~ ' ::/0 md5') }}
     {%-     else %}
-    - {{ hba_type }} {{ databases }} {{ user }} 0.0.0.0/0 {{ instance_password_encryption }}
-    - {{ hba_type }} {{ databases }} {{ user }} ::/0 {{ instance_password_encryption }}
+    - {{ quote_yaml_scalar(hba_type ~ ' ' ~ databases ~ ' ' ~ user ~ ' 0.0.0.0/0 ' ~ instance_password_encryption) }}
+    - {{ quote_yaml_scalar(hba_type ~ ' ' ~ databases ~ ' ' ~ user ~ ' ::/0 ' ~ instance_password_encryption) }}
     {%-     endif %}
     {%-   endfor %}
     {%- endif %}
