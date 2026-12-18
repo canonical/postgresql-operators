@@ -571,3 +571,69 @@ def test_update_primary_cluster_data_survives_a_stale_relation(harness, manager)
 def test_get_shared_secret_returns_none_when_the_label_secret_is_missing(harness, manager):
     """A missing peer app secret must read as 'not created yet', not crash."""
     assert manager.get_shared_secret() is None
+
+
+# cluster membership
+
+
+def test_is_cluster_member_own_unit(substrate, harness, manager):
+    assert manager.is_cluster_member() is False
+
+    if substrate == "k8s":
+        own_endpoint = harness.charm.state.endpoint
+        assert own_endpoint
+        _update_peer_app_data(harness, {"endpoints": json.dumps([own_endpoint])})
+        assert manager.is_cluster_member() is True
+
+        with patch.object(CharmState, "endpoint", new_callable=PropertyMock, return_value=""):
+            assert manager.is_cluster_member() is False
+    else:
+        own_ip = harness.charm.state.unit_ip
+        assert own_ip
+        _update_peer_app_data(harness, {"members_ips": json.dumps([own_ip])})
+        assert manager.is_cluster_member() is True
+
+        with patch.object(CharmState, "unit_ip", new_callable=PropertyMock, return_value=None):
+            assert manager.is_cluster_member() is False
+
+
+def test_is_cluster_member_peer_unit(substrate, harness, manager):
+    peer_rel_id = harness.model.get_relation(PEER_RELATION).id
+    peer_name = f"{harness.charm.app.name}/2"
+    harness.add_relation_unit(peer_rel_id, peer_name)
+    peer_rel = harness.model.get_relation(PEER_RELATION)
+    peer_unit = next(u for u in peer_rel.units if u.name == peer_name)
+
+    # Unadmitted peer (missing address on VM / absent from endpoints on K8s).
+    assert manager.is_cluster_member(peer_unit) is False
+
+    if substrate == "k8s":
+        peer_endpoint = f"{harness.charm.app.name}-2.{harness.charm.app.name}-endpoints"
+        _update_peer_app_data(
+            harness,
+            {
+                "endpoints": json.dumps([
+                    f"{harness.charm.app.name}-1.{harness.charm.app.name}-endpoints"
+                ])
+            },
+        )
+        assert manager.is_cluster_member(peer_unit) is False
+
+        _update_peer_app_data(harness, {"endpoints": json.dumps([peer_endpoint])})
+        assert manager.is_cluster_member(peer_unit) is True
+    else:
+        # Missing database-peers-address even when members_ips is populated.
+        _update_peer_app_data(harness, {"members_ips": json.dumps(["10.0.0.9"])})
+        assert manager.is_cluster_member(peer_unit) is False
+
+        # Address present but not in members_ips.
+        harness.update_relation_data(
+            peer_rel_id, peer_name, {f"{PEER_RELATION}-address": "10.0.0.8"}
+        )
+        assert manager.is_cluster_member(peer_unit) is False
+
+        # Address present and admitted in members_ips.
+        harness.update_relation_data(
+            peer_rel_id, peer_name, {f"{PEER_RELATION}-address": "10.0.0.9"}
+        )
+        assert manager.is_cluster_member(peer_unit) is True

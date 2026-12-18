@@ -423,6 +423,29 @@ class AsyncReplicationManager(BaseManager):
             == self.get_highest_promoted_cluster_counter_value()
         )
 
+    def is_cluster_member(self, unit: Unit | None = None) -> bool:
+        """Return whether this unit (or a given peer unit) is part of the cluster members list."""
+        target = self.state.model.unit if unit is None else unit
+        if self.state.substrate == Substrates.K8S:
+            if target == self.state.model.unit:
+                endpoint = self.state.endpoint
+            else:
+                unit_id = target.name.split("/")[1]
+                endpoint = (
+                    f"{self.state.model.app.name}-{unit_id}.{self.state.model.app.name}-endpoints"
+                )
+            return bool(endpoint) and endpoint in self.state.application.endpoints
+        if target == self.state.model.unit:
+            unit_ip = self.state.unit_ip
+        else:
+            unit_ip = None
+            if self.state.peer_relation is not None:
+                with contextlib.suppress(KeyError):
+                    unit_ip = _safe_databag_get(
+                        self.state.peer_relation.data[target], f"{PEER_RELATION}-address"
+                    )
+        return bool(unit_ip) and unit_ip in self.state.application.members_ips
+
     def is_primary_cluster(self) -> bool:
         """Return whether this application is the primary cluster."""
         return self.state.model.app == self.get_primary_cluster()
@@ -752,7 +775,11 @@ class AsyncReplicationManager(BaseManager):
 
     def _wait_for_all_units_stopped(self, event: RelationChangedEvent) -> bool:
         """Wait until all units stopped; True when the event is deferred."""
-        peers = self.state.peer_relation.units if self.state.peer_relation else []
+        peers = (
+            [unit for unit in self.state.peer_relation.units if self.is_cluster_member(unit)]
+            if self.state.peer_relation
+            else []
+        )
         if not (
             self.state.peer.is_unit_stopped or self.is_following_promoted_cluster()
         ) or not all(
@@ -780,15 +807,45 @@ class AsyncReplicationManager(BaseManager):
                 self.get_highest_promoted_cluster_counter_value()
             )
 
+    def _ensure_late_joiner_counter(self) -> None:
+        """Seed unit-promoted-cluster-counter for a new unit joining an initialised standby."""
+        if (
+            self.state.peer.is_unit_stopped
+            or self.state.peer.data.get("unit-promoted-cluster-counter")
+            or not self.state.application.is_cluster_initialised
+            or not self.state.peer_relation
+        ):
+            return
+        counter = self.get_highest_promoted_cluster_counter_value()
+        if any(
+            self.is_cluster_member(unit)
+            and self.state.peer_relation.data[unit].get("unit-promoted-cluster-counter") == counter
+            for unit in self.state.peer_relation.units
+        ):
+            self.state.peer.data.update({"unit-promoted-cluster-counter": counter})
+
     def _handle_late_joiner(self, event: RelationChangedEvent) -> bool:
         """Handle a non-leader unit joining an existing standby cluster.
 
         Returns True when the relation-changed handling must stop.
         """
+        if self.state.model.unit.is_leader():
+            return False
+        if not self.is_cluster_member():
+            self._publish_stop_marker(event)
+            self.set_unit_status(WaitingStatus("Waiting for cluster membership"))
+            logger.debug(
+                "Deferring on_async_relation_changed: unit is not in the cluster members list yet."
+            )
+            event.defer()
+            return True
+        self._ensure_late_joiner_counter()
+        if not self.is_following_promoted_cluster():
+            return False
         if self.state.substrate == Substrates.K8S:
             # If the database is already running (i.e., we're a late joiner that completed
-            # setup), just return early - the unit is already part of the standby cluster.
-            if self.patroni_manager.member_started:
+            # setup, or Patroni is already bootstrapping via pg_basebackup), return early.
+            if self.patroni_manager.member_started or self.workload.is_patroni_running():
                 logger.debug("Early exit on_async_relation_changed: following promoted cluster.")
                 return True
             # Database not running - clear pgdata if needed so Patroni can run pg_basebackup.
@@ -999,7 +1056,11 @@ class AsyncReplicationManager(BaseManager):
     def _handle_leader_database_start(self, event: RelationChangedEvent) -> bool:
         """Leader-side handling after the database started; True when the event is deferred."""
         k8s = self.state.substrate == Substrates.K8S
-        peers = self.state.peer_relation.units if self.state.peer_relation else []
+        peers = (
+            [unit for unit in self.state.peer_relation.units if self.is_cluster_member(unit)]
+            if self.state.peer_relation
+            else []
+        )
         if not k8s:
             self.update_config()
         if all(
