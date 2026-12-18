@@ -1,21 +1,58 @@
-# Copyright 2025 Canonical Ltd.
+# Copyright 2023 Canonical Ltd.
 # See LICENSE file for licensing details.
-name: Publish
+name: Release to Charmhub
 
 on:
   push:
     branches:
-      - 16/edge
-
-concurrency:
-  # Prevent race conditions (if multiple commits have been pushed since the last release)
-  group: dpw-release-python-package-${{ github.ref }}
-  cancel-in-progress: true
+      - '16/edge'
+    paths-ignore:
+      - '.github/renovate.json5'
+      - '.github/workflows/*.yaml'
 
 jobs:
-  ci-tests:
-    name: Tests
-    uses: $/.github/workflows/ci.yaml
+  tag:
+    name: Create charm refresh tag
+    uses: canonical/data-platform-workflows/.github/workflows/tag_charm_edge.yaml@v56.0.0
+    with:
+      track: '16'
+    permissions:
+      contents: write  # Needed to create git tag
+    cache-mode: none
+
+  build:
+    name: Build charm | ${{ matrix.path }}
+    needs:
+      - tag
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - kubernetes
+          - machines
+    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
+    with:
+      path-to-charm-directory: ${{ matrix.path }}
+      # Temporary until canonical/charmcraftcache-hub lists this repository's machines and kubernetes charms
+      cache: false
+    permissions:
+      contents: read
+    cache-mode: none
+
+  integration-test:
+    name: Integration tests
+    needs:
+      - build
+    strategy:
+      fail-fast: false
+      matrix:
+        path:
+          - kubernetes
+          - machines
+    uses: $/.github/workflows/integration_test.yaml
+    with:
+      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
+      path-to-charm-directory: ${{ matrix.path }}
     secrets:
       AWS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY }}
       AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_KEY }}
@@ -25,15 +62,47 @@ jobs:
       LANDSCAPE_ACCOUNT_NAME: ${{ secrets.LANDSCAPE_ACCOUNT_NAME }}
       LANDSCAPE_REGISTRATION_KEY: ${{ secrets.LANDSCAPE_REGISTRATION_KEY }}
     permissions:
-      contents: write  # Passed through ci.yaml to the Allure report job
-      pull-requests: write # flake0 error classification
-      actions: read # flake0 error classification
+      contents: write  # Needed for Allure Report
     cache-mode: none
 
-  build:
+  release-kubernetes:
+    name: Release charm | kubernetes
+    needs:
+      - tag
+      - build
+      - integration-test
+    uses: canonical/data-platform-workflows/.github/workflows/release_charm_edge.yaml@v56.0.0
+    with:
+      track: ${{ needs.tag.outputs.track }}
+      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
+      path-to-charm-directory: kubernetes
+    secrets:
+      charmhub-token: ${{ secrets.CHARMHUB_TOKEN_EDGE }}
+    permissions:
+      contents: write  # Needed to create git tags
+    cache-mode: none
+
+  release-machines:
+    name: Release charm | machines
+    needs:
+      - tag
+      - build
+      - integration-test
+    uses: canonical/data-platform-workflows/.github/workflows/release_charm_edge.yaml@v56.0.0
+    with:
+      track: ${{ needs.tag.outputs.track }}
+      artifact-prefix: ${{ needs.build.outputs.artifact-prefix }}
+      path-to-charm-directory: machines
+    secrets:
+      charmhub-token: ${{ secrets.CHARMHUB_TOKEN_EDGE }}
+    permissions:
+      contents: write  # Needed to create git tags
+    cache-mode: none
+
+  build-package:
     name: "Build package"
     needs:
-      - ci-tests
+      - integration-test
     runs-on: ubuntu-latest
     outputs:
       VERSION: ${{ steps.export.outputs.VERSION }}
@@ -51,14 +120,16 @@ jobs:
         run: |
           VERSION=$(uv version --short)
           if [ "$(git tag -l "${VERSION}")" ]; then
-            echo "Tag ${VERSION} already exists. Please bump the project to a greater version."
-            exit 1
+            echo "::notice::Tag ${VERSION} already exists, nothing to publish"
+            exit 0
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
       - name: "Build package"
+        if: ${{ steps.export.outputs.VERSION != '' }}
         working-directory: common
         run: uv build
       - name: "Store the distribution packages"
+        if: ${{ steps.export.outputs.VERSION != '' }}
         uses: actions/upload-artifact@v7
         with:
           name: distfiles
@@ -68,7 +139,8 @@ jobs:
 
   upload-github:
     name: "Publish to GitHub"
-    needs: [build]
+    needs: [build-package, upload-pypi]
+    if: ${{ needs.build-package.outputs.VERSION != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: "Checkout"
@@ -88,14 +160,15 @@ jobs:
           gh release upload "${VAR_VERSION}" dist/*.{tar.gz,whl}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VAR_VERSION: ${{ needs.build.outputs.VERSION }}
+          VAR_VERSION: ${{ needs.build-package.outputs.VERSION }}
     permissions:
       contents: write  # Needed to create GitHub release
     cache-mode: none
 
   upload-pypi:
     name: "Publish to PyPI"
-    needs: [build]
+    needs: [build-package]
+    if: ${{ needs.build-package.outputs.VERSION != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: "Download all the dists"
