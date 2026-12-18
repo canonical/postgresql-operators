@@ -18,6 +18,7 @@ from single_kernel_postgresql.utils.postgresql import (
     ACCESS_GROUP_RELATION,
     PostgreSQLDeleteUserError,
     PostgreSQLListUsersError,
+    PostgreSQLUpdateUserError,
 )
 
 RELATION_NAME = "database"
@@ -353,6 +354,47 @@ def test_oversee_users_is_leader_only(manager, postgresql, harness):
         harness.set_leader(False)
     manager.oversee_users(postgresql)
     postgresql.list_users.assert_not_called()
+    postgresql.ensure_database_owner_defaults.assert_not_called()
+
+
+def test_oversee_users_sets_the_missing_database_owner_defaults(manager, postgresql, harness):
+    """Users created before the default role existed get it (DPE-12005)."""
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    postgresql.list_users.return_value = {manager.relation_username(rel_id)}
+
+    manager.oversee_users(postgresql)
+
+    postgresql.delete_user.assert_not_called()
+    postgresql.ensure_database_owner_defaults.assert_called_once_with()
+
+
+def test_oversee_users_survives_a_failure_setting_the_defaults(manager, postgresql, harness):
+    """The next run retries; a failure here must not fail the hook."""
+    stale = manager.relation_username(harness.model.get_relation(RELATION_NAME).id + 100)
+    postgresql.list_users.return_value = {stale}
+    postgresql.ensure_database_owner_defaults.side_effect = PostgreSQLUpdateUserError
+
+    manager.oversee_users(postgresql)
+
+    postgresql.delete_user.assert_called_once_with(stale)
+
+
+def test_ensure_database_owner_defaults_is_leader_only(manager, postgresql, harness):
+    """The K8s update-status calls this directly on every unit."""
+    with harness.hooks_disabled():
+        harness.set_leader(False)
+
+    manager.ensure_database_owner_defaults(postgresql)
+
+    postgresql.ensure_database_owner_defaults.assert_not_called()
+
+
+def test_ensure_database_owner_defaults_leaves_a_failure_for_the_next_run(manager, postgresql):
+    postgresql.ensure_database_owner_defaults.side_effect = PostgreSQLUpdateUserError
+
+    manager.ensure_database_owner_defaults(postgresql)
+
+    postgresql.ensure_database_owner_defaults.assert_called_once_with()
 
 
 def test_check_for_invalid_extra_user_roles_skips_the_current_relation(

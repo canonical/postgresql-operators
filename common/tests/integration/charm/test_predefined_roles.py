@@ -9,16 +9,22 @@ import psycopg2
 import pytest
 from psycopg2.sql import SQL, Identifier
 from single_kernel_postgresql.config.enums import Substrates
-from tenacity import Retrying, stop_after_delay, wait_fixed
+from tenacity import Retrying, retry_if_exception_type, stop_after_delay, wait_fixed
 
 from tests.integration.charm.helpers import (
     DATA_INTEGRATOR_APP_NAME,
     RoleAttributeValue,
+    get_db_primary_unit,
     get_password,
     get_primary,
     roles_attributes,
 )
-from tests.integration.helpers.juju import get_credentials, get_unit_address, relations
+from tests.integration.helpers.juju import (
+    fast_forward,
+    get_credentials,
+    get_unit_address,
+    relations,
+)
 from tests.integration.helpers.postgresql import check_connected_user, db_connect
 
 logger = logging.getLogger(__name__)
@@ -862,3 +868,116 @@ def test_database_owner_role_in_replica(juju: jubilant.Juju, app_name: str) -> N
             connection.close()
 
     juju.wait(lambda status: jubilant.all_active(status), timeout=TIMEOUT)
+
+
+def _default_role_settings(cursor, user: str, database: str) -> list[str]:
+    """Return the settings of a user in a database (from pg_db_role_setting)."""
+    cursor.execute(
+        "SELECT setting.setconfig FROM pg_db_role_setting AS setting"
+        " JOIN pg_roles AS role ON role.oid = setting.setrole"
+        " JOIN pg_database AS db ON db.oid = setting.setdatabase"
+        " WHERE role.rolname = %s AND db.datname = %s;",
+        (user, database),
+    )
+    row = cursor.fetchone()
+    return list(row[0]) if row else []
+
+
+def test_database_owner_default_role_is_restored(juju: jubilant.Juju, app_name: str) -> None:
+    """Check that a relation user lacking the database owner default role gets it.
+
+    A relation user created by a charm revision that didn't set the default role yet has no
+    such setting; that is simulated here by resetting it. The charm sets it again on
+    update-status, but leaves alone a default role that was set to something else.
+    """
+    if len(juju.status().get_units(app_name)) < 2:
+        logger.info("Adding a replica")
+        juju.add_unit(app_name)
+    juju.wait(
+        lambda status: jubilant.all_active(status) and jubilant.all_agents_idle(status),
+        timeout=TIMEOUT,
+    )
+
+    primary = get_db_primary_unit(juju, app_name)
+    replica = next(unit for unit in juju.status().get_units(app_name) if unit != primary)
+    credentials = get_credentials(juju, f"{DATA_INTEGRATOR_APP_NAME}/0")[RELATION_ENDPOINT]
+    user = credentials["username"]
+    database = credentials["database"]
+    database_owner_user = f"charmed_{database}_owner"
+    owner_setting = f"role={database_owner_user}"
+    # Another admin of the database, whose default role was deliberately set to none.
+    other_user = "test_default_role_none"
+
+    operator_connection = db_connect(get_unit_address(juju, primary), get_password(juju, app_name))
+    operator_connection.autocommit = True
+    try:
+        with operator_connection.cursor() as cursor:
+            cursor.execute("SET ROLE NONE;")
+            cursor.execute(SQL("DROP ROLE IF EXISTS {};").format(Identifier(other_user)))
+            cursor.execute(
+                SQL("CREATE ROLE {} LOGIN IN ROLE {};").format(
+                    Identifier(other_user), Identifier(f"charmed_{database}_admin")
+                )
+            )
+            cursor.execute(
+                SQL("ALTER ROLE {} IN DATABASE {} SET ROLE NONE;").format(
+                    Identifier(other_user), Identifier(database)
+                )
+            )
+            logger.info(f"Resetting the default role of {user} user in {database} database")
+            cursor.execute(
+                SQL("ALTER ROLE {} IN DATABASE {} RESET role;").format(
+                    Identifier(user), Identifier(database)
+                )
+            )
+            assert owner_setting not in _default_role_settings(cursor, user, database)
+
+        logger.info("Waiting for the charm to set the default role again")
+        with fast_forward(juju):
+            for attempt in Retrying(
+                stop=stop_after_delay(5 * 60),
+                wait=wait_fixed(10),
+                retry=retry_if_exception_type(AssertionError),
+                reraise=True,
+            ):
+                with attempt, operator_connection.cursor() as cursor:
+                    assert owner_setting in _default_role_settings(cursor, user, database), (
+                        f"{user} user should have {database_owner_user} as its default role"
+                    )
+
+        # The default role above was set by the same pass that skipped this one.
+        with operator_connection.cursor() as cursor:
+            assert _default_role_settings(cursor, other_user, database) == ["role=none"], (
+                "a default role set to something else should be left alone"
+            )
+
+        logger.info(f"Checking that {user} user is {database_owner_user} in the replica")
+        for attempt in Retrying(
+            stop=stop_after_delay(60),
+            wait=wait_fixed(5),
+            retry=retry_if_exception_type((AssertionError, psycopg2.OperationalError)),
+            reraise=True,
+        ):
+            with attempt:
+                connection = db_connect(
+                    get_unit_address(juju, replica),
+                    credentials["password"],
+                    user=user,
+                    database=database,
+                )
+                try:
+                    with connection.cursor() as cursor:
+                        cursor.execute("SELECT pg_is_in_recovery();")
+                        assert cursor.fetchone()[0], f"{replica} should be a replica"
+                        check_connected_user(cursor, user, database_owner_user, primary=False)
+                finally:
+                    connection.close()
+    finally:
+        with operator_connection.cursor() as cursor:
+            cursor.execute(SQL("DROP ROLE IF EXISTS {};").format(Identifier(other_user)))
+        operator_connection.close()
+
+    juju.wait(
+        lambda status: jubilant.all_active(status) and jubilant.all_agents_idle(status),
+        timeout=TIMEOUT,
+    )
