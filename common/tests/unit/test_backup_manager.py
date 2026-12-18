@@ -22,7 +22,11 @@ from data_platform_helpers.advanced_statuses import StatusObject
 from ops import BlockedStatus
 from ops.pebble import ExecError
 from single_kernel_postgresql.config.exceptions import ListBackupsError
-from single_kernel_postgresql.config.literals import PEER_RELATION, S3_RELATION_NAME
+from single_kernel_postgresql.config.literals import (
+    MAX_ACTION_RESULT_BYTES,
+    PEER_RELATION,
+    S3_RELATION_NAME,
+)
 from single_kernel_postgresql.config.statuses import GeneralStatuses
 from single_kernel_postgresql.managers.backup import (
     PGBACKREST_CHECK_TIMEOUT,
@@ -365,6 +369,49 @@ def test_generate_backup_list_output_includes_header_and_row(harness, backup_man
     assert "Storage bucket name: bucket" in output
     assert "2024-01-01T10:10:10Z" in output
     assert "full backup" in output
+
+
+def test_generate_backup_list_output_truncates_oversized_lists(harness, backup_manager, substrate):
+    _mock_run_cmd(
+        backup_manager,
+        stdout=json.dumps([
+            {
+                "name": "test-model.app",
+                "backup": [
+                    {
+                        "label": f"20240101-{100000 + (index // 60) * 100 + (index % 60)}F",
+                        "reference": [],
+                        "lsn": {"start": "0/1000000", "stop": "0/2000000"},
+                        "timestamp": {"start": 1704110410 + index, "stop": 1704111010 + index},
+                        "archive": {"start": "000000010000000000000001"},
+                        "error": None,
+                    }
+                    for index in range(2000)
+                ],
+            }
+        ]),
+    )
+    backup_manager.get_timelines = MagicMock(return_value={})
+    rel_id = harness.add_relation(S3_RELATION_NAME, "s3-integrator")
+    harness.update_relation_data(
+        rel_id, "s3-integrator", {"bucket": "bucket", "access-key": "k", "secret-key": "s"}
+    )
+    output = backup_manager.generate_backup_list_output()
+    assert len(output.encode("utf-8")) <= MAX_ACTION_RESULT_BYTES
+    lines = output.split("\n")
+    assert "older backups omitted" in lines[5]
+    assert "|" not in lines[5]
+    assert lines[-1].split()[0] == "2024-01-01T10:33:19Z"
+    assert "20240101-103319F" in output  # the newest backup is kept
+    assert "20240101-100000F" not in output  # the oldest backup is omitted
+    if substrate == "vm":
+        assert (
+            "Run 'sudo charmed-postgresql.pgbackrest "
+            "--config=/var/snap/charmed-postgresql/current/etc/pgbackrest/pgbackrest.conf "
+            "info' on a unit for the full list."
+        ) in lines[5]
+    else:
+        assert "Run 'pgbackrest info' in the 'postgresql' container for the full list." in lines[5]
 
 
 # -- S3 initialization flow -----------------------------------------------------------
