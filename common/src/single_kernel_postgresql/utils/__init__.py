@@ -3,6 +3,7 @@
 
 """A collection of utility functions that are used in the charm."""
 
+import json
 import os
 import pwd
 import re
@@ -10,9 +11,11 @@ import secrets
 import ssl
 import string
 from asyncio import as_completed, create_task, run, wait
+from collections.abc import Iterable
 from contextlib import suppress
 from ssl import CERT_NONE, create_default_context
 from typing import Any
+from urllib.parse import quote
 
 from httpx import AsyncClient, BasicAuth, HTTPError
 
@@ -107,6 +110,84 @@ def label2name(label: str) -> str:
         The converted name.
     """
     return "/".join(label.rsplit("-", 1))
+
+
+_PG_HBA_SIMPLE_IDENTIFIER = re.compile(r"^[a-z_][a-z0-9_-]*$")
+_PG_HBA_RESERVED_IDENTIFIERS = frozenset({
+    "all",
+    "sameuser",
+    "samerole",
+    "samegroup",
+    "replication",
+})
+
+
+def quote_yaml_scalar(value: str) -> str:
+    """Quote a string as a YAML double-quoted scalar without ASCII-escaping Unicode.
+
+    Args:
+        value: scalar value to render.
+
+    Returns:
+        A JSON/YAML-compatible double-quoted scalar.
+    """
+    quoted = json.dumps(value, ensure_ascii=False)
+    return re.sub(
+        r"[\x7f-\x9f]",
+        lambda match: f"\\u{ord(match.group()):04x}",
+        quoted,
+    )
+
+
+def quote_pg_hba_identifier(value: str) -> str:
+    """Quote a pg_hba.conf identifier when PostgreSQL's parser needs it.
+
+    Args:
+        value: user or database name to render in a pg_hba.conf field.
+
+    Returns:
+        The value unchanged when it is a simple lowercase identifier, otherwise
+        double-quoted with embedded quotes doubled.
+    """
+    if _PG_HBA_SIMPLE_IDENTIFIER.fullmatch(value) and value not in _PG_HBA_RESERVED_IDENTIFIERS:
+        return value
+    return '"' + value.replace('"', '""') + '"'
+
+
+def build_postgresql_uri(user: str, password: str, host: str, database: str) -> str:
+    """Build a PostgreSQL connection URI with percent-encoded userinfo and database.
+
+    Args:
+        user: database role name.
+        password: role password.
+        host: host[:port] or host list with ports.
+        database: database name.
+
+    Returns:
+        The PostgreSQL connection URI.
+    """
+    return (
+        f"postgresql://{quote(user, safe='')}:{quote(password, safe='')}"
+        f"@{host}/{quote(database, safe='')}"
+    )
+
+
+def format_pg_hba_databases(databases: Iterable[str]) -> str:
+    """Render a comma-separated pg_hba.conf database field.
+
+    Each database name is quoted independently so names containing whitespace,
+    commas, or other special characters do not break field parsing. ``all`` is
+    kept unquoted as the pg_hba keyword.
+
+    Args:
+        databases: database names to render.
+
+    Returns:
+        The comma-separated pg_hba.conf database field.
+    """
+    return ",".join(
+        "all" if database == "all" else quote_pg_hba_identifier(database) for database in databases
+    )
 
 
 def bracket_ipv6_host(host: str | None) -> str | None:

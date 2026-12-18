@@ -151,6 +151,18 @@ def test_database_requested_defers_until_the_cluster_is_ready(harness, events, p
     postgresql.create_database.assert_not_called()
 
 
+def test_database_requested_publishes_percent_encoded_k8s_uri(
+    substrate, harness, events, postgresql
+):
+    if substrate != "k8s":
+        pytest.skip("Only the K8s request handler publishes endpoints inline")
+    with cluster_ready(harness, postgresql):
+        rel_id = request_database(harness, database="x;drop database TaurusTest123;")
+
+    data = harness.get_relation_data(rel_id, harness.charm.app.name)
+    assert data["uris"].endswith("/x%3Bdrop%20database%20TaurusTest123%3B")
+
+
 def test_the_request_defer_message_is_substrate_specific(
     substrate, harness, events, postgresql, caplog
 ):

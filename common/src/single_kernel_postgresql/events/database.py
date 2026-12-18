@@ -20,6 +20,7 @@ from single_kernel_postgresql.managers.database import (
 )
 from single_kernel_postgresql.managers.patroni import PatroniManager
 from single_kernel_postgresql.managers.tls import TLSManager
+from single_kernel_postgresql.utils import build_postgresql_uri
 from single_kernel_postgresql.utils.postgresql import (
     PostgreSQLCreateDatabaseError,
     PostgreSQLCreateUserError,
@@ -192,7 +193,7 @@ class DatabaseEventsHandler(Object):
         primary = f"{self.state.primary_endpoint}:{DATABASE_PORT}"
         self.database_provides.set_endpoints(relation_id, primary)
         self.database_provides.set_uris(
-            relation_id, f"postgresql://{user}:{password}@{primary}/{database}"
+            relation_id, build_postgresql_uri(user, password, primary, database)
         )
         client_tls_files = self.tls_manager.get_client_tls_files()
         self.database_provides.set_tls(relation_id, "True" if all(client_tls_files) else "False")

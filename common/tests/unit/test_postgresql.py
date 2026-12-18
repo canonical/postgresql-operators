@@ -180,6 +180,19 @@ def test_create_database(harness):
         _enable_disable_extensions.assert_not_called()
 
 
+@pytest.mark.parametrize("database", ["a\nb", "a\rb"])
+def test_create_database_rejects_line_breaks(harness, database):
+    with (
+        patch(
+            "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"
+        ) as _connect_to_database,
+        pytest.raises(PostgreSQLCreateDatabaseError),
+    ):
+        harness.charm.postgresql.create_database(database)
+
+    _connect_to_database.assert_not_called()
+
+
 def test_grant_internal_access_group_memberships(harness):
     with patch(
         "single_kernel_postgresql.utils.postgresql.PostgreSQL._connect_to_database"

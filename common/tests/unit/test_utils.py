@@ -12,10 +12,13 @@ from single_kernel_postgresql.utils import (
     any_cpu_to_cores,
     any_memory_to_bytes,
     bracket_ipv6_host,
+    build_postgresql_uri,
     create_directory,
+    format_pg_hba_databases,
     label2name,
     new_password,
     parallel_patroni_get_request,
+    quote_pg_hba_identifier,
     render_file,
 )
 
@@ -117,6 +120,38 @@ def test_bracket_ipv6_host_is_idempotent():
     assert bracket_ipv6_host("[fd42::1]") == "[fd42::1]"
     assert bracket_ipv6_host("192.0.2.10") == "192.0.2.10"
     assert bracket_ipv6_host(None) is None
+
+
+def test_quote_pg_hba_identifier():
+    assert quote_pg_hba_identifier("relation-3") == "relation-3"
+    assert quote_pg_hba_identifier("db_name") == "db_name"
+    assert quote_pg_hba_identifier("x;drop database") == '"x;drop database"'
+    assert quote_pg_hba_identifier('a"b') == '"a""b"'
+    assert quote_pg_hba_identifier("a,b") == '"a,b"'
+    assert quote_pg_hba_identifier("sameuser") == '"sameuser"'
+    assert quote_pg_hba_identifier("all") == '"all"'
+
+
+def test_format_pg_hba_databases():
+    assert format_pg_hba_databases(["all"]) == "all"
+    assert format_pg_hba_databases(["db1", "db 2", 'a"b', "a,b", "sameuser"]) == (
+        'db1,"db 2","a""b","a,b","sameuser"'
+    )
+
+
+def test_build_postgresql_uri():
+    assert (
+        build_postgresql_uri(
+            "user name", "p@ss word", "127.0.0.1:5432", "x;drop database TaurusTest123;"
+        )
+        == "postgresql://user%20name:p%40ss%20word@127.0.0.1:5432/x%3Bdrop%20database%20TaurusTest123%3B"
+    )
+    assert build_postgresql_uri("u", "pw", "[fd42::1]:5432", "db") == (
+        "postgresql://u:pw@[fd42::1]:5432/db"
+    )
+    assert build_postgresql_uri("u", "pw", "2.2.2.2,3.3.3.3:5432", "db") == (
+        "postgresql://u:pw@2.2.2.2,3.3.3.3:5432/db"
+    )
 
 
 def test_parallel_patroni_get_request_brackets_ipv6_endpoints():

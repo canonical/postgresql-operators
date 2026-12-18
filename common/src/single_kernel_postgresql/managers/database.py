@@ -38,18 +38,25 @@ from single_kernel_postgresql.lib.charms.data_platform_libs.v0.data_interfaces i
 )
 from single_kernel_postgresql.managers.base import BaseManager
 from single_kernel_postgresql.managers.patroni import ClusterMember
-from single_kernel_postgresql.utils import bracket_ipv6_host, label2name, new_password
+from single_kernel_postgresql.utils import (
+    bracket_ipv6_host,
+    build_postgresql_uri,
+    format_pg_hba_databases,
+    label2name,
+    new_password,
+)
 from single_kernel_postgresql.utils.postgresql import (
     ACCESS_GROUP_RELATION,
     ACCESS_GROUPS,
     INVALID_DATABASE_NAME_BLOCKING_MESSAGE,
-    INVALID_DATABASE_NAMES,
     INVALID_EXTRA_USER_ROLE_BLOCKING_MESSAGE,
     PostgreSQLBaseError,
     PostgreSQLCreateDatabaseError,
     PostgreSQLCreateUserError,
     PostgreSQLDeleteUserError,
     PostgreSQLGetPostgreSQLVersionError,
+    contains_line_break,
+    is_invalid_database_name,
 )
 from single_kernel_postgresql.utils.postgresql import PostgreSQL as PostgreSQLClient
 from single_kernel_postgresql.workload.base import BaseWorkload
@@ -238,8 +245,17 @@ class DatabaseManager(BaseManager):
                 user = custom_username_mapping.get(
                     str(relation.id), self.relation_username(relation.id)
                 )
-                database = ",".join(prefix_database_mapping.get(str(relation.id), [database]))
-                user_db_pairs[user] = database
+                if contains_line_break(database) or contains_line_break(user):
+                    continue
+                prefix_databases = prefix_database_mapping.get(str(relation.id), {}).get(
+                    "databases", [database]
+                )
+                formatted_databases = format_pg_hba_databases(
+                    name for name in prefix_databases if not contains_line_break(name)
+                )
+                if not formatted_databases:
+                    continue
+                user_db_pairs[user] = formatted_databases
         return user_db_pairs
 
     @cached_property
@@ -545,7 +561,7 @@ class DatabaseManager(BaseManager):
                 # Set connection string URI.
                 self.database_provides.set_uris(
                     current_id,
-                    f"postgresql://{user}:{password}@{rw_endpoint}/{database}",
+                    build_postgresql_uri(user, password, rw_endpoint, database),
                 )
                 # Make sure that the URI will be a secret
                 if (
@@ -555,7 +571,9 @@ class DatabaseManager(BaseManager):
                 ) and "read-only-uris" in secret_fields:
                     self.database_provides.set_read_only_uris(
                         current_id,
-                        f"postgresql://{user}:{password}@{ro_hosts}:{DATABASE_PORT}/{database}",
+                        build_postgresql_uri(
+                            user, password, f"{ro_hosts}:{DATABASE_PORT}", database
+                        ),
                     )
             else:
                 # No database matches prefix, no valid URI
@@ -608,9 +626,7 @@ class DatabaseManager(BaseManager):
                 if entity in (self.state.model.app, self.state.model.unit):
                     continue
                 database = data.get("database")
-                if database is not None and (
-                    len(database) > 49 or database in INVALID_DATABASE_NAMES
-                ):
+                if database is not None and is_invalid_database_name(database):
                     return True
         return False
 

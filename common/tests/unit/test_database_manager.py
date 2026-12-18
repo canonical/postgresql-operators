@@ -113,6 +113,56 @@ def test_collect_user_relations_skips_relations_without_a_database(manager):
     assert manager.collect_user_relations() == {}
 
 
+def test_collect_user_relations_skips_empty_prefix_database_list(manager, harness):
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    manager.set_databases_prefix_mapping(rel_id, manager.relation_username(rel_id), "pre", [])
+    with harness.hooks_disabled():
+        harness.update_relation_data(rel_id, "application", {"database": "pre*"})
+
+    assert manager.collect_user_relations() == {}
+
+
+def test_collect_user_relations_renders_prefix_database_list(manager, harness):
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    manager.set_databases_prefix_mapping(
+        rel_id, manager.relation_username(rel_id), "pre", ["pre_a", "pre b"]
+    )
+    with harness.hooks_disabled():
+        harness.update_relation_data(rel_id, "application", {"database": "pre*"})
+
+    assert manager.collect_user_relations() == {manager.relation_username(rel_id): 'pre_a,"pre b"'}
+
+
+@pytest.mark.parametrize("database", ["a\nb", "a\rb"])
+def test_collect_user_relations_skips_line_break_database_name(manager, harness, database):
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    with harness.hooks_disabled():
+        harness.update_relation_data(rel_id, "application", {"database": database})
+
+    assert manager.collect_user_relations() == {}
+
+
+def test_collect_user_relations_skips_line_break_username(manager, harness):
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    manager.update_username_mapping(rel_id, "bad\nuser")
+    with harness.hooks_disabled():
+        harness.update_relation_data(rel_id, "application", {"database": "test_db"})
+
+    assert manager.collect_user_relations() == {}
+
+
+def test_collect_user_relations_quotes_pg_hba_database_name(manager, harness):
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            rel_id, "application", {"database": "x;drop database TaurusTest123;"}
+        )
+
+    assert manager.collect_user_relations() == {
+        manager.relation_username(rel_id): '"x;drop database TaurusTest123;"'
+    }
+
+
 def test_set_rel_to_db_mapping_caches_the_databases(manager, harness):
     """The Patroni pg_hba render reads this app-data cache under the same key."""
     rel_id = harness.model.get_relation(RELATION_NAME).id
@@ -389,6 +439,15 @@ def test_check_for_invalid_database_name(manager, harness):
     assert manager.check_for_invalid_database_name(rel_id + 100) is True
 
 
+@pytest.mark.parametrize("database", ["a\nb", "a\rb"])
+def test_check_for_invalid_database_name_rejects_line_breaks(manager, harness, database):
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    with harness.hooks_disabled():
+        harness.update_relation_data(rel_id, "application", {"database": database})
+
+    assert manager.check_for_invalid_database_name(rel_id + 100) is True
+
+
 def test_update_endpoints_is_leader_only(manager, harness):
     with harness.hooks_disabled():
         harness.set_leader(False)
@@ -445,6 +504,43 @@ def test_update_endpoints_publishes_rw_ro_and_uris(substrate, manager, harness):
     assert data["tls"] == "False"
     # A relation-scoped update touches only that relation's databag.
     assert harness.get_relation_data(other_rel_id, harness.charm.app.name) == {}
+
+
+def test_update_endpoints_percent_encodes_uri_components(substrate, manager, harness):
+    rel_id = harness.model.get_relation(RELATION_NAME).id
+    peer_rel_id = harness.model.get_relation(PEER_RELATION).id
+    with harness.hooks_disabled():
+        harness.update_relation_data(
+            rel_id,
+            "application",
+            {
+                "database": "x;drop database TaurusTest123;",
+                "requested-secrets": json.dumps(["read-only-uris"]),
+            },
+        )
+        harness.update_relation_data(
+            peer_rel_id, "postgresql-single-kernel/0", {f"{RELATION_NAME}-address": "1.1.1.1"}
+        )
+
+    with (
+        patch.object(
+            manager.database_provides,
+            "fetch_my_relation_data",
+            return_value={rel_id: {"username": "user name", "password": "p@ss word"}},
+        ),
+        patch.object(manager.database_provides, "set_read_only_uris") as set_read_only_uris,
+    ):
+        manager.update_endpoints(
+            rel_id, online_members=CLUSTER_STATUS[:1] if substrate == "vm" else None
+        )
+
+    data = harness.get_relation_data(rel_id, harness.charm.app.name)
+    assert data["uris"].startswith("postgresql://user%20name:p%40ss%20word@")
+    assert data["uris"].endswith("/x%3Bdrop%20database%20TaurusTest123%3B")
+    set_read_only_uris.assert_called_once()
+    read_only_uri = set_read_only_uris.call_args.args[1]
+    assert read_only_uri.startswith("postgresql://user%20name:p%40ss%20word@")
+    assert read_only_uri.endswith("/x%3Bdrop%20database%20TaurusTest123%3B")
 
 
 def test_update_endpoints_skips_a_relation_without_credentials(manager, harness):
