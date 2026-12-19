@@ -1,0 +1,145 @@
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:71 Setting up TLS certificates
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:134 Setting up microceph
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:161 Set up microceph
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju deploy --model testing s3-integrator
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju deploy --model testing /root/snap/juju/common/tmpw6blrir2/_temp.charm postgresql-k8s-ceph --base ubuntu@24.04 --config profile=testing --num-units 2 --resource postgresql-image=ghcr.io/canonical/charmed-postgresql@sha256:ef4411f13b44c027c3382cd0930599e5bebc996e9abe4fadf0ab01c6f9a63f45 --trust
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=60s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator] status changed: maintenance (installing charm software) -> blocked (Missing parameters: ['access-key', 'secret-key'])
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator/0] status changed: maintenance (installing charm software) -> blocked (Missing parameters: ['access-key', 'secret-key'])
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: maintenance (installing charm software) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: maintenance (installing charm software) -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: maintenance (installing charm software) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: active () -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: waiting (awaiting for primary endpoint to be ready) -> waiting (Updating extensions)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: waiting (Updating extensions) -> active (Primary (degraded))
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: active () -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for member to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: active (Primary (degraded)) -> active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: waiting (awaiting for member to start) -> active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:321 configuring S3 integrator for CEPH
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju config --model testing s3-integrator endpoint=https://10.1.0.214 bucket=testbucket path=/pg region= s3-uri-style=path tls-ca-chain=LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURtVENDQW9HZ0F3SUJBZ0lVUnA2MmJJM1hUdGU2Y2hQTG9nNHQ5UFhobzNBd0RRWUpLb1pJaHZjTkFRRUwKQlFBd1hERUxNQWtHQTFVRUJoTUNWVk14RHpBTkJnTlZCQWdNQmtSbGJtbGhiREVVTUJJR0ExVUVCd3dMVTNCeQphVzVuWm1sbGJHUXhEREFLQmdOVkJBb01BMFJwY3pFWU1CWUdBMVVFQXd3UGQzZDNMbVY0WVcxd2JHVXVZMjl0Ck1CNFhEVEkyTVRJeE9UQXlNalUwTUZvWERUSTVNVEF3T0RBeU1qVTBNRm93WERFTE1Ba0dBMVVFQmhNQ1ZWTXgKRHpBTkJnTlZCQWdNQmtSbGJtbGhiREVVTUJJR0ExVUVCd3dMVTNCeWFXNW5abWxsYkdReEREQUtCZ05WQkFvTQpBMFJwY3pFWU1CWUdBMVVFQXd3UGQzZDNMbVY0WVcxd2JHVXVZMjl0TUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGCkFBT0NBUThBTUlJQkNnS0NBUUVBZ3dGTzh0VENJZ3V2SGFoMnNoOFo4QUNkdkFGcHBGSW5qMUdFclhJdEdlWGIKMUJJays3ZUdoRkozQklJVmxSTy85WDQ5MWo3NkZlMG1rRkl2UnRLQnFSSVc5bk0zT0R0SEdWODhNWmVnMlNObworOHlZNnpZYXJZQm5MNTRVR1cwR1dERlB5YklqbkxVdU9oT1JQNUlCam9IZ0p1YlZQTkZ1dmlYOXVYLzI3SDhhClFvbjMwNmlIdjVXZnlrUFZCTU1aLzYvMFRONURFZ095bisyeGN1cmFRdW82L2dsZGVRSjNnRXdaMU8vRm5sdG4KZVVDZUtwd3FKN0w5TlJVcE1FeFc3QkFBaVpWbGpwSU1GYWErTmprb1ZXUGlGZTVDVmhLSzNJL3YxWUYvYzJLVQpMVXdCVVpnT3lyaEVBZ21KeUNtZ3VLeEFWSHc4QnBxSGxubENpQXo0c1FJREFRQUJvMU13VVRBZEJnTlZIUTRFCkZnUVVIZDl6cEhNMUJvUmpnKzkxS2RRSFpXTUw1clF3SHdZRFZSMGpCQmd3Rm9BVUhkOXpwSE0xQm9SamcrOTEKS2RRSFpXTUw1clF3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFOQmdrcWhraUc5dzBCQVFzRkFBT0NBUUVBQWk1TQo0ZDFNTzR2R2hoNUxVS3RPMFJuRTBxTVNUTWtYaFNrNEdjdWwyU2tRSGtDcWc5dVJaaGpLN0p2b0NmUWVnRmRZClp5ek9pcFpRb0FycG1vRnNKVVNRNVhWT2dsTFBMM1hPTnk5OHFFU1p1ZVh6YnZCME13YVBvZ1hNSWgxU0FHcUwKYmpjdHhNK2kreEFxVHdGVnFscVV2Rm5ZM2tldlpjR2pFSFNCZXFuZEFNbkJ4OUpzWFVZRzVqbENCSFhvZ1hWVwpCTndmamFxc3N4NUJxZTlUWjZ1OWlsRFNkUnF6N3ZiQjNHS1YwQVhycXlPcllKODZDN01kMG1Gcy9TUFA3OTBuCnFkTzUwUHRCQUpWWGhsMnZ3M1hJSDExNmpYYmpvbWRqZmVwQ1F4N2pEUW50dklCQVdsOVE2djVTZDg4WHd0OTYKRVRTaUNkeC9UNnJNMFVaTklnPT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json s3-integrator/0 sync-s3-credentials --params /root/snap/juju/common/tmp7o_fs6ty
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju integrate --model testing postgresql-k8s-ceph s3-integrator
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=60s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: active (Primary) -> maintenance (initialising stanza)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: maintenance (initialising stanza) -> active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: active (Primary) -> maintenance (initialising stanza)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: maintenance (initialising stanza) -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:6au9ilvhrbmmmtm1ibp0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:9b72f4ub3ofp4nunhn4g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:365 creating a table in the database
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:371 creating a backup
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 create-backup
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:378 listing the available backups
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 list-backups
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:385 creating a second table in the database
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:389 creating a backup
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 create-backup --params /root/snap/juju/common/tmpi4js2mr7
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:396 listing the available backups
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 list-backups
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:403 creating a third table in the database
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju remove-unit --model testing --no-prompt postgresql-k8s-ceph --num-units 1
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/1] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: active () -> active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: active (Primary) -> maintenance (Tearing down)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: maintenance (Tearing down) -> maintenance (stopping charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: maintenance (stopping charm software) -> maintenance (cleaning up prior to charm deletion)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/1] status changed: maintenance (cleaning up prior to charm deletion) -> terminated ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: active (Primary) -> maintenance (initialising stanza)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: maintenance (initialising stanza) -> maintenance (reconfiguring cluster)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: maintenance (reconfiguring cluster) -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:270 restoring the backup
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 restore --params /root/snap/juju/common/tmpidpd4ri_
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: maintenance (restoring backup)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: maintenance (restoring backup) -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:426 checking that the backup was correctly restored
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:270 restoring the backup
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 restore --params /root/snap/juju/common/tmp3_ytmaa9
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s-ceph/0] status: maintenance (restoring backup)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s-ceph/0] status changed: maintenance (restoring backup) -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:442 checking that the backup was correctly restored
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-k8s-ceph/0 get-primary
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
