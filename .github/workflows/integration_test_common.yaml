@@ -146,7 +146,11 @@ jobs:
                           continue
                       task = pathlib.Path(job["spread_job"].split(":")[2]) / "task.yaml"
                       config = yaml.safe_load(task.read_text())
-                      modules.add(f"tests/integration/{config['environment']['TEST_MODULE']}")
+                      # TEST_MODULE may list several modules, separated by spaces
+                      modules.update(
+                          f"tests/integration/{module}"
+                          for module in config["environment"]["TEST_MODULE"].split()
+                      )
                   # Without modules, pytest would collect the whole test suite
                   if not modules:
                       continue

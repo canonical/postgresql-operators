@@ -1,0 +1,26 @@
+summary: test_small_features
+# Short test modules for both substrates, run in a single spread job to save the runner setup
+# (concierge, Juju bootstrap, tox env) of one job per module. Each module gets its own temporary
+# Juju model (no --model), so their applications do not clash.
+environment:
+  # Space-separated, relative to tests/integration/
+  TEST_MODULE: >-
+    charm/test_wrong_arch.py
+    charm/test_storage.py
+    charm/test_invalid_database.py
+    charm/test_invalid_extra_user_roles.py
+    charm/test_username_prefix.py
+    charm/new_relations/test_relations_coherence.py
+    charm/test_pg_hba.py
+    charm/test_audit.py
+  # Instead of --keep-models (spread.yaml): destroy the model of each module that passes, so the
+  # models do not pile up on the runner, and keep the failed ones for the CI "Collect logs" step
+  PYTEST_ADDOPTS: --keep-failed-models
+execute: |
+  modules=()
+  for module in $TEST_MODULE; do
+      modules+=("tests/integration/$module")
+  done
+  tox run -e integration -- "${modules[@]}" --substrate "$SUBSTRATE" --alluredir="$SPREAD_TASK/allure-results"
+artifacts:
+  - allure-results

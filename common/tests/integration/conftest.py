@@ -3,6 +3,7 @@
 
 """Shared fixtures for the integration tests of every charm (substrate and Juju model)."""
 
+import logging
 import subprocess
 from collections.abc import Generator
 
@@ -15,6 +16,10 @@ MODEL_TYPES = {Substrates.VM: "iaas", Substrates.K8S: "caas"}
 
 # Stash key of a module whose abort_on_fail test failed (value: nodeid of that test).
 ABORTED_BY = pytest.StashKey[str]()
+# Stash key of a module with a failed test (setup, call or teardown).
+FAILED = pytest.StashKey[bool]()
+
+logger = logging.getLogger(__name__)
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -32,6 +37,11 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--keep-models",
         action="store_true",
         help="Keep temporary models after the tests.",
+    )
+    parser.addoption(
+        "--keep-failed-models",
+        action="store_true",
+        help="Keep only the temporary models of the test modules with a failure.",
     )
     parser.addoption(
         "--no-deploy",
@@ -62,6 +72,8 @@ def pytest_configure(config: pytest.Config) -> None:
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
     report = yield
+    if report.failed:
+        item.getparent(pytest.Module).stash[FAILED] = True
     if report.failed and item.get_closest_marker("abort_on_fail"):
         item.getparent(pytest.Module).stash[ABORTED_BY] = item.nodeid
     return report
@@ -102,20 +114,43 @@ def architecture() -> str:
 
 
 @pytest.fixture(scope="module")
-def juju(request: pytest.FixtureRequest, substrate: Substrates) -> Generator[jubilant.Juju]:
+def juju(
+    request: pytest.FixtureRequest, substrate: Substrates, architecture: str
+) -> Generator[jubilant.Juju]:
     """Juju model for the test module: --model if given, a temporary one otherwise."""
     controller = request.config.getoption("--controller")
     model = request.config.getoption("--model")
     keep_models = request.config.getoption("--keep-models")
+    keep_failed_models = request.config.getoption("--keep-failed-models")
 
     if model:
         juju = jubilant.Juju(model=f"{controller}:{model}" if controller else model)
         _check_model_type(juju, substrate)
         yield juju
     else:
-        with jubilant.temp_model(keep=keep_models, controller=controller) as juju:
+        with jubilant.temp_model(
+            keep=keep_models or keep_failed_models, controller=controller
+        ) as juju:
             _check_model_type(juju, substrate)
+            # Same constraint as the one CI sets on the "testing" model (spread.yaml prepare-each):
+            # it cannot be set for all models because of https://bugs.launchpad.net/juju/+bug/2065050
+            juju.cli("set-model-constraints", f"arch={architecture}")
             yield juju
+            if (
+                keep_failed_models
+                and not keep_models
+                and not request.node.stash.get(FAILED, False)
+            ):
+                _destroy_model(juju)
+
+
+def _destroy_model(juju: jubilant.Juju) -> None:
+    """Destroy the temporary model of a module without failures (like jubilant.temp_model)."""
+    assert juju.model is not None
+    try:
+        juju.destroy_model(juju.model, destroy_storage=True, force=True, timeout=10 * 60)
+    except (jubilant.CLIError, subprocess.TimeoutExpired):
+        logger.exception("failed to destroy model %s", juju.model)
 
 
 def _check_model_type(juju: jubilant.Juju, substrate: Substrates) -> None:
