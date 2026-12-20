@@ -1,0 +1,48 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m root:test_async_replication_upgrade_edge.py:69 Clearing continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 clear-continuous-writes --wait 120s
+[32mINFO    [0m root:test_async_replication_upgrade_edge.py:74 Starting continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 start-continuous-writes
+[32mINFO    [0m root:test_async_replication_upgrade_edge.py:247 Testing data replication
+[32mINFO    [0m root:test_async_replication_upgrade_edge.py:260 Stopping continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 stop-continuous-writes --params /root/snap/juju/common/tmp0ey_74x0
+[32mINFO    [0m root:test_async_replication_upgrade_edge.py:269 Querying max value on all db1 units
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5390oq9p425l57tp7r5g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:7vs5g1rb22req35mcuq0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:eahieidbme2nivv7sp8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:o0e9um9f80ungpr4g9s0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ogj1jl8onnajp4rheftg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5390oq9p425l57tp7r5g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:7vs5g1rb22req35mcuq0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:eahieidbme2nivv7sp8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:o0e9um9f80ungpr4g9s0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ogj1jl8onnajp4rheftg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:5390oq9p425l57tp7r5g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:7vs5g1rb22req35mcuq0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:eahieidbme2nivv7sp8g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:o0e9um9f80ungpr4g9s0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ogj1jl8onnajp4rheftg --format json --reveal
+[32mINFO    [0m root:test_async_replication_upgrade_edge.py:274 Querying max value on all db2 units
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:f4b7fmpo9pbfitdpiakg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:nbs92hsm0akmpuu2klmg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:f4b7fmpo9pbfitdpiakg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:nbs92hsm0akmpuu2klmg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:f4b7fmpo9pbfitdpiakg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing-other secret:nbs92hsm0akmpuu2klmg --format json --reveal
+[32mINFO    [0m root:test_async_replication_upgrade_edge.py:85 Clearing continuous writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql-test-app/0 clear-continuous-writes --wait 120s
