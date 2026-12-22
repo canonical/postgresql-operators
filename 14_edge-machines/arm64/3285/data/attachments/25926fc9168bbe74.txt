@@ -1,0 +1,29 @@
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region         Version  SLA          Timestamp
+testing  concierge-lxd  localhost/localhost  3.6.31   unsupported  00:20:10Z
+
+App         Version  Status  Scale  Charm       Channel  Rev  Exposed  Message
+postgresql           error     2/3  postgresql             0  no       hook failed: "install"
+
+Unit           Workload  Agent       Machine  Public address  Ports  Message
+postgresql/0*  error     idle        0        10.230.79.10           hook failed: "install"
+postgresql/1   waiting   executing   1        10.230.79.5            agent initialising
+postgresql/2   waiting   allocating  2        10.230.79.53           agent initialising
+
+Machine  State    Address       Inst id        Base          AZ             Message
+0        started  10.230.79.10  juju-d1f035-0  ubuntu@22.04  runnervm0bzw9  Running
+1        started  10.230.79.5   juju-d1f035-1  ubuntu@22.04  runnervm0bzw9  Running
+2        started  10.230.79.53  juju-d1f035-2  ubuntu@22.04  runnervm0bzw9  Running
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+machine-0: 00:19:57 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-0: 00:19:57 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-1: 00:20:00 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-1: 00:20:00 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-2: 00:20:04 ERROR juju.worker.dependency "kvm-container-provisioner" manifold worker returned unexpected error: container types not yet available
+machine-2: 00:20:04 ERROR juju.worker.dependency "lxd-container-provisioner" manifold worker returned unexpected error: container types not yet available
+unit-postgresql-0: 00:20:09 ERROR unit.postgresql/0.juju-log An exception occurred when installing charmed-postgresql. Reason: Snap 'charmed-postgresql' not found!
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
