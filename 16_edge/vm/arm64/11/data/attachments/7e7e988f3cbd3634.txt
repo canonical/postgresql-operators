@@ -1,0 +1,4 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m root:helpers.py:208 Cluster members are: [{'name': 'postgresql-0', 'role': 'leader', 'state': 'running', 'api_url': 'https://10.196.98.236:8008/patroni', 'host': '10.196.98.236', 'port': 5432, 'timeline': 1}, {'name': 'postgresql-1', 'role': 'sync_standby', 'state': 'streaming', 'api_url': 'https://10.196.98.232:8008/patroni', 'host': '10.196.98.232', 'port': 5432, 'timeline': 1, 'lag': 0}, {'name': 'postgresql-2', 'role': 'sync_standby', 'state': 'streaming', 'api_url': 'https://10.196.98.8:8008/patroni', 'host': '10.196.98.8', 'port': 5432, 'timeline': 1, 'lag': 0}]
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json postgresql/1 promote-to-primary --params /root/snap/juju/common/tmp8njnt6wc
