@@ -1,0 +1,16 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m root:test_async_replication_failback.py:164 Simulating the primary-side outage by force-stopping: ['juju-e153ee-0', 'juju-e153ee-1', 'juju-e153ee-2']
+[32mINFO    [0m root:test_async_replication_failback.py:170 Force-promoting the standby cluster while the primary is down
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing-other --format json db2/0 promote-to-primary --wait 600s --params /root/snap/juju/common/tmpl13smjas
+[32mINFO    [0m root:test_async_replication_failback.py:189 Holding the outage for another 463s
+[32mINFO    [0m root:test_async_replication_failback.py:198 Restoring the ex-primary cluster, non-leaders first: ['db1/1', 'db1/2', 'db1/0']
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
