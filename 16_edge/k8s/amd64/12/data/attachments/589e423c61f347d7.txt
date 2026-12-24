@@ -1,0 +1,98 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju add-secret --model testing system_users_secret --file /root/snap/juju/common/tmpazbdpxw5
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju grant-secret --model testing secret:lin746n9veujerueqps0 postgresql-k8s
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju config --model testing postgresql-k8s system-users=secret:lin746n9veujerueqps0
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/2] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: active (Primary) -> active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju add-secret --model testing system_users_secret --file /root/snap/juju/common/tmpptq9we1j
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju update-secret --model testing system_users_secret --file /root/snap/juju/common/tmp7cvswyin
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/2] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: active () -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju add-secret --model testing system_users_secret --file /root/snap/juju/common/tmprdayp4kn
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju update-secret --model testing system_users_secret --file /root/snap/juju/common/tmp__kod7d_
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/2] status: active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju add-secret --model testing system_users_secret --file /root/snap/juju/common/tmpcvo5gk64
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju update-secret --model testing system_users_secret --file /root/snap/juju/common/tmpjlhehswy
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/2] status: active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju add-secret --model testing system_users_secret --file /root/snap/juju/common/tmpia3uum8m
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju update-secret --model testing system_users_secret --file /root/snap/juju/common/tmpfqy4r7vt
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/2] status: active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bmt7t0276f7sf3ov67m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:d1e393nobco584cr7sr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ehqcf9a6e5damr7igbhg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:htqr5favhq748je4i0e0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
