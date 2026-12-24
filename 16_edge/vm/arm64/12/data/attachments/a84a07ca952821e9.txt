@@ -1,0 +1,19 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju offer testing.db1:replication-offer
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju consume --model testing-other testing.db1
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju integrate --model testing-other db1 db2:replication
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json db1/1 create-replication --wait 300s
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit db1/1 -- secret-ids
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit db1/1 -- secret-info-get 69866n846nuc01ekbsmg
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit db1/1 -- secret-info-get c4mr7k69ven4j0t5j110
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit db1/1 -- secret-info-get jnoducji0nlnimja9oi0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit db1/1 -- secret-info-get mlprsm9603hloqege9mg
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit db1/1 -- secret-info-get u1c6oalv2gsv2h35drcg
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing --unit db1/1 -- secret-info-get hcotj42m3g9i0q2mek6g
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json test-app1/0 start-continuous-writes
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing-other --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju exec --model testing-other --unit db2/0 -- secret-get --label=async-replication-secret
