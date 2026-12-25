@@ -1,0 +1,29 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-unit --model testing postgresql-test-app/0 --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju remove-relation --model testing database postgresql-test-app:database
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [another-application] status: active (received database credentials of the first database)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [another-application/0] status: active (received database credentials of the first database)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [another-database] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [another-database/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [another-database/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [another-database/2] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [database] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [database/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [database/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [database/2] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-test-app] status: active (received database credentials of the second database)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-test-app/0] status: active (received database credentials of the second database)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-test-app/1] status: active (received database credentials of the second database)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:15tkh3ekamjcgkeh26k0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:18k4gp2j8vuujh2pugqg --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:34rhqp2ejncoqhu691m0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:4pcnqb361ushh4i0qnr0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:87esssunktauustqllb0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:9nordpbs788fn0cqmbq0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:b7iefbufsuosski18u90 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:bqg8gvh9sip9r8dphj1g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ckui8hflj550ca39lhm0 --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
