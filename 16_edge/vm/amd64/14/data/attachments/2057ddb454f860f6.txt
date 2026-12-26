@@ -1,0 +1,54 @@
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:71 Setting up TLS certificates
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:134 Setting up microceph
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:161 Set up microceph
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju deploy --model testing s3-integrator
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju deploy --model testing /root/snap/juju/common/tmpx8tfn826/_temp.charm postgresql-ceph --base ubuntu@24.04 --config profile=testing --num-units 2
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=60s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-ceph] status: waiting (waiting for machine)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-ceph/0] status: waiting (waiting for machine)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-ceph/1] status: waiting (waiting for machine)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: waiting (waiting for machine)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: waiting (waiting for machine)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph] status changed: waiting (waiting for machine) -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: waiting (waiting for machine) -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph] status changed: waiting (agent initialising) -> waiting (waiting for machine)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph] status changed: waiting (waiting for machine) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator] status changed: waiting (waiting for machine) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator/0] status changed: waiting (waiting for machine) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/1] status changed: waiting (waiting for machine) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator/0] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator] status changed: maintenance (installing charm software) -> blocked (Missing parameters: ['access-key', 'secret-key'])
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [s3-integrator/0] status changed: maintenance (installing charm software) -> blocked (Missing parameters: ['access-key', 'secret-key'])
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/1] status changed: waiting (agent initialising) -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph] status changed: maintenance (installing charm software) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: maintenance (installing charm software) -> waiting (waiting for peer IP)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/1] status changed: maintenance (installing charm software) -> waiting (awaiting passwords generation)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/1] status changed: waiting (awaiting passwords generation) -> waiting (awaiting for cluster to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: waiting (waiting for peer IP) -> waiting (awaiting for member to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: waiting (awaiting for member to start) -> active (Primary (degraded))
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: active (Primary (degraded)) -> maintenance (reconfiguring cluster)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: maintenance (reconfiguring cluster) -> active (Primary (degraded))
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: active (Primary (degraded)) -> maintenance (reconfiguring cluster)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/1] status changed: waiting (awaiting for cluster to start) -> waiting (awaiting for member to start)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: maintenance (reconfiguring cluster) -> active (Primary (degraded))
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: active (Primary (degraded)) -> active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/1] status changed: waiting (awaiting for member to start) -> active ()
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
+[32mINFO    [0m tests.integration.charm.backup_helpers:backup_helpers.py:321 configuring S3 integrator for CEPH
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju config --model testing s3-integrator endpoint=https://10.1.0.133 bucket=testbucket path=/pg region= s3-uri-style=path tls-ca-chain=LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURtVENDQW9HZ0F3SUJBZ0lVWWtCaktBS0xBUWE2ZithR0ppbmlFaXQ3ZlFnd0RRWUpLb1pJaHZjTkFRRUwKQlFBd1hERUxNQWtHQTFVRUJoTUNWVk14RHpBTkJnTlZCQWdNQmtSbGJtbGhiREVVTUJJR0ExVUVCd3dMVTNCeQphVzVuWm1sbGJHUXhEREFLQmdOVkJBb01BMFJwY3pFWU1CWUdBMVVFQXd3UGQzZDNMbVY0WVcxd2JHVXVZMjl0Ck1CNFhEVEkyTVRJeU5qQXlNekkwT0ZvWERUSTVNVEF4TlRBeU16STBPRm93WERFTE1Ba0dBMVVFQmhNQ1ZWTXgKRHpBTkJnTlZCQWdNQmtSbGJtbGhiREVVTUJJR0ExVUVCd3dMVTNCeWFXNW5abWxsYkdReEREQUtCZ05WQkFvTQpBMFJwY3pFWU1CWUdBMVVFQXd3UGQzZDNMbVY0WVcxd2JHVXVZMjl0TUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGCkFBT0NBUThBTUlJQkNnS0NBUUVBN0hSRnlwWTRtLytIQ0FkZVVEemlqTUpNL1kzNHlMMHN1eG5OY1Z0Z0t0R1cKTzA2M0t3UlRRc3BieDFWdFBPMkwzdDY2M2k0SzMwSjVDS1VHWTMzVktMNUZDUlZiQUZYQTJWUGY2V0wyQ2pNWQpZSUdZdGVpaGYxR3laS1lJNjRFUU1nS01xUHhpd1JZakl1V0Y3UW9YSmo4bm9TWWJ0aEpuVzJYOE5abVo1K1dGCnVyQ2tOVkdVbklRM2FkQ1prV1lqN3hweHhVVmtkS0ljVnQ1ZEtiWUpOOWtJMVNFTVgrdHdhUTI1eCtsTEZ0TlYKSTRoUHJQdlBTRERYMXl0SHJDL0JKOEZRQnQ0cTU4L01wZmVHNjZlclZXZkJhOWppYlZFZEZ4TFpmbzlMWkd4bwprUGczb1F1bnYzTXpQdjJyZU1GTVd4ejlKRk9MeGlFdm9FSVl0T1NZMVFJREFRQUJvMU13VVRBZEJnTlZIUTRFCkZnUVVNTjV4VFpUbDRxSVo3YUZhZWNUSzJRKzZINVV3SHdZRFZSMGpCQmd3Rm9BVU1ONXhUWlRsNHFJWjdhRmEKZWNUSzJRKzZINVV3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFOQmdrcWhraUc5dzBCQVFzRkFBT0NBUUVBMXdVegpyV3pSbUg1a29wclJRNm5MUit5cHE5Z2VJUTZ3MS9aOUEyMjV0OW5tTGZGL3dnSThldDRCY09iL2hPV2NXUFBjCmdTa1VpeXNnUWJFU2tRa1gzck5wMnFkV2RCRE90UC9JVWl2YlBFeHFBMkVvdGxQQmRlR3lscVlJWG5HWndkL2sKeHE5a0pPZmpzM2FsVHJFZmR4KzQxOExvTHRHL2ljRVV1MVRaUC9zK2x2eFBKbTlXQ2c0QmpjR3RBNThGYXNGeApaOFNLOEFxS21wZk45SjhxczJPZ1ZNalY5TUxSUlhHZHlzS1VlQkpEWWl4ZzJyNWVOZFNqYmI4RHZteXZXeGFMCkpZd013MGVwTzJoS29GQkJuL28ybmQwbTBNdElVK2MrQ2Ewa1hVZE5ONzNFYXJFSjF4dVRoS3hNU0VBOWNyK24KaFBGeU0wWFZORjd0eWloZFJ3PT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju run --model testing --format json s3-integrator/0 sync-s3-credentials --params /root/snap/juju/common/tmpxe_tb3ke
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju integrate --model testing postgresql-ceph s3-integrator
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=60s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-ceph] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-ceph/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-ceph/1] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [s3-integrator/0] status: active ()
+[1m[31mERROR   [0m jubilant.wait:_juju.py:1880 [postgresql-ceph/0] status changed: active (Primary) -> error (hook failed: "s3-parameters-relation-changed" for s3-integrator:s3-credentials)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
