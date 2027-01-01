@@ -1,0 +1,80 @@
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=10s
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:150 checking garbage storage
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju storage --model testing --format=json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:157 Collected storages: ['data/1']
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:163 scale to 1
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scale-application --model testing postgresql-k8s 1
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: waiting (installing agent) -> waiting (agent initialising)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: waiting (agent initialising) -> running ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: running () -> maintenance (installing charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: maintenance (installing charm software) -> active ()
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:167 waiting for idle
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: active () -> waiting (awaiting for primary endpoint to be ready)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: waiting (awaiting for primary endpoint to be ready) -> active (Primary)
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:185 waiting for postgresql
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:190 getting storage id
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju storage --model testing
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:199 verifying is storage exists
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-storage --model testing data/1 --format=json
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:208 checking db
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju secrets --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:ohnba4oj34ul9rr4j86g --format json --reveal
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju show-secret --model testing secret:qbeobtlj6k8j4um8divg --format json --reveal
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:215 scale to 0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju scale-application --model testing postgresql-k8s 0
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s/0] status: active (Primary)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: active (Primary) -> maintenance (stopping charm software)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: maintenance (stopping charm software) -> maintenance (cleaning up prior to charm deletion)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s/0] status changed: maintenance (cleaning up prior to charm deletion) -> terminated ()
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: active () -> waiting (installing agent)
+[32mINFO    [0m jubilant.wait:_juju.py:1880 [postgresql-k8s] status changed: waiting (installing agent) -> active ()
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:218 changing pv reclaim policy
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-11390552-1b9a-4250-9890-111a2a8d6070 "HTTP/1.1 200 OK"
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-32c5873b-ec13-4011-a098-2999f402cb57 "HTTP/1.1 200 OK"
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-90cd705f-3ef0-4ecb-bc0e-bec990297536 "HTTP/1.1 200 OK"
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: PATCH https://127.0.0.1:6443/api/v1/persistentvolumes/pvc-dfcacf54-3e80-4b34-b883-eef2f337b896 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:221 remove application
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju remove-application --model testing --no-prompt postgresql-k8s
+[32mINFO    [0m jubilant.wait:_juju.py:1875 [postgresql-k8s] status: active ()
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:231 delete pvc postgresql-k8s-archive-9a946865-postgresql-k8s-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgresql-k8s-archive-9a946865-postgresql-k8s-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:231 delete pvc postgresql-k8s-data-9a946865-postgresql-k8s-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgresql-k8s-data-9a946865-postgresql-k8s-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:231 delete pvc postgresql-k8s-logs-9a946865-postgresql-k8s-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgresql-k8s-logs-9a946865-postgresql-k8s-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m tests.integration.charm.high_availability.test_smoke:test_smoke.py:231 delete pvc postgresql-k8s-temp-9a946865-postgresql-k8s-0
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju status --model testing --format json
+[32mINFO    [0m httpx2:_client.py:1085 HTTP Request: DELETE https://127.0.0.1:6443/api/v1/namespaces/testing/persistentvolumeclaims/postgresql-k8s-temp-9a946865-postgresql-k8s-0 "HTTP/1.1 200 OK"
+[32mINFO    [0m jubilant:_juju.py:551 cli: juju model-config --model testing update-status-hook-interval=5m
